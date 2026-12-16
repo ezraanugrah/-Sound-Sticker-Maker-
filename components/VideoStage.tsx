@@ -71,7 +71,11 @@ export default function VideoStage({
       className="relative mx-auto aspect-square w-full max-w-[340px] touch-none select-none overflow-hidden rounded-3xl bg-black ring-1 ring-line"
       onPointerDown={(event) => {
         drag.current = { x: event.clientX, y: event.clientY, crop };
-        event.currentTarget.setPointerCapture(event.pointerId);
+        try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            /* the pointer is already gone; dragging simply ends when it leaves */
+          }
       }}
       onPointerMove={(event) => {
         const from = drag.current;

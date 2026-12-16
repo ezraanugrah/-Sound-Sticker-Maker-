@@ -54,7 +54,11 @@ export default function ClipPicker({
           const inside = time >= start && time <= start + length;
           grab.current = inside ? time - start : length / 2;
           if (!inside) move(time - length / 2);
-          event.currentTarget.setPointerCapture(event.pointerId);
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            /* the pointer is already gone; dragging simply ends when it leaves */
+          }
         }}
         onPointerMove={(event) => {
           if (grab.current !== null) move(timeAt(event.clientX) - grab.current);

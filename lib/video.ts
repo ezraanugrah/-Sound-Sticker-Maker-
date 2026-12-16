@@ -70,9 +70,15 @@ export type CaptureOptions = {
   signal?: AbortSignal;
 };
 
+type FrameCallback = (callback: (now: number, metadata: { mediaTime: number }) => void) => number;
+
 /**
  * Takes [frames] pictures from the video, [fps] per second from [start], cropped to the chosen square and scaled to
  * 512 × 512. Only the picture is read: the video's own sound is never touched.
+ *
+ * The video is played once (muted) and pictures are taken as it passes each moment, which costs about as long as the
+ * clip itself even for 4K recordings. Any moment that playback skipped is then fetched exactly by jumping to it;
+ * jumping alone would work too, but takes about a second per picture on large videos.
  */
 export async function captureFrames(source: VideoSource, { start, frames, fps, crop, onProgress, signal }: CaptureOptions): Promise<ImageBitmap[]> {
   const side = LIMITS.stickerSide;
@@ -83,7 +89,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
   // Kept in the page (but invisible) so the browser keeps decoding frames for it.
   Object.assign(video.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
   document.body.appendChild(video);
-  const out: ImageBitmap[] = [];
+  const out: (ImageBitmap | null)[] = new Array(frames).fill(null);
   try {
     const ready = waitFor(video, "loadeddata", CANNOT_PLAY);
     video.src = source.url;
@@ -93,28 +99,94 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
     const ctx = canvas.getContext("2d", { alpha: false })!;
     ctx.imageSmoothingQuality = "high";
     const rect = cropRect(video.videoWidth, video.videoHeight, crop);
-    const frameCallback = (video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback?.bind(video);
+    const draw = () => ctx.drawImage(video, rect.sx, rect.sy, rect.side, rect.side, 0, 0, side, side);
+    const frameCallback: FrameCallback | undefined = (video as HTMLVideoElement & { requestVideoFrameCallback?: FrameCallback }).requestVideoFrameCallback?.bind(video);
+    const last = Math.max(0, source.duration - 0.001);
+    const targets = Array.from({ length: frames }, (_, i) => Math.min(start + i / fps, last));
+    let done = 0;
+    const keep = (index: number) =>
+      createImageBitmap(canvas).then((bitmap) => {
+        out[index] = bitmap;
+        onProgress?.(++done, frames);
+      });
 
+    const seekTo = async (time: number) => {
+      const presented = new Promise<void>((resolve) => (frameCallback ? frameCallback(() => resolve()) : resolve()));
+      const seeked = waitFor(video, "seeked", t.video.cannotSeek);
+      // One millisecond past the exact moment, so rounding never lands on the frame before the one wanted.
+      video.currentTime = Math.min(time + 0.001, last);
+      await seeked;
+      // "seeked" means the picture for the new position is decoded; a short extra wait covers devices that show it a
+      // moment later.
+      await Promise.race([presented, new Promise((r) => setTimeout(r, 30))]);
+    };
+
+    await seekTo(targets[0]!);
+
+    // Pass 1: play through the clip and take each picture as its moment goes by.
+    await new Promise<void>((resolve) => {
+      const tolerance = 0.5 / fps;
+      const pending: Promise<void>[] = [];
+      let next = 0;
+      let finished = false;
+      let lastTime = -1;
+      let lastMove = performance.now();
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearInterval(timer);
+        video.pause();
+        void Promise.all(pending).then(() => resolve());
+      };
+      const look = (time: number) => {
+        if (finished) return;
+        if (signal?.aborted) return finish();
+        if (time !== lastTime) {
+          lastTime = time;
+          lastMove = performance.now();
+        } else if (performance.now() - lastMove > 1500) {
+          return finish(); // playback is not moving (blocked or stalled): the second pass does the rest
+        }
+        let drawn = false;
+        while (next < frames && targets[next]! <= time + 0.0005) {
+          // A picture is only taken if playback is still close to the wanted moment; otherwise it is left for pass 2.
+          if (time - targets[next]! <= tolerance) {
+            if (!drawn) draw();
+            drawn = true;
+            pending.push(keep(next));
+          }
+          next++;
+        }
+        if (next >= frames || video.ended) finish();
+      };
+      const onFrame = (_now: number, metadata: { mediaTime: number }) => {
+        look(metadata.mediaTime);
+        if (!finished) frameCallback?.(onFrame);
+      };
+      frameCallback?.(onFrame);
+      const timer = setInterval(() => look(video.currentTime), 15);
+      // Small videos decode fast enough to be played at double speed.
+      video.playbackRate = video.videoWidth * video.videoHeight > 1920 * 1080 ? 1 : 2;
+      video.play().catch(finish);
+    });
+
+    // Pass 2: fetch exactly whatever playback skipped.
+    const played = done;
     for (let i = 0; i < frames; i++) {
+      if (out[i]) continue;
       signal?.throwIfAborted();
-      const time = Math.min(start + i / fps, Math.max(0, source.duration - 0.001));
-      if (Math.abs(video.currentTime - time) > 1e-4 || i === 0) {
-        const presented = new Promise<void>((resolve) => (frameCallback ? frameCallback(() => resolve()) : resolve()));
-        const seeked = waitFor(video, "seeked", t.video.cannotSeek);
-        video.currentTime = time;
-        await seeked;
-        // The picture for the new position can arrive a moment after "seeked".
-        await Promise.race([presented, new Promise((r) => setTimeout(r, 120))]);
-      }
-      ctx.drawImage(video, rect.sx, rect.sy, rect.side, rect.side, 0, 0, side, side);
-      out.push(await createImageBitmap(canvas));
-      onProgress?.(i + 1, frames);
+      await seekTo(targets[i]!);
+      draw();
+      await keep(i);
     }
-    return out;
+    signal?.throwIfAborted();
+    console.debug(`[frames] ${played} taken while playing, ${frames - played} by jumping`);
+    return out as ImageBitmap[];
   } catch (error) {
-    out.forEach((b) => b.close());
+    out.forEach((bitmap) => bitmap?.close());
     throw error;
   } finally {
+    video.pause();
     video.removeAttribute("src");
     video.load();
     video.remove();

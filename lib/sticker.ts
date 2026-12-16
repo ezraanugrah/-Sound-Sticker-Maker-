@@ -73,16 +73,20 @@ export async function encodeSticker(frames: ImageBitmap[], frameMs: number, { on
   if ((await estimate(MAX_QUALITY)) > budget) {
     let low = MIN_QUALITY;
     let high = MAX_QUALITY;
+    let found = false;
     quality = MIN_QUALITY;
-    for (let i = 1; i < passes; i++) {
+    for (let i = 1; i < passes - 1; i++) {
       const middle = (low + high) / 2;
       if ((await estimate(middle)) <= budget * 0.97) {
         quality = middle;
         low = middle;
+        found = true;
       } else {
         high = middle;
       }
     }
+    // Nothing fitted: if even the lowest quality is clearly too large, say so now instead of encoding everything first.
+    if (!found && (await estimate(MIN_QUALITY)) > budget * 1.1) throw new TooDetailedError();
   } else {
     done = sample.length * passes;
   }

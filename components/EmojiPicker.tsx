@@ -23,7 +23,7 @@ export default function EmojiPicker({ value, onChange }: { value: string[]; onCh
           type="button"
           aria-pressed={value.includes(emoji)}
           onClick={() => toggle(emoji)}
-          className={`grid aspect-square place-items-center rounded-xl text-xl transition ${value.includes(emoji) ? "bg-brand/30 ring-2 ring-brand" : "bg-surface-2 hover:bg-line"}`}
+          className={`grid grid-cols-1 aspect-square place-items-center rounded-xl text-xl transition ${value.includes(emoji) ? "bg-brand/30 ring-2 ring-brand" : "bg-surface-2 hover:bg-line"}`}
         >
           {emoji}
         </button>

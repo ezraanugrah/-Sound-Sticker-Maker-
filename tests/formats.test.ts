@@ -107,3 +107,19 @@ describe("rules", () => {
     }
   });
 });
+
+describe("frame plan", () => {
+  it("never plans an animation WhatsApp would refuse", async () => {
+    const { framePlan, FRAME_RATES, TARGETS } = await import("@/lib/limits");
+    for (const rate of ["auto", ...FRAME_RATES] as const) {
+      for (const seconds of [0.5, 1, 3, 5, 5.5, 8, TARGETS.clipSeconds]) {
+        const plan = framePlan(seconds, rate);
+        expect(plan.frames).toBeGreaterThanOrEqual(2);
+        expect(plan.frameMs).toBeGreaterThanOrEqual(LIMITS.frameMinMs);
+        expect(plan.frames * plan.frameMs).toBeLessThanOrEqual(LIMITS.animationMaxMs);
+      }
+    }
+    expect(framePlan(3, "auto")).toEqual({ fps: 15, frameMs: 67, frames: 45 });
+    expect(framePlan(9.9, "auto")).toEqual({ fps: 8, frameMs: 125, frames: 79 });
+  });
+});
