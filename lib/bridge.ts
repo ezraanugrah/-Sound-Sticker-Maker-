@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { LIMITS } from "./limits";
 import { trayIcon } from "./sticker";
+import { t } from "./strings";
 import type { PackRecord, StickerRecord } from "./store";
 
 /**
@@ -45,6 +46,9 @@ export interface StickerExportPlugin {
   clearAccessLog(): Promise<void>;
 }
 
+/** Where the Android app can be downloaded. */
+export const ANDROID_APP_URL = "https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest";
+
 export const native = registerPlugin<StickerExportPlugin>("StickerExport");
 
 /** True only inside the Android app. Export to WhatsApp exists nowhere else. */
@@ -54,7 +58,7 @@ export function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.onerror = () => reject(reader.error ?? new Error("The file could not be read."));
+    reader.onerror = () => reject(reader.error ?? new Error(t.storage.cannotReadFile));
     reader.readAsDataURL(blob);
   });
 }
@@ -63,26 +67,27 @@ export const imageFileName = (sticker: StickerRecord) => `${sticker.id}.webp`;
 export const soundFileName = (sticker: StickerRecord) => `${sticker.id}.opus`;
 
 /** Why a pack cannot be sent to WhatsApp yet, or null when it can. */
-export function packBlocker(stickers: StickerRecord[]): string | null {
-  if (stickers.length < LIMITS.stickersMin) {
-    const missing = LIMITS.stickersMin - stickers.length;
-    return `WhatsApp needs at least ${LIMITS.stickersMin} stickers in a pack. Add ${missing} more.`;
-  }
-  if (stickers.length > LIMITS.stickersMax) return `WhatsApp allows at most ${LIMITS.stickersMax} stickers in a pack. Remove ${stickers.length - LIMITS.stickersMax}.`;
+export function packBlocker(count: number): string | null {
+  if (count < LIMITS.stickersMin) return t.export.need(LIMITS.stickersMin - count, LIMITS.stickersMin);
+  if (count > LIMITS.stickersMax) return t.export.tooMany(count - LIMITS.stickersMax, LIMITS.stickersMax);
   return null;
 }
 
 /**
  * Hands a pack to WhatsApp. Only call inside the Android app.
- * Every answer comes from WhatsApp or from the native check; nothing is assumed to have worked.
+ *
+ * The pack is first written to this app's own storage and checked there against WhatsApp's rules. With [add] the app
+ * then asks WhatsApp to add it and returns WhatsApp's answer; without it (the pack is already in WhatsApp) only the
+ * stored version is replaced. Every answer comes from WhatsApp or from the native check; nothing is assumed.
  */
 export async function exportPack(
   pack: PackRecord,
   stickers: StickerRecord[],
   target: WhatsAppPackage,
+  add: boolean,
   onProgress: (done: number, total: number) => void,
 ): Promise<{ problems: string[]; result: AddResult | null }> {
-  const blocker = packBlocker(stickers);
+  const blocker = packBlocker(stickers.length);
   if (blocker) return { problems: [blocker], result: null };
 
   const files: { name: string; blob: Blob }[] = [{ name: "tray.png", blob: await trayIcon(stickers[0]!.image) }];
@@ -97,8 +102,8 @@ export async function exportPack(
   }
   const { problems } = await native.syncPack({
     identifier: pack.id,
-    name: pack.name.trim() || "Sound Stickers",
-    publisher: pack.publisher.trim() || "Me",
+    name: pack.name.trim() || t.stickers.untitled,
+    publisher: pack.publisher.trim() || t.appName,
     version: String(pack.version),
     trayFile: "tray.png",
     stickers: stickers.map((sticker) => ({
@@ -109,14 +114,14 @@ export async function exportPack(
     })),
   });
   if (problems.length > 0) return { problems, result: null };
-  return { problems: [], result: await native.addToWhatsApp({ identifier: pack.id, package: target }) };
+  return { problems: [], result: add ? await native.addToWhatsApp({ identifier: pack.id, package: target }) : null };
 }
 
 /** Saves a file for the user: a normal download on the web, the Downloads folder in the Android app. */
 export async function saveFile(blob: Blob, name: string): Promise<string | null> {
   if (isAndroidApp()) {
     const { saved, reason } = await native.saveToDownloads({ name, mimeType: blob.type || "application/octet-stream", data: await toBase64(blob) });
-    return saved ? null : (reason ?? "The file could not be saved.");
+    return saved ? null : (reason ?? t.storage.cannotSaveFile);
   }
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -127,4 +132,12 @@ export async function saveFile(blob: Blob, name: string): Promise<string | null>
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return null;
+}
+
+export const blobOf = (bytes: Uint8Array, type: string) => new Blob([bytes as Uint8Array<ArrayBuffer>], { type });
+
+/** A file name made from what the user typed, safe on every system. */
+export function fileNameOf(name: string, extension: string): string {
+  const base = name.normalize("NFKD").replace(/[^A-Za-z0-9 _-]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
+  return `${base || "sticker"}.${extension}`;
 }

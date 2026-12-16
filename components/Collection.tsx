@@ -1,0 +1,347 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
+import { playFile, stopFile } from "@/lib/audio";
+import { ANDROID_APP_URL, exportPack, fileNameOf, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
+import { LIMITS } from "@/lib/limits";
+import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
+import { t } from "@/lib/strings";
+import { useObjectUrl } from "./hooks";
+import { Button, Card, Notice, ProgressBar } from "./ui";
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const inputClass = "min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-[15px] outline-none transition focus:border-brand";
+
+/** A button that only acts on the second tap, so nothing is deleted by accident. */
+function ConfirmButton({ label, onConfirm, icon = true }: { label: string; onConfirm: () => void; icon?: boolean }) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const timer = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(timer);
+  }, [armed]);
+  return (
+    <button
+      type="button"
+      aria-label={armed ? t.common.confirm : label}
+      title={label}
+      onClick={() => (armed ? onConfirm() : setArmed(true))}
+      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold transition ${armed ? "bg-danger text-black" : "text-muted hover:text-danger"}`}
+    >
+      {icon && <Trash2 size={16} />}
+      {armed ? t.common.confirm : icon ? null : label}
+    </button>
+  );
+}
+
+function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; onDelete: () => void; onError: (message: string) => void }) {
+  const url = useObjectUrl(sticker.image);
+  const download = async () => {
+    const failure = (await saveFile(sticker.image, fileNameOf(sticker.name, "webp"))) ?? (sticker.sound ? await saveFile(sticker.sound, fileNameOf(sticker.name, "opus")) : null);
+    if (failure) onError(failure);
+  };
+  return (
+    <li className="rounded-2xl bg-surface-2 p-2" data-testid="sticker-card">
+      <button
+        type="button"
+        aria-label={t.stickers.play(sticker.name)}
+        disabled={!sticker.sound}
+        onClick={() => sticker.sound && playFile(sticker.sound)}
+        className="relative block aspect-square w-full overflow-hidden rounded-xl bg-black"
+      >
+        {url && <img src={url} alt="" className="size-full object-cover" />}
+        <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-xs text-white backdrop-blur">
+          {sticker.sound ? <Volume2 size={12} /> : <VolumeX size={12} />}
+          {sticker.soundMs !== null ? `${(sticker.soundMs / 1000).toFixed(1)} s` : t.stickers.silent}
+        </span>
+      </button>
+      <p className="mt-2 truncate px-1 text-sm">
+        <span className="mr-1">{sticker.emojis.join("")}</span>
+        {sticker.name}
+      </p>
+      <div className="flex items-center justify-between">
+        <button type="button" aria-label={`${t.common.download} ${sticker.name}`} onClick={download} className="grid size-10 place-items-center rounded-xl text-muted hover:text-fg">
+          <Download size={16} />
+        </button>
+        <ConfirmButton label={`${t.common.delete} ${sticker.name}`} onConfirm={onDelete} />
+      </div>
+    </li>
+  );
+}
+
+type Answer = { tone: "success" | "warn" | "error" | "info"; text: string; details?: string[] };
+
+/** Sends a pack to WhatsApp. Only rendered inside the Android app; every message shown comes from a real answer. */
+function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: StickerRecord[]; onSent: (pack: PackRecord) => void }) {
+  const [apps, setApps] = useState<WhatsAppApp[] | null>(null);
+  const [added, setAdded] = useState<Record<string, boolean | null>>({});
+  const [progress, setProgress] = useState<number | null>(null);
+  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [log, setLog] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    try {
+      setApps((await native.getWhatsAppInfo()).apps);
+      const { statuses } = await native.getPackStatus({ identifier: pack.id });
+      setAdded(Object.fromEntries(statuses.map((status) => [status.package, status.added])));
+    } catch (problem) {
+      setApps([]);
+      setAnswer({ tone: "error", text: t.export.failed, details: [messageOf(problem)] });
+    }
+  }, [pack.id]);
+
+  useEffect(() => {
+    setAnswer(null);
+    void refresh();
+    // WhatsApp may have added or removed the pack while this app was in the background.
+    const onVisible = () => document.visibilityState === "visible" && void refresh();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refresh]);
+
+  const blocker = packBlocker(stickers.length);
+  const installed = (apps ?? []).filter((app) => app.installed);
+
+  const send = async (app: WhatsAppApp) => {
+    const update = added[app.package] === true;
+    setAnswer(null);
+    setProgress(0);
+    try {
+      const { problems, result } = await exportPack(pack, stickers, app.package, !update, (done, total) => setProgress(done / total));
+      if (problems.length > 0) setAnswer({ tone: "error", text: t.export.blocked, details: problems });
+      else if (!result) {
+        setAnswer({ tone: "success", text: t.export.updated });
+        onSent(await markPackSent(pack));
+      } else if (result.status === "added") {
+        setAnswer({ tone: "success", text: t.export.added(app.label) });
+        onSent(await markPackSent(pack));
+      } else if (result.status === "rejected") setAnswer({ tone: "error", text: t.export.rejected(app.label), details: [result.error ?? ""] });
+      else if (result.status === "cancelled") setAnswer({ tone: "warn", text: t.export.cancelled(app.label) });
+      else setAnswer({ tone: "error", text: t.export.unavailable(app.label), details: result.error ? [result.error] : undefined });
+    } catch (problem) {
+      setAnswer({ tone: "error", text: t.export.failed, details: [messageOf(problem)] });
+    } finally {
+      setProgress(null);
+      void refresh();
+    }
+  };
+
+  return (
+    <Card>
+      <h3 className="mb-3 flex items-center gap-2 text-base font-semibold">
+        <Send size={18} className="text-brand-soft" />
+        {t.export.title}
+      </h3>
+      <div className="grid gap-3">
+        {apps === null && <p className="text-sm text-muted">{t.export.checking}</p>}
+        {apps !== null && installed.length === 0 && <Notice tone="warn">{t.export.notInstalled}</Notice>}
+        {blocker && installed.length > 0 && <Notice>{blocker}</Notice>}
+        {installed.map((app) => {
+          const state = added[app.package];
+          const changed = state === true && pack.sentVersion !== pack.version;
+          return (
+            <div key={app.package} className="grid gap-2">
+              {!app.newEnough && <Notice tone="warn">{t.export.tooOld(app.label, app.version, LIMITS.whatsappMinVersion)}</Notice>}
+              {changed && !blocker && <Notice>{t.export.changed}</Notice>}
+              <Button disabled={blocker !== null || progress !== null || (state === true && !changed)} onClick={() => send(app)} data-testid={`export-${app.package}`}>
+                <Send size={18} />
+                {state === true ? t.export.update(app.label) : t.export.button(app.label)}
+              </Button>
+              <p className="text-xs text-muted">
+                {state === true ? t.export.inWhatsApp(app.label) : state === false ? t.export.notYet(app.label) : t.export.unknown(app.label)}
+                {app.version ? ` · ${app.label} ${app.version}` : ""}
+              </p>
+            </div>
+          );
+        })}
+        {progress !== null && <ProgressBar value={progress} label={t.export.preparing} />}
+        {answer && (
+          <Notice tone={answer.tone}>
+            <p data-testid="export-answer">{answer.text}</p>
+            {answer.details && (
+              <ul className="mt-1 list-disc pl-5">
+                {answer.details.map((line) => (
+                  <li key={line} className="break-words">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Notice>
+        )}
+        {installed.length > 0 && <p className="text-xs leading-relaxed text-muted">{t.export.rollout}</p>}
+
+        <details
+          className="rounded-2xl bg-surface-2/60 px-3 py-2 text-sm"
+          onToggle={(event) => {
+            if (event.currentTarget.open) void native.getAccessLog().then((result) => setLog(result.text), () => setLog(""));
+          }}
+        >
+          <summary className="cursor-pointer py-1 font-semibold">{t.log.title}</summary>
+          <p className="mt-1 text-xs text-muted">{t.log.hint}</p>
+          <pre className="mt-2 max-h-56 select-text overflow-auto whitespace-pre-wrap break-words rounded-xl bg-canvas p-3 text-xs">{log?.trim() ? log : t.log.empty}</pre>
+          <div className="mt-2 flex gap-2">
+            <Button variant="secondary" small onClick={() => void navigator.clipboard?.writeText(log ?? "").catch(() => undefined)}>
+              {t.common.copy}
+            </Button>
+            <Button variant="ghost" small onClick={() => void native.clearAccessLog().then(() => setLog(""))}>
+              {t.common.clear}
+            </Button>
+          </div>
+        </details>
+      </div>
+    </Card>
+  );
+}
+
+export default function Collection({
+  platform,
+  packs,
+  activeId,
+  onActive,
+  onChanged,
+  onCreate,
+  refreshKey,
+}: {
+  platform: "web" | "android" | null;
+  packs: PackRecord[];
+  activeId: string | null;
+  onActive: (packId: string) => void;
+  /** Tells the app that packs or stickers changed. */
+  onChanged: () => void;
+  onCreate: () => void;
+  refreshKey: number;
+}) {
+  const pack = packs.find((p) => p.id === activeId) ?? packs[0] ?? null;
+  const [stickers, setStickers] = useState<StickerRecord[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [publisher, setPublisher] = useState("");
+
+  const packId = pack?.id ?? null;
+  useEffect(() => {
+    let current = true;
+    if (!packId) return setStickers([]);
+    listStickers(packId).then(
+      (list) => current && setStickers(list),
+      (problem) => current && setError(messageOf(problem)),
+    );
+    return () => {
+      current = false;
+    };
+  }, [packId, refreshKey]);
+
+  useEffect(() => {
+    setName(pack?.name ?? "");
+    setPublisher(pack?.publisher ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [packId, pack?.name, pack?.publisher]);
+
+  useEffect(() => stopFile, []);
+
+  const guard = (work: () => Promise<unknown>) => {
+    setError(null);
+    void work().then(onChanged, (problem) => setError(messageOf(problem)));
+  };
+
+  const commit = () => {
+    if (!pack) return;
+    const next = { ...pack, name: name.trim() || t.stickers.untitled, publisher: publisher.trim() || pack.publisher };
+    if (next.name !== pack.name || next.publisher !== pack.publisher) guard(() => updatePack(next));
+  };
+
+  return (
+    <div className="grid gap-4">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+        {packs.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-pressed={p.id === pack?.id}
+            onClick={() => onActive(p.id)}
+            className={`min-h-10 max-w-[60vw] flex-none truncate rounded-full px-4 text-sm font-semibold transition ${p.id === pack?.id ? "bg-brand text-white" : "bg-surface text-muted hover:text-fg"}`}
+          >
+            {p.name}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => guard(async () => onActive((await createPack(`${t.stickers.newPack} ${packs.length + 1}`)).id))}
+          className="inline-flex min-h-10 flex-none items-center gap-1.5 rounded-full border border-dashed border-line px-4 text-sm font-semibold text-muted hover:text-fg"
+        >
+          <Plus size={16} />
+          {t.stickers.newPack}
+        </button>
+      </div>
+
+      {error && <Notice tone="error">{error}</Notice>}
+
+      {pack && (
+        <>
+          <Card>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-1 text-sm">
+                <span className="text-muted">{t.stickers.packName}</span>
+                <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
+              </label>
+              <label className="grid gap-1 text-sm">
+                <span className="text-muted">{t.stickers.publisher}</span>
+                <input className={inputClass} value={publisher} maxLength={60} onChange={(event) => setPublisher(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
+              </label>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <p className="text-sm text-muted" data-testid="pack-count">
+                {t.stickers.count(stickers.length)}
+                {stickers.length < LIMITS.stickersMin ? ` · ${t.export.need(LIMITS.stickersMin - stickers.length, LIMITS.stickersMin)}` : ""}
+              </p>
+              <ConfirmButton
+                icon={false}
+                label={t.stickers.deletePack}
+                onConfirm={() =>
+                  guard(async () => {
+                    await deletePack(pack.id);
+                    // WhatsApp must stop being offered a pack that no longer exists.
+                    if (platform === "android") await native.removePack({ identifier: pack.id });
+                  })
+                }
+              />
+            </div>
+
+            {stickers.length === 0 ? (
+              <div className="mt-4 grid justify-items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-8 text-center">
+                <p className="text-sm text-muted">{t.stickers.empty}</p>
+                <Button small onClick={onCreate}>
+                  <Sparkles size={16} />
+                  {t.stickers.createOne}
+                </Button>
+              </div>
+            ) : (
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                {stickers.map((sticker) => (
+                  <StickerCard key={sticker.id} sticker={sticker} onError={setError} onDelete={() => guard(() => deleteSticker(sticker))} />
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {platform === "android" && <ExportPanel pack={pack} stickers={stickers} onSent={onChanged} />}
+          {platform === "web" && (
+            <Card>
+              <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
+                <Smartphone size={18} className="text-brand-soft" />
+                {t.export.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted">{t.export.webOnly}</p>
+              <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line">
+                <Download size={16} />
+                {t.export.getApp}
+              </a>
+            </Card>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -4,6 +4,8 @@
  * Formats: RFC 3533 (Ogg), RFC 7845 (Opus in Ogg), RFC 6716 (Opus packets).
  */
 
+import { t } from "./strings";
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
@@ -106,7 +108,7 @@ export function writeOggOpus(packets: Uint8Array[], { head, samples, serial = 0x
     kept.push(p);
     decoded += opusPacketSamples(p);
   }
-  if (decoded < end) throw new Error("The encoder produced less sound than expected");
+  if (decoded < end) throw new Error(t.create.encoderShort);
 
   const tags = new Uint8Array(8 + 4 + 3 + 4);
   tags.set([0x4f, 0x70, 0x75, 0x73, 0x54, 0x61, 0x67, 0x73]); // "OpusTags"

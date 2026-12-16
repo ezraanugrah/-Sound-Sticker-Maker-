@@ -1,9 +1,11 @@
 import { TARGETS } from "./limits";
 import { opusHead, writeOggOpus } from "./ogg";
+import { t } from "./strings";
 
 const RATE = TARGETS.sampleRate;
 /** Decoding keeps the whole file in memory, so very long recordings are refused instead of crashing the tab. */
 const MAX_AUDIO_MINUTES = 20;
+const MAX_AUDIO_MB = 200;
 
 export type AudioSource = { name: string; duration: number; samples: Float32Array };
 
@@ -25,23 +27,24 @@ function audioLength(file: File): Promise<number | null> {
 
 /** Opens an audio file as one channel at 48 kHz. The file is only read on this device. */
 export async function loadAudio(file: File): Promise<AudioSource> {
+  if (file.size > MAX_AUDIO_MB * 1024 * 1024) throw new Error(t.sound.tooBig(MAX_AUDIO_MB));
   const length = await audioLength(file);
   if (length !== null && length > MAX_AUDIO_MINUTES * 60) {
-    throw new Error(`That audio is longer than ${MAX_AUDIO_MINUTES} minutes. Cut it shorter first, then choose it again.`);
+    throw new Error(t.sound.tooLong(MAX_AUDIO_MINUTES));
   }
   const Context = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
   let buffer: AudioBuffer;
   try {
     buffer = await new Context(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
   } catch {
-    throw new Error("This browser cannot read that audio file. Try MP3, M4A, WAV or OGG.");
+    throw new Error(t.sound.cannotRead);
   }
   const samples = new Float32Array(buffer.length);
   for (let c = 0; c < buffer.numberOfChannels; c++) {
     const channel = buffer.getChannelData(c);
     for (let i = 0; i < channel.length; i++) samples[i]! += channel[i]! / buffer.numberOfChannels;
   }
-  if (samples.length === 0) throw new Error("That audio file is empty.");
+  if (samples.length === 0) throw new Error(t.sound.empty);
   return { name: file.name, duration: samples.length / RATE, samples };
 }
 
@@ -105,7 +108,7 @@ export async function canEncodeOpus(): Promise<boolean> {
 
 /** Encodes sound (one channel, 48 kHz) into an Ogg Opus file with the browser's own encoder. */
 export async function encodeOpus(pcm: Float32Array): Promise<Uint8Array> {
-  if (pcm.length === 0) throw new Error("The sound is empty.");
+  if (pcm.length === 0) throw new Error(t.create.emptySound);
   const packets: Uint8Array[] = [];
   let head: Uint8Array | null = null;
   let failure: Error | null = null;
@@ -177,4 +180,31 @@ let context: AudioContext | null = null;
 function sharedContext(): AudioContext {
   context ??= new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
   return context;
+}
+
+let filePlayer: { audio: HTMLAudioElement; url: string } | null = null;
+
+/** Stops whatever [playFile] is playing. */
+export function stopFile() {
+  if (!filePlayer) return;
+  filePlayer.audio.pause();
+  URL.revokeObjectURL(filePlayer.url);
+  filePlayer = null;
+}
+
+/** Plays a finished sound file exactly as it was saved, so what is heard is what WhatsApp gets. */
+export function playFile(blob: Blob, onEnded?: () => void) {
+  stopFile();
+  stopSound();
+  const url = URL.createObjectURL(blob);
+  const audio = new Audio(url);
+  const mine = { audio, url };
+  filePlayer = mine;
+  const finish = () => {
+    if (filePlayer === mine) stopFile();
+    onEnded?.();
+  };
+  audio.onended = finish;
+  audio.onerror = finish;
+  void audio.play().catch(finish);
 }

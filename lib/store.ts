@@ -1,3 +1,5 @@
+import { t } from "./strings";
+
 /** The user's stickers and packs, kept in the browser's own database on this device. Nothing is synced anywhere. */
 
 export type StickerRecord = {
@@ -19,6 +21,8 @@ export type PackRecord = {
   publisher: string;
   /** Raised on every change, so WhatsApp knows to read the pack again. */
   version: number;
+  /** The version WhatsApp was last given, if the pack has been sent. */
+  sentVersion?: number;
   createdAt: number;
 };
 
@@ -37,7 +41,7 @@ function database(): Promise<IDBDatabase> {
       db.createObjectStore(STICKERS, { keyPath: "id" }).createIndex("packId", "packId");
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("The sticker collection could not be opened."));
+    request.onerror = () => reject(request.error ?? new Error(t.storage.cannotOpen));
   });
   return opening;
 }
@@ -49,8 +53,8 @@ function run<T>(stores: string[], mode: IDBTransactionMode, work: (tx: IDBTransa
         const tx = db.transaction(stores, mode);
         const request = work(tx);
         tx.oncomplete = () => resolve((request ? request.result : undefined) as T);
-        tx.onerror = () => reject(tx.error ?? new Error("The sticker collection could not be saved."));
-        tx.onabort = () => reject(tx.error ?? new Error("There is not enough storage space on this device."));
+        tx.onerror = () => reject(tx.error ?? new Error(t.storage.cannotSave));
+        tx.onabort = () => reject(tx.error ?? new Error(t.storage.full));
       }),
   );
 }
@@ -83,6 +87,13 @@ export async function packsWithDefault(): Promise<PackRecord[]> {
 
 export async function updatePack(pack: PackRecord): Promise<PackRecord> {
   const next = { ...pack, version: pack.version + 1 };
+  await run([PACKS], "readwrite", (tx) => tx.objectStore(PACKS).put(next));
+  return next;
+}
+
+/** Notes that WhatsApp now has this version of the pack. Does not count as a change. */
+export async function markPackSent(pack: PackRecord): Promise<PackRecord> {
+  const next = { ...pack, sentVersion: pack.version };
   await run([PACKS], "readwrite", (tx) => tx.objectStore(PACKS).put(next));
   return next;
 }
