@@ -1,9 +1,10 @@
 import { LIMITS, TARGETS } from "./limits";
+import { t } from "./strings";
 import { animationOverhead, framePayload, muxAnimatedWebp } from "./webp";
 
 export class TooDetailedError extends Error {
   constructor() {
-    super("This clip has too much detail to fit in WhatsApp's 500 KB limit. Make it shorter or lower the frame rate.");
+    super(t.create.tooDetailed);
   }
 }
 
@@ -45,7 +46,7 @@ export async function encodeSticker(frames: ImageBitmap[], frameMs: number, { on
     signal?.throwIfAborted();
     ctx.drawImage(frame, 0, 0, side, side);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
-    if (!blob || blob.type !== "image/webp") throw new Error("This browser cannot create WebP pictures. Use Chrome, Edge or the Android app.");
+    if (!blob || blob.type !== "image/webp") throw new Error(t.create.noWebp);
     return framePayload(new Uint8Array(await blob.arrayBuffer()));
   };
   const padded = (n: number) => n + (n & 1);
@@ -112,6 +113,6 @@ export async function trayIcon(sticker: Blob): Promise<Blob> {
   ctx.drawImage(bitmap, 0, 0, LIMITS.traySide, LIMITS.traySide);
   bitmap.close();
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("The pack icon could not be created.");
+  if (!blob) throw new Error(t.create.noIcon);
   return blob;
 }

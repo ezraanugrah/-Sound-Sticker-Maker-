@@ -1,4 +1,5 @@
 import { LIMITS } from "./limits";
+import { t } from "./strings";
 
 /** Where the square is taken from: zoom 1 is the largest square that fits; x and y (0 to 1) slide it across the video. */
 export type Crop = { zoom: number; x: number; y: number };
@@ -28,7 +29,7 @@ function waitFor(target: EventTarget, ok: string, message: string): Promise<void
   });
 }
 
-const CANNOT_PLAY = "This browser cannot play that video. Try an MP4 (H.264) or WebM file.";
+const CANNOT_PLAY = t.video.cannotPlay;
 
 /** Opens a video file for editing. The file is only read on this device. */
 export async function loadVideo(file: File): Promise<VideoSource> {
@@ -40,7 +41,7 @@ export async function loadVideo(file: File): Promise<VideoSource> {
     const ready = waitFor(video, "loadedmetadata", CANNOT_PLAY);
     video.src = url;
     await ready;
-    if (!video.videoWidth || !video.videoHeight) throw new Error("That file has no picture. Choose a video file.");
+    if (!video.videoWidth || !video.videoHeight) throw new Error(t.video.noPicture);
     let duration = video.duration;
     if (!Number.isFinite(duration)) {
       // Some recordings do not store their length; seeking far ahead makes the browser work it out.
@@ -49,7 +50,7 @@ export async function loadVideo(file: File): Promise<VideoSource> {
       await Promise.race([known, new Promise((r) => setTimeout(r, 3000))]);
       duration = video.duration;
     }
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error("The length of that video could not be read.");
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error(t.video.noLength);
     return { url, name: file.name, duration, width: video.videoWidth, height: video.videoHeight };
   } catch (error) {
     URL.revokeObjectURL(url);
@@ -99,7 +100,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
       const time = Math.min(start + i / fps, Math.max(0, source.duration - 0.001));
       if (Math.abs(video.currentTime - time) > 1e-4 || i === 0) {
         const presented = new Promise<void>((resolve) => (frameCallback ? frameCallback(() => resolve()) : resolve()));
-        const seeked = waitFor(video, "seeked", "The video could not be read at that position.");
+        const seeked = waitFor(video, "seeked", t.video.cannotSeek);
         video.currentTime = time;
         await seeked;
         // The picture for the new position can arrive a moment after "seeked".

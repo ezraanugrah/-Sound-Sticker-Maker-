@@ -1,0 +1,118 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
+import { formatTime, SliderRow } from "./ui";
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const round = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Chooses a part of a video or a sound: drag the window along the track to move it, use the slider for its length,
+ * and the buttons for a tenth of a second at a time. Works the same for a 5-second clip and a 5-minute song.
+ */
+export default function ClipPicker({
+  name,
+  duration,
+  start,
+  length,
+  minLength = 0.5,
+  maxLength,
+  onChange,
+  background,
+}: {
+  name: string;
+  duration: number;
+  start: number;
+  length: number;
+  minLength?: number;
+  maxLength: number;
+  onChange: (start: number, length: number) => void;
+  background?: ReactNode;
+}) {
+  const track = useRef<HTMLDivElement>(null);
+  const grab = useRef<number | null>(null);
+  const longest = Math.min(maxLength, duration);
+  const shortest = Math.min(minLength, longest);
+
+  const move = (nextStart: number, nextLength = length) => {
+    const safeLength = clamp(nextLength, shortest, longest);
+    onChange(round(clamp(nextStart, 0, Math.max(0, duration - safeLength))), round(safeLength));
+  };
+  const timeAt = (clientX: number) => {
+    const box = track.current!.getBoundingClientRect();
+    return clamp((clientX - box.left) / box.width, 0, 1) * duration;
+  };
+
+  return (
+    <div>
+      <div
+        ref={track}
+        className="relative h-14 touch-none select-none overflow-hidden rounded-xl bg-surface-2"
+        onPointerDown={(event) => {
+          const time = timeAt(event.clientX);
+          const inside = time >= start && time <= start + length;
+          grab.current = inside ? time - start : length / 2;
+          if (!inside) move(time - length / 2);
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (grab.current !== null) move(timeAt(event.clientX) - grab.current);
+        }}
+        onPointerUp={() => (grab.current = null)}
+        onPointerCancel={() => (grab.current = null)}
+      >
+        {background}
+        <div
+          role="slider"
+          tabIndex={0}
+          aria-label={`${name} start`}
+          aria-valuemin={0}
+          aria-valuemax={Math.max(0, round(duration - length))}
+          aria-valuenow={start}
+          aria-valuetext={`${formatTime(start)} to ${formatTime(start + length)}`}
+          className="absolute inset-y-0 cursor-grab rounded-xl border-2 border-brand bg-brand/25 active:cursor-grabbing"
+          style={{ left: `${(start / duration) * 100}%`, width: `max(14px, ${(length / duration) * 100}%)` }}
+          onKeyDown={(event) => {
+            const amount = event.shiftKey ? 1 : 0.1;
+            if (event.key === "ArrowLeft") move(start - amount);
+            else if (event.key === "ArrowRight") move(start + amount);
+            else return;
+            event.preventDefault();
+          }}
+        />
+      </div>
+
+      <div className="mt-1 flex justify-between text-xs tabular-nums text-muted">
+        <span>0:00</span>
+        <span>{formatTime(duration)}</span>
+      </div>
+
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <span className="text-sm text-muted">Starts at</span>
+        <div className="flex items-center gap-1">
+          <button type="button" aria-label={`${name}: start 0.1 second earlier`} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start - 0.1)}>
+            <Minus size={16} />
+          </button>
+          <span className="w-16 text-center text-sm font-semibold tabular-nums">{formatTime(start)}</span>
+          <button type="button" aria-label={`${name}: start 0.1 second later`} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start + 0.1)}>
+            <Plus size={16} />
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-1">
+        <SliderRow
+          label="Length"
+          value={length}
+          display={`${length.toFixed(1)} s`}
+          min={shortest}
+          max={longest}
+          step={0.1}
+          disabled={longest <= shortest}
+          onChange={(value) => move(start, value)}
+        />
+      </div>
+    </div>
+  );
+}

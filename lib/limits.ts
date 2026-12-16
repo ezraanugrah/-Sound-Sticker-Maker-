@@ -38,3 +38,11 @@ export function autoFrameRate(seconds: number): number {
   if (seconds <= 8) return 10;
   return 8;
 }
+
+/** How a clip of [seconds] becomes frames: how many, how long each is shown, and at what rate they are taken. */
+export function framePlan(seconds: number, frameRate: number | "auto") {
+  const fps = frameRate === "auto" ? autoFrameRate(seconds) : frameRate;
+  const frameMs = Math.round(1000 / fps);
+  const frames = Math.max(2, Math.min(Math.floor(seconds * fps + 1e-6), Math.floor(LIMITS.animationMaxMs / frameMs)));
+  return { fps, frameMs, frames };
+}
