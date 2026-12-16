@@ -108,7 +108,7 @@ Prioritas: **W** = wajib untuk rilis pertama, **S** = sebaiknya ada, **N** = nan
 
 | ID | Kebutuhan | Prioritas | Kriteria diterima |
 |---|---|---|---|
-| D1 | Trim: memilih awal dan akhir. Satu stiker paling lama 10 detik; sejak 1.1.0 klip sampai 29,7 detik dibagi menjadi 2 atau 3 stiker berurutan | W | Hasil mulai dan berakhir pada titik yang dipilih; tiap stiker lanjutan mulai tepat di akhir stiker sebelumnya |
+| D1 | Trim: memilih awal dan akhir. Satu stiker paling lama 10 detik; sejak 1.1.0 klip dibagi menjadi 2 atau 3 stiker berurutan (sampai 29,7 detik di 1.1.0, 30 detik sejak 1.1.1) | W | Hasil mulai dan berakhir pada titik yang dipilih; tiap stiker lanjutan mulai tepat di akhir stiker sebelumnya |
 | D2 | Crop persegi yang bisa digeser dan diperbesar | W | Objek tidak gepeng; perbandingan sisi objek tetap |
 | D3 | Resize otomatis ke 512 × 512 px | W | Hasil selalu tepat 512 × 512 |
 | D4 | Timeline sederhana dengan cuplikan gambar | W | Pegangan awal/akhir bisa digeser dengan jari |

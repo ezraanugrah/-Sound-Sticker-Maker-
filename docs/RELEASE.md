@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website: 1.1.0, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
+| Versi terakhir | Website: 1.1.1, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,19 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.1 — 16 Desember 2026 (website saja)
+
+Dua hal yang dilaporkan dan diminta pemilik proyek setelah mencoba 1.1.0 di ponselnya. Ditayangkan ke website lewat pull request, setelah disetujui pemilik proyek. APK tidak diterbitkan; `versionCode 4` dan `versionName 1.1.1` sudah ada di kode.
+
+- **Video MP4 ditolak dengan pesan "Coba file MP4 (H.264) atau WebM".** Penyebab pastinya di ponsel itu tidak diketahui: tidak ada ponsel yang bisa saya periksa. Yang diubah:
+  - Jenis file dibaca dari isinya (MP4, MOV, WebM, AVI, …, dan jenis gambarnya: H.264, HEVC, AV1, …), sehingga pesan menyebut sebab yang sesuai dan tidak lagi menyuruh pemilik file MP4 mencoba MP4.
+  - Bila video gagal dibuka langsung dari penyimpanan, dicoba sekali lagi dari salinan di memori.
+  - Saat stiker dibuat, pratinjau melepas videonya dan menampilkan gambar diam, supaya ponsel yang hanya sanggup memutar satu atau dua video sekaligus tidak kehabisan; pembukaan video untuk mengambil gambar dicoba dua kali.
+  - Saat video dipilih, satu gambar benar-benar diminta dari perangkat, sehingga video yang tidak bisa diputar ditolak saat itu juga dengan alasannya.
+- **Paling panjang 30 detik, untuk video dan suara** (sebelumnya 29,7). Satu stiker kini memuat 10 detik video. File-nya tetap sedikit di bawah batas 10 detik WhatsApp: gambar dari potongan 10 detik masing-masing tampil sedikit lebih singkat (9,92 detik seluruhnya, tidak ada gambar yang dibuang), dan suaranya berakhir 9,98 detik.
+
+Hasil uji ada di [TESTING.md](TESTING.md), bagian 6.7.
 
 ### 1.1.0 — 16 Desember 2026 (website saja)
 

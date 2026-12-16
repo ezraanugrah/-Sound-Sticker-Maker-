@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 diuji secara otomatis dan di browser saja (6.6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 dan 1.1.1 diuji secara otomatis dan di browser saja (6.6 dan 6.7). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -430,6 +430,55 @@ Pemeriksa ini bukan WhatsApp. Yang terbukti: file memenuhi aturan yang diterbitk
 | APK rilis 1.1.0 dibangun dan dipasang di emulator Android 14 di atas 1.0.1 | Terpasang dan terbuka; stiker yang disimpan di 1.0.1 masih ada (dilihat pada build pertama 1.1.0). Build terakhir terpasang di atasnya, tetapi layarnya tidak sempat diperiksa |
 | Alur 30 detik di dalam aplikasi Android | **Tidak dijalankan.** Pemilik proyek meminta uji emulator dihentikan dan memilih menguji sendiri di ponselnya |
 
+### 6.7 Versi 1.1.1: video yang ditolak di ponsel, dan batas 30 detik (16 Des 2026)
+
+Pemilik proyek melaporkan dari ponselnya: video MP4 ditolak dengan pesan "Coba file MP4 (H.264) atau WebM". **Kejadian itu tidak bisa saya ulang**: tidak ada ponsel yang tersambung, dan file serta ponselnya tidak saya lihat. Yang diuji di bawah ini adalah perubahannya, di Chromium 156 di komputer dengan hasil build, layar 375 × 812. Apakah laporan itu teratasi baru diketahui setelah dicoba lagi di ponsel yang sama.
+
+**a. Video yang harus terbuka:**
+
+| File | Hasil |
+|---|---|
+| MP4 H.264 potret, daftar isi di akhir file | Terbuka dalam 0,13 detik |
+| MP4 H.264 yang sama, tanpa keterangan jenis dari sistem | Terbuka |
+| Gaya TikTok 720 × 1280, 34 detik | Terbuka |
+| MP4 HEVC, MP4 HEVC HDR10, `.mov` gaya iPhone, laju gambar berubah-ubah, WebM VP9 | Terbuka semua |
+| MKV berisi H.264 | Terbuka (Chromium memutarnya) |
+
+Pemeriksaan "satu gambar benar-benar bisa diambil" tidak menambah waktu yang terasa: semua terbuka dalam 0,12 sampai 0,16 detik.
+
+**b. File yang harus ditolak, dan pesannya:**
+
+| File | Pesan |
+|---|---|
+| MP4 berisi MPEG-4 lama | "Video itu MP4 (MPEG-4 lama), jenis yang tidak bisa diputar di browser. Simpan ulang videonya sebagai MP4 biasa (H.264), lalu pilih lagi." |
+| AVI, FLV, MPEG-TS (yang terakhir bernama `.mp4`) | "Video itu berformat AVI, yang tidak bisa dibuka di browser. Ubah dulu ke MP4, lalu pilih lagi." (nama format sesuai filenya) |
+| MP4 yang terpotong | "File MP4 itu tidak lengkap, sepertinya unduhannya terputus. Simpan atau unduh ulang videonya, lalu pilih lagi." |
+| Tulisan biasa bernama `.mp4` | "File itu tidak dikenali sebagai video. Pilih file video, misalnya MP4." |
+| MP4 dan MP3 yang hanya berisi suara | "File itu tidak berisi gambar. Pilih file video." |
+
+Sesudah semua penolakan itu, video yang baik tetap terbuka.
+
+**c. Keadaan gagal yang ditiru.** Dua keadaan di ponsel tidak bisa dibuat di komputer, jadi ditiru dengan membuat alamat file di halaman tidak bisa dipakai. Ini uji atas alur kodenya, **bukan bukti perilaku ponsel**:
+
+| Keadaan yang ditiru | Hasil |
+|---|---|
+| Alamat pertama gagal, salinan di memori bisa | Video terbuka pada percobaan kedua |
+| Semua alamat gagal | "Video itu MP4 (H.264), jenis yang seharusnya bisa dibuka, tetapi perangkat ini gagal memutarnya. Tutup aplikasi lain yang sedang memutar video, lalu coba lagi. (Rincian: sumber ditolak: MEDIA_ELEMENT_ERROR: Format error)" |
+
+Rincian di dalam kurung adalah alasan dari browser itu sendiri. Bila video masih ditolak di ponsel, kalimat itulah yang perlu disalin.
+
+**d. Batas 30 detik:**
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web | 37 uji lolos (8 baru: pengenal jenis file, rencana 30 detik, lama tampil gambar) |
+| Penggeser panjang klip | Sampai 30,0 dtk. Keterangan: "Lebih dari 10 detik otomatis dibagi jadi beberapa stiker. Paling panjang 30,0 dtk." |
+| Klip 30 dtk mulai detik 2,0 + suara 40 dtk | Suara ikut menjadi 30 dtk. "Buat 3 stiker": tiga stiker, masing-masing 80 gambar, 9.920 ms, 451 sampai 467 KB, suara 9.980 ms 61 KB, "Lolos aturan WhatsApp". Waktu membuat: 24 detik |
+| Klip 10 dtk + suara | Satu stiker: 80 gambar, 9.920 ms, 467 KB, suara 9.980 ms |
+| Ketiga stiker dan suaranya diperiksa `tools/check_whatsapp_files.py` dan `webpinfo` | Lolos semua |
+| Pratinjau saat stiker dibuat | Videonya dilepas dan gambar diam tampil; sesudah selesai pratinjau kembali di awal klip |
+| Lebar halaman | Tidak melebihi 375 px |
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -446,7 +495,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 8 | Video yang **benar-benar diunduh dari TikTok**, dan video rekaman ponsel nyata | Bentuknya sudah diuji di browser dengan file buatan ffmpeg (6.6 a): HEVC, HDR, potret, `.mov`, 6 menit, gerak cepat. File aslinya belum |
 | 9 | Memasang pembaruan di atas versi 1.0.0 **di ponsel nyata** | Di emulator sudah diuji dengan 1.0.1 (6.5); di ponsel belum |
 | 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
-| 11 | **Versi 1.1.0 di ponsel**: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
+| 11 | **Versi 1.1.0 dan 1.1.1 di ponsel**, termasuk apakah video MP4 yang ditolak di ponsel pemilik proyek kini terbuka: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
 | 12 | Versi 1.1.0 di aplikasi Android: alur 30 detik, layar sederhana, dan pesan Indonesia dari sisi Android saat ekspor | Uji emulator dihentikan atas permintaan pemilik proyek; APK 1.1.0 tidak diterbitkan |
 | 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
 

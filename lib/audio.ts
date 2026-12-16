@@ -80,7 +80,7 @@ const ONE_STICKER: SoundWindow = { offset: 0, length: TARGETS.soundSeconds };
  * The exact sound that goes into a sticker: the chosen part, levelled so quiet recordings are audible, with the
  * chosen volume, a silent lead-in if asked for, and very short fades so it never starts or ends with a click.
  *
- * [window] is the stretch of the timeline wanted. One sticker holds the first 9.9 seconds; a clip cut into several
+ * [window] is the stretch of the timeline wanted. One sticker holds the first 9.98 seconds; a clip cut into several
  * stickers asks for one stretch per sticker, and each gets the same loudness because the level is measured over the
  * whole chosen part. The result is empty when the stretch holds nothing to hear.
  */

@@ -77,7 +77,7 @@ export default function Editor({
   const many = series.parts > 1;
   const plan = framePlan(series.partSeconds, frameRate);
   // One sticker holds 9.9 s of sound whatever the clip's length; a row of stickers holds as much as the clip lasts.
-  const soundRoom = many ? clip.length : TARGETS.soundSeconds;
+  const soundRoom = many ? clip.length : TARGETS.clipSeconds;
   const snd = audio ? fitSound(sound, audio.duration, soundRoom, follow ? (video ? clip.length : 5) : null) : sound;
   const soundOn = audio !== null && canOpus;
 
@@ -202,7 +202,8 @@ export default function Editor({
         let soundBytes: Uint8Array | null = null;
         if (audio && canOpus) {
           progress(t.create.sound, 0.93);
-          const pcm = renderSound(audio, snd, many ? { offset, length: series.partSeconds } : undefined);
+          // Each sticker gets the sound of its own stretch, ending just inside what one sticker may hold.
+          const pcm = renderSound(audio, snd, many ? { offset, length: Math.min(series.partSeconds, TARGETS.soundSeconds) } : undefined);
           // In a row of stickers, one that comes after the sound has ended is simply a silent sticker.
           if (!many || pcm.length > 0) soundBytes = await encodeOpus(pcm);
         }
@@ -250,7 +251,17 @@ export default function Editor({
             </>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              <VideoStage video={video} crop={crop} onCrop={setCrop} start={clip.start} length={clip.length} playing={playing} onPlaying={togglePlay} restartKey={`${restart}|${settled}`} />
+              <VideoStage
+                video={video}
+                crop={crop}
+                onCrop={setCrop}
+                start={clip.start}
+                length={clip.length}
+                playing={playing}
+                onPlaying={togglePlay}
+                restartKey={`${restart}|${settled}`}
+                released={work !== null}
+              />
               <ClipPicker
                 testId="video-clip"
                 show={{ track: true, length: true }}

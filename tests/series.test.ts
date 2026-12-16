@@ -19,20 +19,22 @@ const loudest = (pcm: Float32Array, from = 0, to = pcm.length) => {
 };
 
 describe("a long clip cut into stickers", () => {
-  it("offers about 30 seconds, as the project owner asked", () => {
+  it("offers 30 seconds, as the project owner asked", () => {
     expect(SERIES.maxParts).toBe(3);
-    expect(CLIP_MAX_SECONDS).toBe(29.7);
+    expect(CLIP_MAX_SECONDS).toBe(30);
+    expect(seriesPlan(30)).toEqual({ parts: 3, partSeconds: 10 });
   });
 
   it("keeps a clip that fits in one sticker as one sticker", () => {
-    for (const seconds of [0.5, 3, 5, 9.8, 9.9]) expect(seriesPlan(seconds)).toEqual({ parts: 1, partSeconds: seconds });
+    for (const seconds of [0.5, 3, 5, 9.8, 9.9, 10]) expect(seriesPlan(seconds)).toEqual({ parts: 1, partSeconds: seconds });
   });
 
   it("uses the fewest equal parts, each short enough for WhatsApp", () => {
-    expect(seriesPlan(10)).toEqual({ parts: 2, partSeconds: 5 });
     expect(seriesPlan(19.8)).toEqual({ parts: 2, partSeconds: 9.9 });
-    expect(seriesPlan(19.9)).toEqual({ parts: 3, partSeconds: 6.633 });
-    expect(seriesPlan(20)).toEqual({ parts: 3, partSeconds: 6.666 });
+    expect(seriesPlan(10.1)).toEqual({ parts: 2, partSeconds: 5.05 });
+    expect(seriesPlan(19.9)).toEqual({ parts: 2, partSeconds: 9.95 });
+    expect(seriesPlan(20)).toEqual({ parts: 2, partSeconds: 10 });
+    expect(seriesPlan(20.1)).toEqual({ parts: 3, partSeconds: 6.7 });
     expect(seriesPlan(29.7)).toEqual({ parts: 3, partSeconds: 9.9 });
   });
 
@@ -47,9 +49,21 @@ describe("a long clip cut into stickers", () => {
       expect(seconds - parts * partSeconds).toBeLessThan(0.01);
       for (const rate of ["auto", ...FRAME_RATES] as const) {
         const plan = framePlan(partSeconds, rate);
-        expect(plan.frames * plan.frameMs).toBeLessThanOrEqual(LIMITS.animationMaxMs);
+        // A little inside WhatsApp's 10 seconds, never on it.
+        expect(plan.frames * plan.frameMs).toBeLessThanOrEqual(TARGETS.animationMs);
+        expect(plan.frameMs).toBeGreaterThanOrEqual(LIMITS.frameMinMs);
       }
     }
+  });
+
+  it("keeps every picture of a full 10-second sticker and only shows each a touch shorter", () => {
+    expect(framePlan(10, "auto")).toEqual({ fps: 8, frameMs: 124, frames: 80 });
+    expect(framePlan(10, 15)).toEqual({ fps: 15, frameMs: 66, frames: 150 });
+    // Up to 9.9 seconds nothing changes: pictures are shown for their natural time.
+    expect(framePlan(9.9, "auto")).toEqual({ fps: 8, frameMs: 125, frames: 79 });
+    expect(framePlan(9.9, 15)).toEqual({ fps: 15, frameMs: 67, frames: 148 });
+    expect(TARGETS.animationMs).toBeLessThan(LIMITS.animationMaxMs);
+    expect(TARGETS.soundSeconds * 1000).toBeLessThan(LIMITS.soundMaxMs);
   });
 });
 
@@ -107,7 +121,7 @@ describe("the sound of each sticker", () => {
     const pcm = renderSound(tone(20), { start: 2, length: 3, delay: 0.5, volume: 1 });
     expect(pcm.length).toBe(Math.round(3.5 * RATE));
     expect(loudest(pcm, 0, Math.round(0.5 * RATE))).toBe(0);
-    // One sticker never holds more than 9.9 seconds, however much is asked for.
+    // One sticker never holds more than 9.98 seconds of sound, however much is asked for.
     expect(renderSound(tone(20), { start: 0, length: 20, delay: 0, volume: 1 }).length).toBe(Math.round(TARGETS.soundSeconds * RATE));
   });
 });
