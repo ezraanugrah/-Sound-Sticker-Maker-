@@ -58,7 +58,7 @@ class DownloadsTest {
         try {
             val result = Downloads.save(app, "a.webp", "image/webp", ByteArray(3))
             assertFalse(result.saved)
-            assertEquals("Saving to the Downloads folder needs Android 10 or newer.", result.reason)
+            assertEquals("Menyimpan ke folder Download butuh Android 10 atau lebih baru.", result.reason)
             assertTrue(shadowOf(app.contentResolver).insertStatements.isEmpty())
         } finally {
             ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", real)

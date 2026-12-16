@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | 1.0.1, 16 Desember 2026 |
+| Versi terakhir | Website: 1.1.0, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,27 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.0 — 16 Desember 2026 (website saja)
+
+| | |
+|---|---|
+| Website | Bagian pertama tayang pukul 15.59 WIB lewat PR #5, yang digabung ke `main` oleh pemilik proyek. Bagian kedua diterbitkan di hari yang sama lewat pull request berikutnya, setelah disetujui pemilik proyek ("Ya, tayangkan") |
+| APK | **Tidak diterbitkan.** Pemilik proyek memutuskan menguji lewat website di ponselnya dan meminta APK tidak disiapkan. `versionCode 3` dan `versionName 1.1.0` sudah ada di kode |
+
+Bagian pertama:
+
+- Video ponsel dan video gaya TikTok (potret, H.264 atau HEVC, HDR, `.mov`, laju gambar berubah-ubah) diuji dan terbuka; tidak ada perubahan kode yang diperlukan untuk itu.
+- Klip sampai 29,7 detik dibagi menjadi 2 atau 3 stiker berurutan, masing-masing paling lama 9,9 detik dengan potongan suaranya sendiri. Satu stiker 30 detik tidak mungkin: WhatsApp menolak stiker dan suara di atas 10 detik.
+- File video bisa dipilih sebagai sumber suara.
+- Bahasa Indonesia, dengan pilihan bahasa.
+
+Bagian kedua, atas permintaan pemilik proyek:
+
+- Bahasa Indonesia saja; pilihan bahasa dan teks Inggris dihapus, termasuk pesan yang dibuat di sisi Android.
+- Layar disederhanakan: pengaturan yang jarang dipakai dilipat di balik "Pengaturan lain".
+
+Hasil uji ada di [TESTING.md](TESTING.md), bagian 6.6.
 
 ### 1.0.1 — 16 Desember 2026
 

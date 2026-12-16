@@ -87,7 +87,7 @@ class StickerContentProvider : ContentProvider() {
             else -> throw IllegalArgumentException("Unknown URI: $uri")
         }
         cursor.setNotificationUri(context.contentResolver, uri)
-        log(context, "read list  ${uri.path}  (${cursor.count} ${if (cursor.count == 1) "row" else "rows"})")
+        log(context, "baca daftar  ${uri.path}  (${cursor.count} baris)")
         return cursor
     }
 
@@ -139,14 +139,14 @@ class StickerContentProvider : ContentProvider() {
         val context = requireNotNull(context)
         if (matcher.match(uri) != CODE_ASSET) return null
         if (mode != "r") {
-            log(context, "open file  ${uri.path}  (REFUSED: read only, asked for \"$mode\")")
+            log(context, "buka file  ${uri.path}  (DITOLAK: hanya boleh dibaca, yang diminta \"$mode\")")
             return null
         }
         val segments = uri.pathSegments
         val opened = if (segments.size != 3) null else packs.withFile(segments[1], segments[2]) { file ->
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) to file.length()
         }
-        log(context, "open file  ${uri.path}  " + if (opened != null) "(${opened.second} bytes)" else "(REFUSED: not a file of that pack)")
+        log(context, "buka file  ${uri.path}  " + if (opened != null) "(${opened.second} byte)" else "(DITOLAK: bukan file paket itu)")
         return opened
     }
 

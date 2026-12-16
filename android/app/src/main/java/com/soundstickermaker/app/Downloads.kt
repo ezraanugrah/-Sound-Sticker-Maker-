@@ -16,13 +16,13 @@ object Downloads {
     fun save(context: Context, name: String, mimeType: String, data: ByteArray): Result {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             // Before Android 10 writing to Downloads needs the storage permission, which this app does not ask for.
-            return Result(false, "Saving to the Downloads folder needs Android 10 or newer.")
+            return Result(false, "Menyimpan ke folder Download butuh Android 10 atau lebih baru.")
         }
         return try {
             insert(context, fileName(name), mimeType.ifBlank { "application/octet-stream" }, data)
             Result(true, null)
         } catch (e: Exception) {
-            Result(false, "The file could not be saved to the Downloads folder (${e.message ?: e.javaClass.simpleName}).")
+            Result(false, "File tidak bisa disimpan ke folder Download (${e.message ?: e.javaClass.simpleName}).")
         }
     }
 
@@ -37,9 +37,9 @@ object Downloads {
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val collection = MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-        val uri = resolver.insert(collection, values) ?: throw IllegalStateException("the phone refused the new file")
+        val uri = resolver.insert(collection, values) ?: throw IllegalStateException("ponsel menolak file baru")
         try {
-            val stream = resolver.openOutputStream(uri) ?: throw IllegalStateException("the new file could not be opened")
+            val stream = resolver.openOutputStream(uri) ?: throw IllegalStateException("file baru tidak bisa dibuka")
             stream.use { it.write(data) }
             resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
         } catch (e: Exception) {

@@ -15,7 +15,7 @@ import ResultPanel from "./ResultPanel";
 import VideoStage from "./VideoStage";
 import Waveform from "./Waveform";
 import { useDebounced } from "./hooks";
-import { Button, Card, FilePicker, Notice, ProgressBar, SliderRow, StepTitle } from "./ui";
+import { Button, Card, FilePicker, More, Notice, ProgressBar, SliderRow, StepTitle } from "./ui";
 
 /** One finished sticker: the picture, its sound if it has one, and what the rule check found. */
 export type DraftPart = {
@@ -230,7 +230,12 @@ export default function Editor({
     }
   };
 
-  const summary = many ? t.create.summaryMany(series.parts, series.partSeconds, plan.fps) : t.create.summary(clip.length, plan.fps, plan.frames);
+  const summary = many ? t.create.summaryMany(series.parts, series.partSeconds) : t.create.summary(clip.length);
+  const changeSoundClip = (start: number, length: number) => {
+    // Moving the window keeps the sound following the clip; choosing a length ends that.
+    if (Math.abs(length - snd.length) > 0.005) setFollow(false);
+    setSound({ ...snd, start, length });
+  };
   const delayMax = Math.max(0, tenthDown(soundRoom - (follow ? SOUND_MIN_SECONDS : snd.length)));
 
   return (
@@ -246,50 +251,67 @@ export default function Editor({
           ) : (
             <div className="grid grid-cols-1 gap-4">
               <VideoStage video={video} crop={crop} onCrop={setCrop} start={clip.start} length={clip.length} playing={playing} onPlaying={togglePlay} restartKey={`${restart}|${settled}`} />
-              <SliderRow testId="video-zoom" label={t.video.zoom} value={crop.zoom} display={t.common.times(crop.zoom)} min={1} max={MAX_ZOOM} step={0.05} onChange={(zoom) => setCrop({ ...crop, zoom })} />
-              <ClipPicker testId="video-clip" name={t.video.clipName} duration={video.duration} start={clip.start} length={clip.length} maxLength={CLIP_MAX_SECONDS} onChange={(start, length) => setClip({ start, length })} />
+              <ClipPicker
+                testId="video-clip"
+                show={{ track: true, length: true }}
+                name={t.video.clipName}
+                duration={video.duration}
+                start={clip.start}
+                length={clip.length}
+                maxLength={CLIP_MAX_SECONDS}
+                onChange={(start, length) => setClip({ start, length })}
+              />
               {many ? (
                 <Notice testId="series-note">{t.video.series(series.parts, series.partSeconds)}</Notice>
               ) : (
                 video.duration > TARGETS.clipSeconds && <p className="-mt-2 text-xs leading-relaxed text-muted">{t.video.lengthHint(Math.min(CLIP_MAX_SECONDS, tenthDown(video.duration)), TARGETS.clipSeconds)}</p>
               )}
-              <div>
-                <div className="mb-2 flex items-baseline justify-between text-sm">
-                  <span className="text-muted">{t.video.smoothness}</span>
-                  <span className="tabular-nums text-muted">{summary}</span>
+              <More label={t.common.more} testId="video-more">
+                <SliderRow testId="video-zoom" label={t.video.zoom} value={crop.zoom} display={t.common.times(crop.zoom)} min={1} max={MAX_ZOOM} step={0.05} onChange={(zoom) => setCrop({ ...crop, zoom })} />
+                <ClipPicker
+                  show={{ fine: true }}
+                  name={t.video.clipName}
+                  duration={video.duration}
+                  start={clip.start}
+                  length={clip.length}
+                  maxLength={CLIP_MAX_SECONDS}
+                  onChange={(start, length) => setClip({ start, length })}
+                />
+                <div>
+                  <div className="mb-2 flex items-baseline justify-between text-sm">
+                    <span className="text-muted">{t.video.smoothness}</span>
+                    <span className="tabular-nums text-muted">{t.video.smoothnessNow(plan.fps, plan.frames)}</span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t.video.smoothness}>
+                    {(["auto", ...[...FRAME_RATES].reverse()] as FrameRate[]).map((rate) => (
+                      <button
+                        key={rate}
+                        type="button"
+                        role="radio"
+                        aria-checked={frameRate === rate}
+                        onClick={() => setFrameRate(rate)}
+                        className={`min-h-10 rounded-xl text-sm font-semibold transition ${frameRate === rate ? "bg-brand text-white" : "bg-surface-2 text-muted hover:text-fg"}`}
+                      >
+                        {rate === "auto" ? t.video.auto : rate}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-                <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t.video.smoothness}>
-                  {(["auto", ...[...FRAME_RATES].reverse()] as FrameRate[]).map((rate) => (
-                    <button
-                      key={rate}
-                      type="button"
-                      role="radio"
-                      aria-checked={frameRate === rate}
-                      onClick={() => setFrameRate(rate)}
-                      className={`min-h-10 rounded-xl text-sm font-semibold transition ${frameRate === rate ? "bg-brand text-white" : "bg-surface-2 text-muted hover:text-fg"}`}
-                    >
-                      {rate === "auto" ? t.video.auto : rate}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-muted">{t.video.muted}</p>
-                <label className="cursor-pointer whitespace-nowrap rounded-xl px-2 py-2 text-sm font-semibold text-brand-soft hover:text-fg">
-                  {opening === "video" ? t.video.loading : t.video.change}
-                  <input
-                    data-testid="video-input"
-                    type="file"
-                    accept="video/*"
-                    className="sr-only"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      if (file) void chooseVideo(file);
-                    }}
-                  />
-                </label>
-              </div>
+              </More>
+              <label className="-my-1 cursor-pointer justify-self-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-brand-soft hover:text-fg">
+                {opening === "video" ? t.video.loading : t.video.change}
+                <input
+                  data-testid="video-input"
+                  type="file"
+                  accept="video/*"
+                  className="sr-only"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void chooseVideo(file);
+                  }}
+                />
+              </label>
               {videoError && <Notice tone="error" testId="video-error">{videoError}</Notice>}
             </div>
           )}
@@ -315,31 +337,16 @@ export default function Editor({
               <div className="grid grid-cols-1 gap-3">
                 <ClipPicker
                   testId="sound-clip"
+                  show={{ track: true }}
                   name={t.sound.clipName}
                   duration={audio.duration}
                   start={snd.start}
                   length={snd.length}
                   minLength={SOUND_MIN_SECONDS}
                   maxLength={Math.max(SOUND_MIN_SECONDS, soundRoom - snd.delay)}
-                  onChange={(start, length) => {
-                    // Moving the window keeps the sound following the clip; choosing a length ends that.
-                    if (Math.abs(length - snd.length) > 0.005) setFollow(false);
-                    setSound({ ...snd, start, length });
-                  }}
+                  onChange={changeSoundClip}
                   background={<Waveform samples={audio.samples} />}
                 />
-                <SliderRow
-                  testId="sound-delay"
-                  label={t.sound.delay}
-                  value={snd.delay}
-                  display={t.common.seconds(snd.delay)}
-                  min={0}
-                  max={delayMax}
-                  step={0.1}
-                  disabled={delayMax < 0.1}
-                  onChange={(delay) => setSound({ ...snd, delay })}
-                />
-                <SliderRow label={t.sound.volume} value={snd.volume} display={`${Math.round(snd.volume * 100)}%`} min={0} max={2} step={0.05} onChange={(volume) => setSound({ ...snd, volume })} />
                 <div className="flex flex-wrap items-center gap-2">
                   <Button variant="secondary" small onClick={() => togglePlay(!playing)}>
                     {playing ? <Square size={15} /> : <Play size={15} />}
@@ -357,6 +364,31 @@ export default function Editor({
                     {t.sound.remove}
                   </Button>
                 </div>
+                <More label={t.common.more} testId="sound-more">
+                  <ClipPicker
+                    testId="sound-clip"
+                    show={{ fine: true, length: true }}
+                    name={t.sound.clipName}
+                    duration={audio.duration}
+                    start={snd.start}
+                    length={snd.length}
+                    minLength={SOUND_MIN_SECONDS}
+                    maxLength={Math.max(SOUND_MIN_SECONDS, soundRoom - snd.delay)}
+                    onChange={changeSoundClip}
+                  />
+                  <SliderRow
+                    testId="sound-delay"
+                    label={t.sound.delay}
+                    value={snd.delay}
+                    display={t.common.seconds(snd.delay)}
+                    min={0}
+                    max={delayMax}
+                    step={0.1}
+                    disabled={delayMax < 0.1}
+                    onChange={(delay) => setSound({ ...snd, delay })}
+                  />
+                  <SliderRow label={t.sound.volume} value={snd.volume} display={`${Math.round(snd.volume * 100)}%`} min={0} max={2} step={0.05} onChange={(volume) => setSound({ ...snd, volume })} />
+                </More>
                 {!canOpus && <Notice tone="warn">{t.unsupported.opus}</Notice>}
               </div>
             )}

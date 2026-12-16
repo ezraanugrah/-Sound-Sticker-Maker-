@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fitSound, renderSound, type AudioSource } from "@/lib/audio";
 import { CLIP_MAX_SECONDS, framePlan, FRAME_RATES, LIMITS, SERIES, seriesPlan, TARGETS } from "@/lib/limits";
-import { en, id, LANGUAGES, setLanguage, t } from "@/lib/strings";
+import { t } from "@/lib/strings";
 import { videoFileProblem } from "@/lib/validate";
 
 const RATE = TARGETS.sampleRate;
@@ -134,16 +134,14 @@ describe("the sound follows the clip until the user chooses a length", () => {
   });
 });
 
-describe("languages", () => {
-  afterEach(() => setLanguage("en"));
-
-  /** Every sentence of a language, with made-up numbers and names filled in where a sentence needs them. */
+describe("the app's sentences", () => {
+  /** Every sentence, with made-up numbers and names filled in where a sentence needs them. */
   const sentences = (value: unknown, path = ""): [string, string][] => {
     if (typeof value === "string") return [[path, value]];
     if (typeof value === "function") {
       const args = Array.from({ length: value.length }, (_, i) => (i === 0 ? { bytes: 2048, frames: 3, durationMs: 4000 } : 5 + i));
       // Sentences take numbers, names or a small record; each is tried until one fits.
-      for (const attempt of [args, args.map((_, i) => 5 + i), args.map((_, i) => `name${i}`)]) {
+      for (const attempt of [args, args.map((_, i) => 5 + i), args.map((_, i) => `nama${i}`)]) {
         try {
           const text = (value as (...a: unknown[]) => unknown)(...attempt);
           if (typeof text === "string" && !/undefined|NaN|\[object/.test(text)) return [[path, text]];
@@ -156,28 +154,22 @@ describe("languages", () => {
     return Object.entries(value as object).flatMap(([key, inner]) => sentences(inner, path ? `${path}.${key}` : key));
   };
 
-  it("has every sentence in Indonesian and in English", () => {
-    const english = sentences(en);
-    const indonesian = sentences(id);
-    expect(indonesian.map(([path]) => path)).toEqual(english.map(([path]) => path));
-    for (const [path, text] of [...english, ...indonesian]) expect(text, path).not.toBe("");
+  it("are all there, and none is left in English", () => {
+    const all = sentences(t);
+    expect(all.length).toBeGreaterThan(150);
+    for (const [path, text] of all) expect(text, path).not.toBe("");
+    // Common English words that have no place in an Indonesian sentence. Names (WhatsApp, Sound Sticker Maker,
+    // Download, Chrome) and units are fine.
+    const english = /\b(the|your|this|that|with|from|cannot|could|choose|create|sticker|stickers|sound|pack|file is|not|and|or|of)\b/i;
+    const leftovers = all.filter(([path, text]) => path !== "appName" && english.test(text.replace(/Sound Sticker Maker/g, "")));
+    expect(leftovers).toEqual([]);
   });
 
-  it("actually translates: only names and numbers read the same in both", () => {
-    const english = new Map(sentences(en));
-    const same = sentences(id).filter(([path, text]) => english.get(path) === text).map(([path]) => path);
-    expect(same.sort()).toEqual(["appName", "result.emoji", "result.numbered", "sound.volume", "video.fps", "video.title"]);
-  });
-
-  it("switches every message at once, including the ones made outside the screen", () => {
-    expect(LANGUAGES.id.name).toBe("Indonesia");
+  it("write numbers the Indonesian way", () => {
     const MB = 1024 * 1024;
-    expect(videoFileProblem(50 * MB + 1)).toContain("limit is 50 MB");
-    setLanguage("id");
-    expect(t.create.button).toBe("Buat stiker");
     expect(videoFileProblem(50 * MB + 1)).toBe("Video itu 50,1 MB. Batasnya 50 MB: pilih video yang lebih pendek, atau potong dulu.");
-    expect(t.video.series(3, 9.9)).toContain("3 stiker berurutan, masing-masing 9,9 dtk");
-    setLanguage("en");
-    expect(t.create.buttonMany(3)).toBe("Create 3 stickers");
+    expect(t.video.series(3, 9.9)).toContain("Jadi 3 stiker berurutan, masing-masing 9,9 dtk");
+    expect(t.create.summaryMany(3, 9.9)).toBe("3 stiker × 9,9 dtk");
+    expect(t.common.times(1)).toBe("1,0×");
   });
 });

@@ -86,7 +86,7 @@ describe("rules", () => {
     expect(checkSound(asset("aman/A1.webp")).problems.length).toBe(1);
     const source = readAnimatedWebp(asset("aman/A1.webp"))!;
     const tooLong = muxAnimatedWebp(source.payloads, { width: 512, height: 512, frameMs: 300 });
-    expect(checkSticker(tooLong).problems.join(" ")).toContain("13.5 s");
+    expect(checkSticker(tooLong).problems.join(" ")).toContain("13,5 dtk");
     const tooFast = muxAnimatedWebp(source.payloads, { width: 512, height: 512, frameMs: 5 });
     expect(checkSticker(tooFast).problems.join(" ")).toContain("5 ms");
     const wrongSize = muxAnimatedWebp(source.payloads, { width: 256, height: 256, frameMs: 80 });
@@ -139,8 +139,8 @@ describe("Video file limit", () => {
 
   it("refuses a file one byte over, and never describes it as 50.0 MB", () => {
     const problem = videoFileProblem(50 * MB + 1)!;
-    expect(problem).toContain("50.1 MB");
-    expect(problem).toContain("limit is 50 MB");
-    expect(videoFileProblem(120 * MB)).toContain("120.0 MB");
+    expect(problem).toContain("50,1 MB");
+    expect(problem).toContain("Batasnya 50 MB");
+    expect(videoFileProblem(120 * MB)).toContain("120,0 MB");
   });
 });

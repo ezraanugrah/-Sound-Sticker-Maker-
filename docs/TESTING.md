@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 diuji secara otomatis dan di browser saja (6.6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -373,6 +373,63 @@ Batas diminta pemilik proyek pada 16 Desember 2026. Satu megabyte dihitung 1024 
 
 **Terlihat di emulator, tidak diselidiki lebih jauh:** satu file uji 45,3 MB yang dibuat dengan laju bit tetap (bentuk yang tidak lazim untuk rekaman ponsel) diterima dan terbuka, tetapi kotak pratinjaunya hitam, juga saat diputar. File yang sama tampil normal di browser komputer. Dugaan saya pemutar video emulator tidak sanggup membaca bentuk file itu; ini belum dibuktikan. Bila hal serupa terjadi di ponsel nyata, stiker yang dihasilkan akan ikut hitam tanpa peringatan.
 
+### 6.6 Versi 1.1.0: video ponsel, klip 30 detik, Bahasa Indonesia (16 Des 2026)
+
+Diminta pemilik proyek: stiker bergerak dari video joget TikTok yang sudah disimpan, dengan suara pilihan, sekitar 30 detik; lalu Bahasa Indonesia saja dan layar yang sederhana.
+
+Semua uji browser di bawah memakai Chromium 156 di komputer, dengan hasil build (`out/`), bukan mode pengembangan. File uji dibuat dengan ffmpeg dalam bentuk yang lazim dari ponsel. **Bukan video yang benar-benar diunduh dari TikTok.**
+
+**a. Video ponsel dan gaya TikTok** (kode 1.0.1, sebelum ada perubahan):
+
+| Video | Hasil |
+|---|---|
+| Gaya TikTok: 720 × 1280 potret, H.264, 34 detik, 13,6 MB | Terbuka. Klip 5 dtk: 60 gambar, 465 KB, lolos. Klip 9,9 dtk mulai detik 12: 79 gambar, 448 KB, suara 9,9 dtk 60 KB, lolos |
+| H.264 potret dengan tanda rotasi | Terbuka, arah gambar benar. Stiker 3 dtk: 45 gambar, lolos |
+| HEVC potret dengan tanda rotasi | Sama |
+| HEVC HDR10 10-bit | Sama |
+| `.mov` gaya iPhone | Sama |
+| Laju gambar berubah-ubah | Sama |
+| VP9 WebM | Sama |
+| Gerak cepat 60 fps | Sama |
+| 6 menit, 41,5 MB | Terbuka dalam 1 detik. Klip 5 dtk mulai menit ke-5: 60 gambar, 436 KB, lolos |
+
+Tujuh stiker 3 detik itu berukuran 436 sampai 459 KB. Arah gambar dibandingkan dengan pemutar biasa pada lembar kontak. Tidak ada cacat yang ditemukan, jadi tidak ada kode yang diubah untuk bagian ini.
+
+**b. Klip 30 detik menjadi 3 stiker** (layar 375 × 812):
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web | 29 uji lolos (15 di antaranya baru: pembagian klip, potongan suara per stiker, panjang suara yang mengikuti klip, dan kalimat Indonesia) |
+| Klip 29,7 dtk mulai detik 2,0 + suara 40 dtk | Tombol "Buat 3 stiker". Tiga stiker, masing-masing 512 × 512, 79 gambar, 9.875 ms, 447 sampai 463 KB, suara 9,9 dtk 60 KB, "Lolos aturan WhatsApp". Waktu membuat: 23 detik |
+| Titik sambung | Stiker 2 dan 3 mulai tepat di detik 11,9 dan 21,8 video (dicocokkan gambar per gambar dengan videonya) |
+| Panjang klip 19,8 dtk / 20 dtk / 6 dtk | 2 stiker × 9,9 dtk / 3 stiker × 6,7 dtk / 1 stiker |
+| Panjang suara mengikuti klip | Mengikuti sampai pengguna memilih panjang sendiri; menggeser bagian suara tidak menghentikannya. Setelah dipilih 4 dtk, tetap 4 dtk walau klip diubah |
+| Suara 12 dtk pada klip 29,7 dtk | Stiker 1 bersuara 9,9 dtk, stiker 2 bersuara 2,1 dtk, stiker 3 senyap |
+| File video sebagai suara | Diterima; suara 5,0 dtk berisi nada dari video itu |
+| Simpan 3 stiker | "Tersimpan … (6 stiker)", tab menjadi "Stikerku (6)" |
+| Satu stiker 9 dtk + suara 4 dtk | 72 gambar, 473 KB, suara 4,0 dtk 25 KB, lolos |
+| Lebar halaman | Tidak melebihi 375 px di layar Buat maupun Stikerku |
+
+Dijalankan pada build terakhir (Bahasa Indonesia saja, layar sederhana): uji unit, klip 29,7 dtk menjadi 3 stiker, panjang klip 19,8 dtk dan 6 dtk, panjang suara mengikuti klip, simpan, satu stiker, dan lebar halaman. Dijalankan pada build sebelumnya, yang masih berisi pilihan bahasa, dan **belum diulang** pada build terakhir: titik sambung, panjang klip 20 dtk, suara 12 dtk, dan file video sebagai suara. Logika yang diujinya tidak diubah sesudahnya.
+
+**c. File hasil diperiksa di luar aplikasi.** `tools/check_whatsapp_files.py` menerapkan angka dari `StickerPackValidator.java` dan README Android milik WhatsApp (dibaca ulang 16 Des 2026; tidak berubah sejak 14 Des):
+
+| File | Hasil |
+|---|---|
+| 3 stiker dari klip 29,7 dtk | Lolos: 512 × 512, 79 gambar, tiap gambar 125 ms, 9.875 ms, 457.332 sampai 473.624 byte. `webpinfo` tanpa galat |
+| 3 suaranya | Lolos: Ogg Opus mono, 9.900 ms, sekitar 61.000 byte, tanpa celah cap waktu |
+| File yang sengaja dibuat salah | Ditolak semuanya: stiker 480 × 480, stiker 11 detik 1,8 MB, suara 12 detik, suara dengan celah cap waktu |
+
+Pemeriksa ini bukan WhatsApp. Yang terbukti: file memenuhi aturan yang diterbitkan WhatsApp. Yang tidak terbukti: WhatsApp di ponsel menerimanya.
+
+**d. Android:**
+
+| Uji | Hasil |
+|---|---|
+| Uji unit Android | 43 uji lolos, dengan pesan berbahasa Indonesia |
+| APK rilis 1.1.0 dibangun dan dipasang di emulator Android 14 di atas 1.0.1 | Terpasang dan terbuka; stiker yang disimpan di 1.0.1 masih ada (dilihat pada build pertama 1.1.0). Build terakhir terpasang di atasnya, tetapi layarnya tidak sempat diperiksa |
+| Alur 30 detik di dalam aplikasi Android | **Tidak dijalankan.** Pemilik proyek meminta uji emulator dihentikan dan memilih menguji sendiri di ponselnya |
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -386,7 +443,10 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 5 | Apakah suara benar-benar terdengar di aplikasi Android | Emulator berjalan tanpa keluaran suara. File suaranya sudah diperiksa di luar emulator |
 | 6 | Android selain versi 14, dan WebView selain versi 113 | Hanya satu emulator yang dipakai |
 | 7 | Firefox, Safari, dan iPhone untuk website | Belum dijalankan |
-| 8 | Video H.265/HEVC, HDR, video potret hasil rekaman ponsel, video lebih dari beberapa menit, dan video dengan gerakan sangat cepat | File uji hanya H.264 mendatar |
+| 8 | Video yang **benar-benar diunduh dari TikTok**, dan video rekaman ponsel nyata | Bentuknya sudah diuji di browser dengan file buatan ffmpeg (6.6 a): HEVC, HDR, potret, `.mov`, 6 menit, gerak cepat. File aslinya belum |
 | 9 | Memasang pembaruan di atas versi 1.0.0 **di ponsel nyata** | Di emulator sudah diuji dengan 1.0.1 (6.5); di ponsel belum |
 | 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
+| 11 | **Versi 1.1.0 di ponsel**: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
+| 12 | Versi 1.1.0 di aplikasi Android: alur 30 detik, layar sederhana, dan pesan Indonesia dari sisi Android saat ekspor | Uji emulator dihentikan atas permintaan pemilik proyek; APK 1.1.0 tidak diterbitkan |
+| 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
 

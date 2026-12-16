@@ -10,7 +10,7 @@ import { t } from "@/lib/strings";
 import type { Draft, DraftPart } from "./Editor";
 import EmojiPicker from "./EmojiPicker";
 import { useObjectUrl } from "./hooks";
-import { Button, Card, Notice } from "./ui";
+import { Button, Card, More, Notice } from "./ui";
 
 const NEW_PACK = "__new__";
 const inputClass = "min-h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-[15px] outline-none transition focus:border-brand";
@@ -150,22 +150,6 @@ export default function ResultPanel({
         </div>
 
         <div className="grid grid-cols-1 content-start gap-4">
-          <dl className="grid grid-cols-1 gap-2 text-sm" data-testid="result-facts">
-            {parts.map((part, index) => (
-              <div key={index} className={many ? "grid grid-cols-1 gap-1 border-b border-line pb-2 last:border-b-0 last:pb-0" : "grid grid-cols-1 gap-2"} data-testid="result-part">
-                {many && <p className="font-semibold">{t.create.part(index + 1, parts.length)}</p>}
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">{t.result.sticker}</dt>
-                  <dd className="text-right tabular-nums">{t.result.stickerFacts(part.sticker)}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-muted">{t.result.sound}</dt>
-                  <dd className="text-right tabular-nums">{part.soundFacts ? t.result.soundFacts(part.soundFacts) : t.result.noSound}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-
           {ok ? (
             <p className="flex items-center gap-2 text-sm font-semibold text-success" data-testid="result-ok">
               <CircleCheck size={18} />
@@ -192,7 +176,7 @@ export default function ResultPanel({
               <div className="flex flex-wrap gap-2">
                 <Button className="flex-1" onClick={() => onOpenPack(saved.packId)} data-testid="open-pack">
                   <FolderOpen size={18} />
-                  {t.result.openPack}
+                  {isAndroidApp() ? t.result.toExport : t.result.openPack}
                 </Button>
                 <Button variant="secondary" className="flex-1" onClick={onAnother}>
                   <Plus size={18} />
@@ -202,34 +186,6 @@ export default function ResultPanel({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
-              <label className="grid grid-cols-1 gap-1.5 text-sm">
-                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-muted">{t.result.name}</span>
-                  {many && <span className="text-xs text-muted">{t.result.nameMany}</span>}
-                </span>
-                <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
-              </label>
-              <div className="grid grid-cols-1 gap-1.5 text-sm">
-                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-muted">{t.result.emoji}</span>
-                  <span className="text-xs text-muted">{t.result.emojiHint}</span>
-                </span>
-                <EmojiPicker value={emojis} onChange={setEmojis} />
-              </div>
-              <label className="grid grid-cols-1 gap-1.5 text-sm">
-                <span className="text-muted">{t.result.pack}</span>
-                <select className={inputClass} value={packChoice} onChange={(event) => setPackChoice(event.target.value)}>
-                  {packs.map((pack) => (
-                    <option key={pack.id} value={pack.id}>
-                      {pack.name}
-                    </option>
-                  ))}
-                  <option value={NEW_PACK}>{t.result.newPack}</option>
-                </select>
-              </label>
-              {packChoice === NEW_PACK && (
-                <input className={inputClass} value={newPackName} maxLength={60} placeholder={t.result.newPackName} aria-label={t.result.newPackName} onChange={(event) => setNewPackName(event.target.value)} />
-              )}
               <div className="flex flex-wrap gap-2">
                 <Button className="flex-1" disabled={!ok || saving} onClick={save} data-testid="save">
                   <Save size={18} />
@@ -240,10 +196,57 @@ export default function ResultPanel({
                   {t.result.download}
                 </Button>
               </div>
+              <More label={t.result.options} testId="result-options">
+                <label className="grid grid-cols-1 gap-1.5 text-sm">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-muted">{t.result.name}</span>
+                    {many && <span className="text-xs text-muted">{t.result.nameMany}</span>}
+                  </span>
+                  <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
+                </label>
+                <div className="grid grid-cols-1 gap-1.5 text-sm">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-muted">{t.result.emoji}</span>
+                    <span className="text-xs text-muted">{t.result.emojiHint}</span>
+                  </span>
+                  <EmojiPicker value={emojis} onChange={setEmojis} />
+                </div>
+                <label className="grid grid-cols-1 gap-1.5 text-sm">
+                  <span className="text-muted">{t.result.pack}</span>
+                  <select className={inputClass} value={packChoice} onChange={(event) => setPackChoice(event.target.value)}>
+                    {packs.map((pack) => (
+                      <option key={pack.id} value={pack.id}>
+                        {pack.name}
+                      </option>
+                    ))}
+                    <option value={NEW_PACK}>{t.result.newPack}</option>
+                  </select>
+                </label>
+                {packChoice === NEW_PACK && (
+                  <input className={inputClass} value={newPackName} maxLength={60} placeholder={t.result.newPackName} aria-label={t.result.newPackName} onChange={(event) => setNewPackName(event.target.value)} />
+                )}
+              </More>
             </div>
           )}
           {note && <Notice tone="success">{note}</Notice>}
           {error && <Notice tone="error" testId="result-error">{error}</Notice>}
+          <More label={t.result.details} testId="result-details">
+            <dl className="grid grid-cols-1 gap-2 text-sm" data-testid="result-facts">
+              {parts.map((part, index) => (
+                <div key={index} className={many ? "grid grid-cols-1 gap-1 border-b border-line pb-2 last:border-b-0 last:pb-0" : "grid grid-cols-1 gap-2"} data-testid="result-part">
+                  {many && <p className="font-semibold">{t.create.part(index + 1, parts.length)}</p>}
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">{t.result.sticker}</dt>
+                    <dd className="text-right tabular-nums">{t.result.stickerFacts(part.sticker)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-muted">{t.result.sound}</dt>
+                    <dd className="text-right tabular-nums">{part.soundFacts ? t.result.soundFacts(part.soundFacts) : t.result.noSound}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </More>
         </div>
       </div>
     </Card>

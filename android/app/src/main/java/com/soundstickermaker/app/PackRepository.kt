@@ -30,11 +30,11 @@ class PackRepository(context: Context) {
 
     /** Stores one file from the editor in the staging area. Nothing staged is visible to WhatsApp. */
     fun stage(identifier: String, name: String, data: ByteArray) {
-        require(Names.isSafe(identifier)) { "The pack identifier is not valid." }
-        require(Names.isSafeFile(name)) { "The file name is not valid." }
+        require(Names.isSafe(identifier)) { "Pengenal paket tidak sah." }
+        require(Names.isSafeFile(name)) { "Nama file tidak sah." }
         synchronized(CHANGES) {
             val dir = File(stagingDir, identifier)
-            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Could not create the staging folder.")
+            if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Folder sementara tidak bisa dibuat.")
             // Written under a name no staged file can have ("~" is not allowed in one), then renamed, so a write
             // that is cut short never leaves half a file under the real name.
             val partial = File(dir, "$name~")
@@ -42,7 +42,7 @@ class PackRepository(context: Context) {
             val target = File(dir, name)
             if (!partial.renameTo(target)) {
                 partial.delete()
-                throw IOException("Could not store the file.")
+                throw IOException("File tidak bisa disimpan.")
             }
         }
     }
@@ -70,7 +70,7 @@ class PackRepository(context: Context) {
             incoming.deleteRecursively()
             outgoing.deleteRecursively()
             if (!incoming.mkdirs() || !outgoingDir.isDirectory && !outgoingDir.mkdirs() || !packsDir.isDirectory && !packsDir.mkdirs()) {
-                throw IOException("could not create the pack folder")
+                throw IOException("folder paket tidak bisa dibuat")
             }
             // Only the files the pack lists are taken; anything else left in staging never becomes servable.
             for (name in pack.fileNames) File(staged, name).copyTo(File(incoming, name), overwrite = true)
@@ -79,15 +79,15 @@ class PackRepository(context: Context) {
             // The new folder is complete before the old one is touched, and readers are held off for the two
             // renames, so WhatsApp sees either the whole old pack or the whole new one.
             LOCK.write {
-                if (current.exists() && !current.renameTo(outgoing)) throw IOException("could not set the old pack aside")
+                if (current.exists() && !current.renameTo(outgoing)) throw IOException("paket lama tidak bisa disisihkan")
                 if (!incoming.renameTo(current)) {
                     outgoing.renameTo(current)
-                    throw IOException("could not put the new pack in place")
+                    throw IOException("paket baru tidak bisa dipasang")
                 }
             }
         } catch (e: IOException) {
             incoming.deleteRecursively()
-            return listOf("The pack could not be saved on this phone (${e.message ?: "storage error"}).")
+            return listOf("Paket tidak bisa disimpan di ponsel ini (${e.message ?: "galat penyimpanan"}).")
         }
         outgoing.deleteRecursively()
         staged.deleteRecursively()
@@ -96,7 +96,7 @@ class PackRepository(context: Context) {
 
     /** Deletes a pack and anything staged for it. WhatsApp keeps its own copy until the user removes it there. */
     fun remove(identifier: String) {
-        require(Names.isSafe(identifier)) { "The pack identifier is not valid." }
+        require(Names.isSafe(identifier)) { "Pengenal paket tidak sah." }
         synchronized(CHANGES) {
             LOCK.write { File(packsDir, identifier).deleteRecursively() }
             File(stagingDir, identifier).deleteRecursively()

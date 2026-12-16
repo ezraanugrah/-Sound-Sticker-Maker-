@@ -206,10 +206,10 @@ class StickerExportPluginTest {
 
         val bad = Call("writeFile", options("identifier" to "pack_abc", "name" to "../tray.png", "data" to base64(ByteArray(4))))
         plugin.writeFile(bad)
-        assertEquals("The file name is not valid.", bad.error)
+        assertEquals("Nama file tidak sah.", bad.error)
         val notBase64 = Call("writeFile", options("identifier" to "pack_abc", "name" to "tray.png", "data" to "***"))
         plugin.writeFile(notBase64)
-        assertEquals("The file data is not valid base64.", notBase64.error)
+        assertEquals("Data file bukan base64 yang sah.", notBase64.error)
         assertFalse(File(app.filesDir, "staging").exists())
 
         // Only the icon and two stickers arrive, and the request lists two.
@@ -224,8 +224,8 @@ class StickerExportPluginTest {
         assertNull(sync.error)
         assertEquals(
             listOf(
-                "The pack has 2 stickers; WhatsApp needs 3 to 30.",
-                "The sound of sticker 2 (\"A2\") was not received by the app (file A2.opus).",
+                "Paket berisi 2 stiker; WhatsApp butuh 3 sampai 30.",
+                "Suara stiker 2 (\"A2\") belum diterima aplikasi (file A2.opus).",
             ),
             sync.result!!.getJSONArray("problems").let { p -> (0 until p.length()).map { p.getString(it) } },
         )
@@ -301,10 +301,10 @@ class StickerExportPluginTest {
         // Requests that make no sense are refused outright; they are never reported as WhatsApp's answer.
         val stranger = Call("addToWhatsApp", options("identifier" to "pack_abc", "package" to "com.example.other"))
         plugin.addToWhatsApp(stranger)
-        assertEquals("Unknown WhatsApp package: com.example.other", stranger.error)
+        assertEquals("Aplikasi WhatsApp tidak dikenal: com.example.other", stranger.error)
         val unknownPack = Call("addToWhatsApp", options("identifier" to "never_synced", "package" to "com.whatsapp"))
         plugin.addToWhatsApp(unknownPack)
-        assertEquals("This pack has not been prepared for WhatsApp yet.", unknownPack.error)
+        assertEquals("Paket ini belum disiapkan untuk WhatsApp.", unknownPack.error)
         assertNull(shadowOf(activity).nextStartedActivityForResult)
     }
 
@@ -327,11 +327,11 @@ class StickerExportPluginTest {
     fun removePackDeletesItAndTheAccessLogCanBeReadAndCleared() {
         val plugin = plugin(start())
         export(plugin, "pack_abc")
-        AccessLog.add(app, "com.whatsapp", "open file  /stickers_asset/pack_abc/A1.opus  (10765 bytes)")
+        AccessLog.add(app, "com.whatsapp", "buka file  /stickers_asset/pack_abc/A1.opus  (10765 byte)")
 
         val log = Call("getAccessLog", JSONObject())
         plugin.getAccessLog(log)
-        assertTrue(log.result!!.getString("text")!!.endsWith("  WhatsApp  open file  /stickers_asset/pack_abc/A1.opus  (10765 bytes)\n"))
+        assertTrue(log.result!!.getString("text")!!.endsWith("  WhatsApp  buka file  /stickers_asset/pack_abc/A1.opus  (10765 byte)\n"))
 
         val clear = Call("clearAccessLog", JSONObject())
         plugin.clearAccessLog(clear)
@@ -349,7 +349,7 @@ class StickerExportPluginTest {
 
         val crafted = Call("removePack", options("identifier" to "../packs"))
         plugin.removePack(crafted)
-        assertEquals("The pack identifier is not valid.", crafted.error)
+        assertEquals("Pengenal paket tidak sah.", crafted.error)
     }
 
     @Test
