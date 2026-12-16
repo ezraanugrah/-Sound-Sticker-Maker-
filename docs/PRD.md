@@ -17,7 +17,7 @@ Semua pemrosesan terjadi di perangkat pengguna. Aplikasinya gratis, tanpa akun, 
 
 - WhatsApp mulai menggulirkan *sound stickers* (stiker bersuara) ke sebagian pengguna sejak akhir November 2026.
 - Pada **10 Desember 2026** WhatsApp membuka jalur resmi bagi aplikasi stiker pihak ketiga untuk menyertakan satu suara pada setiap stiker (lihat [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md)).
-- Editor bawaan WhatsApp sudah bisa membuat stiker bersuara dari video, tetapi belum tersedia untuk semua akun dan kontrolnya terbatas. Sound Sticker Maker menawarkan kontrol yang lebih lengkap: potong video, crop, potong suara, atur posisi dan volume suara, pratinjau, dan koleksi stiker yang tersimpan di perangkat.
+- Editor bawaan WhatsApp sudah bisa membuat stiker bersuara dari video, tetapi menurut laporan pers belum tersedia untuk semua akun. Sound Sticker Maker menawarkan kontrol sendiri: potong video, crop, potong suara, atur posisi dan volume suara, pratinjau, dan koleksi stiker yang tersimpan di perangkat.
 
 ## 3. Tujuan dan bukan tujuan
 

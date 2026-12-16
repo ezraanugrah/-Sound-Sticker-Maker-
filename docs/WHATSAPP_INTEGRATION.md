@@ -11,7 +11,7 @@
 **Ya, stiker bergerak dengan suara pilihan sendiri bisa dimasukkan ke WhatsApp lewat mekanisme resmi.**
 
 - Sejak **10 Desember 2026** aplikasi stiker pihak ketiga boleh menyertakan satu suara pada setiap stiker di dalam pack. Pengumuman resminya: [Sticker Sounds](https://github.com/WhatsApp/stickers/wiki/Sticker-Sounds).
-- Jalurnya sama dengan jalur stiker pihak ketiga yang sudah ada sejak 2018: sebuah **aplikasi** Android atau iOS menyerahkan satu *pack* stiker, lalu pengguna mengonfirmasi di dalam WhatsApp.
+- Jalurnya sama dengan jalur stiker pihak ketiga yang sudah lama ada: sebuah **aplikasi** Android atau iOS menyerahkan satu *pack* stiker, lalu pengguna mengonfirmasi di dalam WhatsApp.
 - Suara adalah **file terpisah** yang ditautkan ke stikernya di dalam pack. File Animated WebP sendiri tidak berisi audio.
 - **Website atau PWA tidak bisa memakai jalur ini.** Penjelasannya di bagian 7.
 
@@ -133,13 +133,14 @@ Rincian dan sumbernya ada di [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md
 | Suara tidak diputar otomatis, ada ikon suara, diputar tiga kali lalu berhenti | **Laporan pihak lain** tentang fitur bawaan WhatsApp, bukan dokumen resmi untuk pengembang | WABetaInfo (25 Nov 2026), Kompas Tekno (27 Nov 2026), iGeeksBlog (8 Des 2026) |
 | Apakah animasi mulai ulang saat suara diputar | **Belum diketahui** | Tidak ada di dokumen mana pun |
 | Apakah suara bertahan saat stiker diteruskan atau disimpan ke favorit | **Belum diketahui** | iGeeksBlog menyebut belum terdokumentasi |
-| Apakah akun yang belum mendapat fitur buatan-sendiri tetap bisa memakai pack bersuara dari aplikasi | **Belum diketahui**. Dokumen resmi hanya mensyaratkan versi minimum | Harus diuji |
+| Apakah semua akun dengan versi yang cukup baru sudah membaca suara dari pack | **Belum tentu.** Pada 10 Des 2026 seorang pengembang melaporkan WhatsApp 2.26.48.74 menerima pack tetapi tidak pernah meminta kolom suara. Pada 11 Des 2026 tim WhatsApp menjawab bahwa fitur masih diluncurkan di sisi server | [Issue #1163](https://github.com/WhatsApp/stickers/issues/1163) |
 | Apa yang dilihat penerima dengan WhatsApp versi lama | **Belum diketahui** | Harus diuji |
 
 ## 9. Masalah yang sedang terbuka di sisi WhatsApp
 
 | Masalah | Keadaan per 16 Des 2026 | Dampak untuk proyek |
 |---|---|---|
+| Peluncuran bertahap di sisi server: versi sudah cukup, tetapi suara belum dibaca ([#1163](https://github.com/WhatsApp/stickers/issues/1163)) | Tim WhatsApp menyebut sebagian laporan mungkin sementara dan meminta dicoba lagi | Akun pemilik proyek harus diuji lebih dulu (Phase 1b). Aplikasi tidak boleh menjanjikan suara pasti terbaca |
 | WhatsApp Business Android 2.26.48.77 menolak semua pack yang punya suara, termasuk pack contoh resmi ([#1185](https://github.com/WhatsApp/stickers/issues/1185)) | Terbuka. Tim WhatsApp menjawab bahwa suara seharusnya berfungsi juga di WhatsApp Business dan sedang menyelidiki | Uji di WhatsApp biasa dulu. Untuk WhatsApp Business, siapkan pesan yang jujur bila ditolak |
 | Suara pack pihak ketiga tidak berbunyi di percakapan pada iPhone ([#1181](https://github.com/WhatsApp/stickers/issues/1181)) | Ditutup. Tim WhatsApp menyebut perbaikan ada di versi iOS berikutnya | Hanya relevan bila kelak ada versi iPhone |
 | File `.opus` dengan celah cap waktu ditolak iOS | Resep resmi sudah diperbarui 13 Des 2026 | Aplikasi harus menulis file Opus tanpa celah dan memeriksanya sendiri |
