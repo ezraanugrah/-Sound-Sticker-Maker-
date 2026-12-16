@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Aplikasi versi 1.0.0 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -223,11 +223,11 @@ Di uji otomatis, jawaban WhatsApp adalah jawaban karangan untuk memeriksa bahwa 
 
 Ini semua pemeriksaan di sisi kita. **Tidak satu pun membuktikan WhatsApp menerima pack.**
 
-### 4.5 Uji dengan aplikasi versi 1.0.0
+### 4.5 Uji dengan aplikasi yang dirilis
 
 Inilah uji yang menentukan. Butuh ponsel Android 8 atau lebih baru dengan WhatsApp 2.26.48.10 atau lebih baru.
 
-1. Unduh `sound-sticker-maker-1.0.0.apk` dari halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) dan pasang. Android akan meminta izin memasang dari sumber ini.
+1. Unduh APK terbaru (`sound-sticker-maker-1.0.1.apk`) dari halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) dan pasang. Android akan meminta izin memasang dari sumber ini.
 2. Buka **Sound Sticker Maker**. Buat tiga stiker: pilih video, pilih suara, ketuk **Create sticker**, lalu **Save Sticker**. Pakai video yang suara aslinya mudah dikenali, dan suara pilihan yang jelas berbeda.
 3. Buka **My Stickers**, ketuk **Export to WhatsApp**, lalu setujui di layar WhatsApp.
 4. Jalankan enam bukti di 4.1 dan catat di formulir 4.3.

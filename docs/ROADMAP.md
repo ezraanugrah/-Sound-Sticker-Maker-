@@ -23,7 +23,7 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | 2 | UI/UX | sedang | Selesai 16 Des 2026 (langsung sebagai aplikasi jadi, bukan halaman contoh) |
 | 3 | Development | besar | Selesai 16 Des 2026: M1 sampai M9 |
 | 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai; **enam bukti WhatsApp di ponsel nyata belum** |
-| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK |
+| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama |
 
 ## Phase 1 — Research & Planning
 
@@ -144,7 +144,7 @@ Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, la
 
 ## Langkah berikutnya yang disarankan
 
-1. **Pasang APK 1.0.0 di ponsel Android dengan WhatsApp 2.26.48.10 atau lebih baru**, buat tiga stiker bersuara, lalu tekan Export to WhatsApp. Catat enam bukti di [TESTING.md](TESTING.md) bagian 4.
+1. **Pasang APK terbaru (1.0.1) di ponsel Android dengan WhatsApp 2.26.48.10 atau lebih baru**, buat tiga stiker bersuara, lalu tekan Export to WhatsApp. Catat enam bukti di [TESTING.md](TESTING.md) bagian 4.
 2. Bila WhatsApp menolak atau suaranya tidak terdengar: salin isi "What WhatsApp has read" dan jawaban WhatsApp dari layar ekspor. Dua hal itu cukup untuk mengetahui letak masalahnya.
 3. Cadangkan kunci tanda tangan aplikasi (lihat [RELEASE.md](RELEASE.md)).
 4. Setelah ekspor terbukti: terjemahan Indonesia (`lib/strings.ts`), uji di Firefox, dan pertimbangkan Google Play.

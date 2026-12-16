@@ -6,7 +6,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | 1.0.0 (16 Desember 2026) |
+| Versi | 1.0.1 (16 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
@@ -105,7 +105,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dirilis 16 Desember 2026 |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026 |
 
 ## Prinsip proyek
 
