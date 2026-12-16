@@ -85,7 +85,9 @@ export default function App() {
 
       <main className="flex-1 pt-2">
         {storageBroken && <Notice tone="warn" className="mb-4">{t.unsupported.storage}</Notice>}
-        <div className={tab === "create" ? "" : "hidden"}>
+        {/* Kept laid out, only out of sight, while the other tab is shown: stickers that are being made take their
+            pictures from the editor's video, and a video that is not laid out stops giving pictures. */}
+        <div className={tab === "create" ? "" : "pointer-events-none invisible fixed left-0 top-0 h-px w-full overflow-hidden"} aria-hidden={tab !== "create"}>
           <Editor
             active={tab === "create"}
             canWebp={support.webp}

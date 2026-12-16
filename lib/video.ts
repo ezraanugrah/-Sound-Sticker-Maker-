@@ -22,8 +22,8 @@ export type VideoSource = {
   duration: number;
   width: number;
   height: number;
-  /** What the file is ("MP4 (H.264)"), for a message if it later fails to play. Null when the file does not say. */
-  kind: string | null;
+  /** What the file is, for a message if it later fails to play. Null when the file does not say. */
+  kind: VideoKind | null;
 };
 
 /** A media element that failed or never answered, with what the browser itself said about it. */
@@ -39,7 +39,7 @@ class MediaFailure extends Error {
 const MEDIA_ERRORS: Record<number, string> = { 1: "dibatalkan", 2: "file tidak terbaca", 3: "gambar tidak terurai", 4: "sumber ditolak" };
 
 /** The browser's own reason for a failed video, short enough to read out. */
-function reasonOf(target: EventTarget): string {
+export function reasonOf(target: EventTarget): string {
   const error = (target as Partial<HTMLMediaElement>).error;
   if (!error) return "";
   const said = (error.message ?? "").trim();
@@ -70,26 +70,6 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** Opening reads only the start of a file, which takes a moment even for a large recording. */
 const OPEN_TIMEOUT_MS = 30_000;
-/** How long the first picture may take before the editor stops waiting for it and simply carries on. */
-const FIRST_PICTURE_MS = 4_000;
-
-/** A video element nobody sees. It sits in the page because phones only decode for elements that do. */
-function hiddenVideo(preload: "metadata" | "auto"): HTMLVideoElement {
-  const video = document.createElement("video");
-  video.muted = true;
-  video.playsInline = true;
-  video.preload = preload;
-  Object.assign(video.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
-  document.body.appendChild(video);
-  return video;
-}
-
-function release(video: HTMLVideoElement) {
-  video.pause();
-  video.removeAttribute("src");
-  video.load();
-  video.remove();
-}
 
 /** Why a video did not open, in words that fit what the file actually is. */
 function explain(kind: VideoKind | null, failure: MediaFailure): string {
@@ -97,9 +77,13 @@ function explain(kind: VideoKind | null, failure: MediaFailure): string {
   const name = kindLabel(kind);
   if (!kind.complete) return t.video.incomplete(name);
   if (!kind.forBrowsers) return t.video.containerNo(name);
-  const never = unplayable(kind);
-  if (never) return never;
-  return t.video.deviceFailed(name, failure.detail);
+  return whyNot(kind, failure.detail);
+}
+
+/** Why a video that did open then failed to play, in the preview or while stickers were made from it. */
+export function whyNot(kind: VideoKind | null, detail: string): string {
+  if (!kind) return t.video.cannotPlayWhy(detail);
+  return unplayable(kind) ?? t.video.deviceFailed(kindLabel(kind), detail);
 }
 
 /** The message for a picture format no browser plays, or that this one says it does not play; null otherwise. */
@@ -109,10 +93,12 @@ function unplayable(kind: VideoKind): string | null {
   return document.createElement("video").canPlayType(kind.ask) === "" ? t.video.codecNo(kindLabel(kind)) : null;
 }
 
-/** Opens [data] as a video and makes sure a picture of it can really be decoded. */
+/** Reads the length and size of [data] as a video. Nothing is decoded here: the preview is what shows a picture. */
 async function open(data: Blob, name: string, kind: VideoKind | null): Promise<VideoSource> {
   const url = URL.createObjectURL(data);
-  const video = hiddenVideo("metadata");
+  const video = document.createElement("video");
+  video.muted = true;
+  video.preload = "metadata";
   try {
     const ready = waitFor(video, "loadedmetadata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
     video.src = url;
@@ -131,57 +117,57 @@ async function open(data: Blob, name: string, kind: VideoKind | null): Promise<V
       duration = video.duration;
     }
     if (!Number.isFinite(duration) || duration <= 0) throw new Error(t.video.noLength);
-    // The length and size come from the file's table of contents; they do not prove that the pictures can be
-    // decoded here. One jump asks for a real picture, so a video this device cannot play is refused now, with a
-    // reason, instead of showing a black square. A device that is merely slow is not held up for it.
-    const shown = waitFor(video, "seeked", t.video.cannotPlay);
-    video.currentTime = Math.min(0.05, duration / 2);
-    await Promise.race([shown, sleep(FIRST_PICTURE_MS)]);
-    shown.catch(() => undefined);
-    return { url, name, duration, width: video.videoWidth, height: video.videoHeight, kind: kind ? kindLabel(kind) : null };
+    return { url, name, duration, width: video.videoWidth, height: video.videoHeight, kind };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
   } finally {
-    release(video);
+    video.removeAttribute("src");
+    video.load();
   }
 }
 
-/** Opens a video file for editing. The file is only read on this device. */
+/**
+ * Opens a video file for editing. The file is only read on this device.
+ *
+ * The editor works from its own copy of the file, held by the browser. A phone can hand the browser a file that is
+ * kept by another app or in the cloud, and such a file may be readable once and not again a minute later; the copy
+ * is read once, here, and is then always there. If no copy can be made, the file itself is used.
+ */
 export async function loadVideo(file: File): Promise<VideoSource> {
   // Decided before anything is read, so an oversized file costs no time and no memory.
   const tooBig = videoFileProblem(file.size);
   if (tooBig) throw new Error(tooBig);
+  let copy: Blob | null = null;
+  try {
+    copy = new Blob([await file.arrayBuffer()]);
+  } catch {
+    /* the storage would not hand the file over whole; it is read piece by piece below */
+  }
   let kind: VideoKind | null = null;
   let looked = true;
   try {
-    kind = await sniffVideo(file);
+    kind = await sniffVideo(copy ?? file);
   } catch {
-    looked = false; // the storage would not hand out parts of the file; the copy below reads it whole
+    looked = false;
   }
-  try {
-    return await open(file, file.name, kind);
-  } catch (first) {
-    if (!(first instanceof MediaFailure)) throw first;
-    // Nothing to gain from a second try when the file itself is the reason.
-    if (looked && (!kind || !kind.complete || !kind.forBrowsers)) throw new Error(explain(kind, first));
-    // Second try, from a copy held in memory. Some phones hand the browser a file it can only read from start to
-    // end (a file kept by another app, or in the cloud), and a video is not read that way.
-    let bytes: ArrayBuffer;
+  if (copy) {
+    const type = kind?.container === "WebM" ? "video/webm" : kind?.container === "MOV" ? "video/quicktime" : file.type || "video/mp4";
+    copy = new Blob([copy], { type });
+  }
+  let failure: MediaFailure | null = null;
+  for (const data of copy ? [copy, file] : [file]) {
     try {
-      bytes = await file.arrayBuffer();
-    } catch {
-      throw new Error(t.video.unreadable);
-    }
-    if (!looked) kind = await sniffVideo(new Blob([bytes])).catch(() => null);
-    const type = kind?.container === "WebM" ? "video/webm" : kind?.container === "MOV" ? "video/quicktime" : "video/mp4";
-    try {
-      return await open(new Blob([bytes], { type }), file.name, kind);
-    } catch (second) {
-      if (!(second instanceof MediaFailure)) throw second;
-      throw new Error(explain(kind, second));
+      return await open(data, file.name, kind);
+    } catch (problem) {
+      if (!(problem instanceof MediaFailure)) throw problem;
+      failure = problem;
+      // Nothing to gain from another try when the file itself is the reason.
+      if (looked && (!kind || !kind.complete || !kind.forBrowsers)) break;
     }
   }
+  if (!copy && !looked) throw new Error(t.video.unreadable);
+  throw new Error(explain(kind, failure!));
 }
 
 export type CaptureOptions = {
@@ -195,35 +181,48 @@ export type CaptureOptions = {
 
 type FrameCallback = (callback: (now: number, metadata: { mediaTime: number }) => void) => number;
 
+/** How long one jump inside the video may take before the work is given up. */
+const SEEK_TIMEOUT_MS = 20_000;
+
 /**
- * Takes [frames] pictures from the video, [fps] per second from [start], cropped to the chosen square and scaled to
+ * Takes [frames] pictures from [video], [fps] per second from [start], cropped to the chosen square and scaled to
  * 512 × 512. Only the picture is read: the video's own sound is never touched.
  *
+ * [video] is the player the preview shows. Pictures are taken from that very player, not from a second one opened
+ * for the purpose: a phone can refuse to play the same video twice at once, and a video that is on screen is one
+ * the phone has already shown it can play. The preview is left paused when the work is done.
+ *
+ * A player that breaks on the way is opened again once. A phone takes the decoder away from a page that was in the
+ * background, for one, and the player only finds out when it is next asked for a picture.
+ */
+export async function captureFrames(video: HTMLVideoElement, source: VideoSource, options: CaptureOptions): Promise<ImageBitmap[]> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await capture(video, source, options);
+    } catch (problem) {
+      if (!(problem instanceof MediaFailure) || options.signal?.aborted) throw problem;
+      // Say what the file is and what the device said about it.
+      if (attempt === 2) throw new Error(whyNot(source.kind, problem.detail));
+      console.debug(`[frames] the player failed (${problem.detail}); opening the video again`);
+      video.load();
+      await sleep(400);
+    }
+  }
+}
+
+/**
  * The video is played once (muted) and pictures are taken as it passes each moment, which costs about as long as the
  * clip itself even for 4K recordings. Any moment that playback skipped is then fetched exactly by jumping to it;
  * jumping alone would work too, but takes about a second per picture on large videos.
  */
-export async function captureFrames(source: VideoSource, { start, frames, fps, crop, onProgress, signal }: CaptureOptions): Promise<ImageBitmap[]> {
+async function capture(video: HTMLVideoElement, source: VideoSource, { start, frames, fps, crop, onProgress, signal }: CaptureOptions): Promise<ImageBitmap[]> {
   const side = LIMITS.stickerSide;
-  const video = hiddenVideo("auto");
   const out: (ImageBitmap | null)[] = new Array(frames).fill(null);
   try {
-    // A phone that is busy with another video can refuse the first time and accept a moment later.
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const ready = waitFor(video, "loadeddata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
-        video.src = source.url;
-        await ready;
-        break;
-      } catch (problem) {
-        signal?.throwIfAborted();
-        if (!(problem instanceof MediaFailure)) throw problem;
-        if (attempt === 2) throw new Error(t.video.deviceFailed(source.kind ?? t.video.clipName, problem.detail));
-        video.removeAttribute("src");
-        video.load();
-        await sleep(400);
-      }
-    }
+    video.pause();
+    // A preview that failed earlier, or is still opening, gets its chance to open now.
+    if (video.error) video.load();
+    if (video.readyState < 1) await waitFor(video, "loadedmetadata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = side;
     const ctx = canvas.getContext("2d", { alpha: false })!;
@@ -241,8 +240,10 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
       });
 
     const seekTo = async (time: number) => {
+      // A player that has already failed sends no further word; asking it to jump would only wait for nothing.
+      if (video.error) throw new MediaFailure(t.video.cannotSeek, reasonOf(video));
       const presented = new Promise<void>((resolve) => (frameCallback ? frameCallback(() => resolve()) : resolve()));
-      const seeked = waitFor(video, "seeked", t.video.cannotSeek);
+      const seeked = waitFor(video, "seeked", t.video.cannotSeek, SEEK_TIMEOUT_MS);
       // One millisecond past the exact moment, so rounding never lands on the frame before the one wanted.
       video.currentTime = Math.min(time + 0.001, last);
       await seeked;
@@ -270,7 +271,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
       };
       const look = (time: number) => {
         if (finished) return;
-        if (signal?.aborted) return finish();
+        if (signal?.aborted || video.error) return finish();
         if (time !== lastTime) {
           lastTime = time;
           lastMove = performance.now();
@@ -316,6 +317,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
     out.forEach((bitmap) => bitmap?.close());
     throw error;
   } finally {
-    release(video);
+    video.pause();
+    video.playbackRate = 1;
   }
 }

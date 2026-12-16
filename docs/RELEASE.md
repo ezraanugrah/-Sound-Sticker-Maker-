@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website: 1.1.1, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
+| Versi terakhir | Website: 1.1.2, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,18 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.2 — 16 Desember 2026 (website saja)
+
+Laporan kedua dari ponsel pemilik proyek: video terbuka, tetapi "Buat 3 stiker" berhenti dengan "Stiker 1 dari 3: Video itu tidak bisa diputar di perangkat ini." Ditayangkan ke website hanya setelah disetujui pemilik proyek. APK tidak diterbitkan; `versionCode 5` dan `versionName 1.1.2` sudah ada di kode.
+
+- **Gambar stiker diambil dari video pratinjau itu sendiri.** Sebelumnya video dibuka sekali lagi di pemutar kedua yang tidak terlihat, dan pemutar kedua itulah yang ditolak ponsel. Sekarang perangkat hanya memutar video itu satu kali. Selama stiker dibuat, pratinjau terlihat berjalan cepat melewati klipnya.
+- **Aplikasi bekerja dari salinan file.** Saat video dipilih, isinya disalin sekali ke penyimpanan browser, sehingga langkah berikutnya tidak bergantung pada file di galeri atau awan yang bisa berhenti terbaca. File tetap tidak dikirim ke mana pun.
+- **Pemutar yang rusak di tengah jalan dibuka ulang sekali**, lalu pekerjaan dilanjutkan.
+- **Pratinjau yang gagal diputar langsung memberi pesan** di bawahnya, dengan jenis file dan alasan dari browser sebagai "(Rincian: …)". Sebelumnya kotaknya hanya gelap.
+- Editor tetap tersusun (hanya tidak terlihat) saat tab Stikerku dibuka, supaya stiker yang sedang dibuat tetap selesai.
+
+Penyebab pasti di ponsel itu tetap tidak diketahui, dan versi ini belum dicoba di ponsel. Hasil uji: `docs/TESTING.md` bagian 6.8.
 
 ### 1.1.1 — 16 Desember 2026 (website saja)
 

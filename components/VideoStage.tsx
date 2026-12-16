@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
 import { t } from "@/lib/strings";
-import { cropRect, type Crop, type VideoSource } from "@/lib/video";
+import { cropRect, reasonOf, type Crop, type VideoSource } from "@/lib/video";
 
 /**
  * The square the sticker is cut from, shown live: drag to move the picture inside it. The video here is always
@@ -18,7 +18,9 @@ export default function VideoStage({
   playing,
   onPlaying,
   restartKey,
-  released = false,
+  player,
+  busy = false,
+  onProblem,
 }: {
   video: VideoSource;
   crop: Crop;
@@ -29,16 +31,14 @@ export default function VideoStage({
   onPlaying: (playing: boolean) => void;
   /** Changing this restarts playback from the start of the clip. */
   restartKey: string | number;
-  /**
-   * True while stickers are being made. The preview then lets go of the video and shows a still of it instead:
-   * many phones can only decode one or two videos at a time, and the one that matters then is the one the pictures
-   * are taken from.
-   */
-  released?: boolean;
+  /** The player itself. The sticker's pictures are taken from it, so the device only ever plays this video once. */
+  player: RefObject<HTMLVideoElement | null>;
+  /** True while stickers are being made: the pictures are being taken from the player, and the preview leaves it alone. */
+  busy?: boolean;
+  /** Told what the device said when it could not play the video, and null once the video plays after all. */
+  onProblem: (detail: string | null) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const element = useRef<HTMLVideoElement>(null);
-  const still = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number; crop: Crop } | null>(null);
   const [size, setSize] = useState(0);
 
@@ -52,27 +52,9 @@ export default function VideoStage({
 
   // Keep the picture inside the chosen clip: loop while playing, show the first frame while paused.
   useEffect(() => {
-    const node = element.current!;
+    const node = player.current!;
     let frame = 0;
-    if (released) {
-      // Keep what is on screen as a still, then give the decoder back.
-      const canvas = still.current!;
-      if (node.readyState >= 2 && node.videoWidth) {
-        const shrink = Math.min(1, 720 / Math.max(node.videoWidth, node.videoHeight));
-        canvas.width = Math.round(node.videoWidth * shrink);
-        canvas.height = Math.round(node.videoHeight * shrink);
-        try {
-          canvas.getContext("2d")!.drawImage(node, 0, 0, canvas.width, canvas.height);
-        } catch {
-          /* no still, then: the square stays dark until the work is done */
-        }
-      }
-      node.pause();
-      node.removeAttribute("src");
-      node.load();
-      return;
-    }
-    if (!node.getAttribute("src")) node.src = video.url;
+    if (busy) return;
     if (!playing) {
       node.pause();
       // Jumping to the moment is what puts its picture on screen: a video that has neither played nor jumped shows
@@ -94,7 +76,7 @@ export default function VideoStage({
     frame = requestAnimationFrame(watch);
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, start, length, restartKey, video.url, released]);
+  }, [playing, start, length, restartKey, video.url, busy]);
 
   const rect = cropRect(video.width, video.height, crop);
   const scale = size / rect.side;
@@ -127,20 +109,19 @@ export default function VideoStage({
       onPointerUp={() => (drag.current = null)}
       onPointerCancel={() => (drag.current = null)}
     >
-      <canvas
-        ref={still}
-        aria-hidden
-        className={`pointer-events-none absolute left-0 top-0 max-w-none ${released ? "" : "hidden"}`}
-        style={{ width: video.width * scale, height: video.height * scale, transform: `translate(${-rect.sx * scale}px, ${-rect.sy * scale}px)` }}
-      />
       <video
-        ref={element}
+        ref={player}
         src={video.url}
         muted
         playsInline
         preload="auto"
-        className={`pointer-events-none absolute left-0 top-0 max-w-none ${released ? "invisible" : ""}`}
+        className="pointer-events-none absolute left-0 top-0 max-w-none"
         style={{ width: video.width * scale, height: video.height * scale, transform: `translate(${-rect.sx * scale}px, ${-rect.sy * scale}px)` }}
+        onLoadedData={() => onProblem(null)}
+        onError={(event) => {
+          // While stickers are made the failure belongs to that work, which reports it itself.
+          if (!busy && event.currentTarget.error) onProblem(reasonOf(event.currentTarget));
+        }}
       />
       <button
         type="button"
