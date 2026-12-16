@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 dan 1.1.1 diuji secara otomatis dan di browser saja (6.6 dan 6.7). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser saja (6.6 sampai 6.8). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -479,6 +479,39 @@ Rincian di dalam kurung adalah alasan dari browser itu sendiri. Bila video masih
 | Pratinjau saat stiker dibuat | Videonya dilepas dan gambar diam tampil; sesudah selesai pratinjau kembali di awal klip |
 | Lebar halaman | Tidak melebihi 375 px |
 
+### 6.8 Versi 1.1.2: gambar diambil dari pratinjau (16 Des 2026)
+
+Pemilik proyek mengirim tangkapan layar dari ponselnya (pukul 16.40, versi 1.1.0, tepat sebelum 1.1.1 tayang): video dan suara sudah terpilih, tombol "Buat 3 stiker" ditekan, lalu muncul "Stiker 1 dari 3: Video itu tidak bisa diputar di perangkat ini. Coba file MP4 (H.264) atau WebM."
+
+Yang bisa dibaca dari tangkapan layar itu: videonya **terbuka** (pratinjau dan pengaturannya ada), dan yang gagal adalah langkah mengambil gambar. Di versi itu langkah tersebut membuka video yang sama sekali lagi di pemutar kedua yang tidak terlihat, dan pemutar kedua itulah yang ditolak ponsel. **Mengapa ponsel menolaknya tidak diketahui**; dua sebab yang masuk akal adalah ponsel yang tidak mau memutar video yang sama dua kali sekaligus, dan file yang tidak bisa dibaca ulang dari penyimpanan. Versi 1.1.2 menghilangkan keduanya dari jalur: gambar diambil dari pemutar pratinjau itu sendiri, dan aplikasi bekerja dari salinan file yang dibuatnya saat video dipilih.
+
+Semua uji di bawah ini di Chromium 156 di komputer dengan hasil build, layar 375 × 812. **Tidak ada yang diuji di ponsel.**
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe | 37 uji lolos, tanpa galat |
+| Uji unit Android | 43 uji lolos (kode Kotlin tidak berubah) |
+| Video dipilih | Dibuka dari salinan (bukan dari file aslinya); hanya ada satu pemutar video di halaman |
+| Klip 30 dtk + suara 40 dtk | 3 stiker, masing-masing 80 gambar, 9.920 ms, 455 sampai 467 KB, suara 10,0 dtk 61 KB, "Lolos aturan WhatsApp", 24 detik. Semua gambar diambil sambil video berjalan |
+| Ketepatan gambar: 15 gambar dari ketiga stiker dibandingkan dengan video pada detik yang sama dan detik di sekitarnya | 13 dari 15 paling cocok dengan detik yang tepat; 2 sisanya dengan gambar tetangganya (selisih 1/8 detik) |
+| Pratinjau tergulir keluar layar saat tombol ditekan (keadaan biasa di ponsel) | 3 stiker, 80 gambar masing-masing, 24 detik; 15 dari 15 gambar tepat |
+| Pindah ke tab Stikerku saat stiker sedang dibuat | Pekerjaan selesai, 3 stiker lolos; 21 dari 21 gambar tepat dalam satu gambar. Editor tidak terlihat dan tidak bisa disentuh di tab lain |
+| Batal di tengah jalan | Tidak ada pesan galat; pratinjau kembali ke awal klip dan bisa diputar lagi |
+| Tiga file hasil diperiksa `tools/check_whatsapp_files.py` | Lolos semua |
+| Sebelas video yang wajar (H.264, HEVC, HDR10, `.mov`, WebM, MKV, 60 fps, mendatar) | Terbuka semua, 0,1 sampai 0,2 detik |
+| Tujuh file bermasalah (MPEG-4 lama, AVI, FLV, MPEG-TS, terpotong, bukan video, hanya suara) | Ditolak dengan pesan yang sama seperti di 6.7 |
+| Lebar halaman | Tidak melebihi 375 px |
+
+**Keadaan ponsel yang ditiru.** Ini uji atas alur kodenya, **bukan bukti perilaku ponsel**:
+
+| Keadaan yang ditiru | Hasil |
+|---|---|
+| Perangkat yang hanya mengizinkan satu video terbuka pada satu waktu (pemutar kedua mana pun ditolak) | 3 stiker jadi; tidak ada satu pun pemutar yang ditolak, karena pemutar kedua memang tidak pernah diminta |
+| Pemutar rusak di tengah stiker kedua, lalu bisa dibuka lagi | Video dibuka ulang sekali, pekerjaan berlanjut, 3 stiker lolos |
+| Pratinjau gagal diputar | Pesan langsung tampil di bawah pratinjau, dengan alasan dari browser: "Video itu MP4 (H.264), jenis yang seharusnya bisa dibuka, tetapi perangkat ini gagal memutarnya. … (Rincian: …)". Menekan "Buat stiker" memberi pesan yang sama dalam 1 detik. Begitu video bisa diputar lagi, pesan hilang dan stiker bisa dibuat |
+
+Yang tidak diuji: suara hasil (kodenya tidak berubah sejak 6.7), aplikasi Android, Firefox, Safari.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -495,7 +528,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 8 | Video yang **benar-benar diunduh dari TikTok**, dan video rekaman ponsel nyata | Bentuknya sudah diuji di browser dengan file buatan ffmpeg (6.6 a): HEVC, HDR, potret, `.mov`, 6 menit, gerak cepat. File aslinya belum |
 | 9 | Memasang pembaruan di atas versi 1.0.0 **di ponsel nyata** | Di emulator sudah diuji dengan 1.0.1 (6.5); di ponsel belum |
 | 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
-| 11 | **Versi 1.1.0 dan 1.1.1 di ponsel**, termasuk apakah video MP4 yang ditolak di ponsel pemilik proyek kini terbuka: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
+| 11 | **Versi 1.1.0 sampai 1.1.2 di ponsel**, termasuk apakah pembuatan stiker yang gagal di ponsel pemilik proyek kini berhasil: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
 | 12 | Versi 1.1.0 di aplikasi Android: alur 30 detik, layar sederhana, dan pesan Indonesia dari sisi Android saat ekspor | Uji emulator dihentikan atas permintaan pemilik proyek; APK 1.1.0 tidak diterbitkan |
 | 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
 

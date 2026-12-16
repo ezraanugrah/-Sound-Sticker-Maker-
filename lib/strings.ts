@@ -63,6 +63,7 @@ export const t = {
     lengthHint: (max: number, one: number) => `Lebih dari ${one} detik otomatis dibagi jadi beberapa stiker. Paling panjang ${koma(max)} dtk.`,
     series: (parts: number, seconds: number) => `Jadi ${parts} stiker berurutan, masing-masing ${koma(seconds)} dtk, karena WhatsApp membatasi satu stiker 10 detik.`,
     cannotPlay: "Video itu tidak bisa diputar di perangkat ini.",
+    cannotPlayWhy: (detail: string) => `Video itu tidak bisa diputar di perangkat ini.${detail ? ` (Rincian: ${detail})` : ""}`,
     notVideo: "File itu tidak dikenali sebagai video. Pilih file video, misalnya MP4.",
     incomplete: (kind: string) => `File ${kind} itu tidak lengkap, sepertinya unduhannya terputus. Simpan atau unduh ulang videonya, lalu pilih lagi.`,
     containerNo: (kind: string) => `Video itu berformat ${kind}, yang tidak bisa dibuka di browser. Ubah dulu ke MP4, lalu pilih lagi.`,

@@ -9,7 +9,7 @@ import { encodeSticker, LOW_QUALITY } from "@/lib/sticker";
 import type { PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { checkSound, checkSticker, type SoundFacts, type StickerFacts } from "@/lib/validate";
-import { captureFrames, DEFAULT_CROP, loadVideo, MAX_ZOOM, type Crop, type VideoSource } from "@/lib/video";
+import { captureFrames, DEFAULT_CROP, loadVideo, MAX_ZOOM, whyNot, type Crop, type VideoSource } from "@/lib/video";
 import ClipPicker from "./ClipPicker";
 import ResultPanel from "./ResultPanel";
 import VideoStage from "./VideoStage";
@@ -71,12 +71,14 @@ export default function Editor({
   const abort = useRef<AbortController | null>(null);
   const resultBox = useRef<HTMLDivElement>(null);
   const videoUrl = useRef<string | null>(null);
+  // The preview's own player: the sticker's pictures are taken from it.
+  const player = useRef<HTMLVideoElement>(null);
 
   // A clip longer than one sticker may last becomes several stickers in a row.
   const series = seriesPlan(clip.length);
   const many = series.parts > 1;
   const plan = framePlan(series.partSeconds, frameRate);
-  // One sticker holds 9.9 s of sound whatever the clip's length; a row of stickers holds as much as the clip lasts.
+  // One sticker holds up to 10 s of sound whatever the clip's length; a row of stickers holds as much as the clip lasts.
   const soundRoom = many ? clip.length : TARGETS.clipSeconds;
   const snd = audio ? fitSound(sound, audio.duration, soundRoom, follow ? (video ? clip.length : 5) : null) : sound;
   const soundOn = audio !== null && canOpus;
@@ -166,7 +168,8 @@ export default function Editor({
   };
 
   const create = async () => {
-    if (!video) return;
+    const screen = player.current;
+    if (!video || !screen) return;
     setPlaying(false);
     stopFile();
     setError(null);
@@ -182,7 +185,7 @@ export default function Editor({
         const prefix = many ? `${t.create.part(index + 1, total)} · ` : "";
         const progress = (label: string, value: number) => setWork({ label: prefix + label, value: (index + value) / total });
         progress(t.create.frames, 0);
-        const frames = await captureFrames(video, {
+        const frames = await captureFrames(screen, video, {
           start: clip.start + offset,
           frames: plan.frames,
           fps: plan.fps,
@@ -260,7 +263,9 @@ export default function Editor({
                 playing={playing}
                 onPlaying={togglePlay}
                 restartKey={`${restart}|${settled}`}
-                released={work !== null}
+                player={player}
+                busy={work !== null}
+                onProblem={(detail) => setVideoError(detail === null ? null : whyNot(video.kind, detail))}
               />
               <ClipPicker
                 testId="video-clip"
