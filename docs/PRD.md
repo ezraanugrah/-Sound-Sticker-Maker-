@@ -4,7 +4,7 @@
 |---|---|
 | Versi dokumen | 0.1 (draf Phase 1) |
 | Tanggal | 16 Desember 2026 |
-| Status | **Menunggu persetujuan.** Belum ada kode aplikasi yang ditulis. |
+| Status | Platform disetujui 16 Des 2026. Keputusan K2 sampai K4 masih terbuka. Belum ada kode produk yang ditulis. |
 | Dokumen terkait | [Kelayakan teknis](TECHNICAL_FEASIBILITY.md) · [Integrasi WhatsApp](WHATSAPP_INTEGRATION.md) · [Arsitektur](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Pengujian](TESTING.md) |
 
 ## 1. Ringkasan produk
@@ -221,7 +221,7 @@ Rilis pertama dianggap selesai bila keenam hal ini terbukti di ponsel nyata (lih
 
 | No | Hal | Usulan | Status |
 |---|---|---|---|
-| K1 | Platform akhir | Lihat pilihan dan rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md) | **Menunggu keputusan pemilik proyek** |
+| K1 | Platform akhir | Editor berbasis web yang dibungkus menjadi aplikasi Android; lihat [ARCHITECTURE.md](ARCHITECTURE.md) | **Disetujui pemilik proyek, 16 Des 2026** |
 | K2 | Pack minimal 3 stiker | Pengguna membuat 3 stiker dulu; aplikasi menunjukkan "x dari 3" | Menunggu keputusan |
 | K3 | iPhone | Ditunda sampai versi Android terbukti; butuh Xcode dan biaya Apple | Menunggu keputusan |
 | K4 | Cara membagikan aplikasi Android | File APK dulu, Google Play setelah stabil | Menunggu keputusan |

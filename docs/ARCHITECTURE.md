@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | **Usulan. Platform akhir menunggu keputusan pemilik proyek.** Belum ada kode aplikasi |
+| Status | **Platform disetujui pemilik proyek pada 16 Desember 2026: pilihan C.** Rincian di bawah masih usulan sampai terbukti di Phase 1b dan Phase 3 |
 | Dasar | [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md) dan [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md) |
 
 ## 1. Keterbatasan yang menentukan arsitektur
@@ -27,7 +27,7 @@ Jadi website saja tidak bisa memenuhi fungsi utama. Harus ada aplikasi yang terp
 | D | **Flutter atau React Native** | Bisa, dengan kode asli tambahan | Satu kode untuk Android dan iPhone | Pustaka stiker yang ada belum mendukung suara, jadi jembatan tetap ditulis sendiri; mesin pemrosesan web tidak bisa dipakai; tidak ada versi website |
 | E | **Aplikasi iPhone** | Bisa menurut dokumen resmi | Menjangkau pengguna iPhone | Mac ini belum punya Xcode; US$ 99 per tahun; WhatsApp sendiri memperingatkan Apple ketat terhadap aplikasi stiker; ada masalah suara di iPhone yang baru diperbaiki |
 
-## 3. Rekomendasi
+## 3. Rekomendasi (disetujui 16 Des 2026)
 
 **Pilihan C: inti web yang dibungkus menjadi aplikasi Android. Android dulu, iPhone ditunda.**
 

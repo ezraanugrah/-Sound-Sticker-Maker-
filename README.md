@@ -2,8 +2,8 @@
 
 Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**. Semua diproses di perangkat pengguna. Gratis, tanpa akun, tanpa iklan, tanpa watermark.
 
-> **Status: Phase 1 (riset dan perencanaan) selesai dan menunggu persetujuan.**
-> Belum ada kode aplikasi di repository ini. Isinya dokumen perencanaan.
+> **Status: Phase 1 (riset dan perencanaan) selesai. Platform disetujui 16 Desember 2026.**
+> Sedang berjalan: Phase 1b, bukti jalur ekspor di ponsel nyata. Belum ada kode produk; folder `spike/` berisi aplikasi uji sekali pakai.
 
 ## Temuan utama Phase 1
 
@@ -25,7 +25,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Tahapan kerja, risiko, dan biaya |
 | [docs/TESTING.md](docs/TESTING.md) | Hasil percobaan Phase 1 dan rencana pengujian |
 
-## Rekomendasi platform (menunggu keputusan)
+## Platform (disetujui 16 Desember 2026)
 
 Editor berbasis web (Next.js, TypeScript, Tailwind CSS, pemrosesan di sisi pengguna) yang dibungkus menjadi **aplikasi Android** dengan satu plugin kecil untuk menyerahkan pack ke WhatsApp. Versi website tetap ada sebagai editor dan unduhan, tanpa tombol ekspor. Versi iPhone ditunda.
 
@@ -35,8 +35,8 @@ Alasan dan pilihan lainnya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Phase | Isi | Status |
 |---|---|---|
-| 1 | Riset dan perencanaan | Selesai, menunggu persetujuan |
-| 1b | Bukti jalur ekspor di ponsel nyata (diusulkan) | Menunggu persetujuan |
+| 1 | Riset dan perencanaan | Selesai; platform disetujui |
+| 1b | Bukti jalur ekspor di ponsel nyata | Sedang berjalan |
 | 2 | UI/UX | Belum dimulai |
 | 3 | Development | Belum dimulai |
 | 4 | Testing | Belum dimulai |

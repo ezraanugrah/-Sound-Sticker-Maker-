@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Phase 1 selesai dikerjakan, **menunggu persetujuan**. Phase berikutnya belum dimulai |
+| Status | Phase 1 selesai; platform disetujui 16 Des 2026. **Phase 1b sedang berjalan.** Phase 2 belum dimulai |
 
 Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor berbasis web yang dibungkus menjadi aplikasi Android. Bila pemilik proyek memilih platform lain, Phase 2 sampai 5 disesuaikan.
 
@@ -18,8 +18,8 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 
 | Phase | Isi | Ukuran kerja | Status |
 |---|---|---|---|
-| 1 | Riset dan perencanaan | kecil | Selesai, menunggu persetujuan |
-| 1b | Bukti jalur ekspor di ponsel nyata (diusulkan) | kecil | Menunggu persetujuan |
+| 1 | Riset dan perencanaan | kecil | Selesai; platform disetujui 16 Des 2026 |
+| 1b | Bukti jalur ekspor di ponsel nyata | kecil | Sedang berjalan |
 | 2 | UI/UX | sedang | Belum dimulai |
 | 3 | Development | besar | Belum dimulai |
 | 4 | Testing | sedang | Belum dimulai |
