@@ -7,6 +7,18 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The release signing key is kept outside the repository. android/keystore.properties (never committed) holds one
+// line, propertiesFile=<path>, naming the file with the key's location and passwords. See docs/RELEASE.md.
+def signing = new Properties()
+def signingPointer = rootProject.file('keystore.properties')
+if (signingPointer.exists()) {
+    def pointer = new Properties()
+    signingPointer.withInputStream { pointer.load(it) }
+    def secrets = new File(pointer.getProperty('propertiesFile', ''))
+    if (secrets.isFile()) secrets.withInputStream { signing.load(it) }
+}
+def canSign = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { signing.getProperty(it) }
+
 android {
     namespace = "com.soundstickermaker.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -14,7 +26,7 @@ android {
         applicationId "com.soundstickermaker.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,9 +34,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (canSign) {
+                storeFile file(signing.getProperty('storeFile'))
+                storePassword signing.getProperty('storePassword')
+                keyAlias signing.getProperty('keyAlias')
+                keyPassword signing.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // Without the key the build still runs, and its APK is left unsigned.
+            signingConfig canSign ? signingConfigs.release : null
+            // Not shrunk: the plugin is found by name from the web page, and 5 MB needs no saving.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
