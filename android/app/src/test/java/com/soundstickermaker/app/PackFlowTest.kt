@@ -314,70 +314,70 @@ class PackFlowTest {
         val tray = Fixtures.bytes("aman/tray.png")
 
         // Too few and too many stickers.
-        rejected(exactly("The pack has 2 stickers; WhatsApp needs 3 to 30."), json = Fixtures.packJson("p", amanStickers.take(2), version = "2"))
-        rejected(exactly("The pack has 1 sticker; WhatsApp needs 3 to 30."), json = Fixtures.packJson("p", amanStickers.take(1), version = "2"))
+        rejected(exactly("Paket berisi 2 stiker; WhatsApp butuh 3 sampai 30."), json = Fixtures.packJson("p", amanStickers.take(2), version = "2"))
+        rejected(exactly("Paket berisi 1 stiker; WhatsApp butuh 3 sampai 30."), json = Fixtures.packJson("p", amanStickers.take(1), version = "2"))
         rejected(
-            exactly("The pack has 31 stickers; WhatsApp needs 3 to 30."),
+            exactly("Paket berisi 31 stiker; WhatsApp butuh 3 sampai 30."),
             json = Fixtures.packJson("p", List(31) { Fixtures.stickerJson("A1.webp", null) }, version = "2"),
         )
 
         // The animation.
-        rejected("""Sticker 2 \("A2"\) plays for 1\d(\.\d+)? seconds; WhatsApp allows at most 10 seconds\.""") {
+        rejected("""Stiker 2 \("A2"\) berdurasi 1\d(,\d+)? detik; WhatsApp membolehkan paling lama 10 detik\.""") {
             packs.stage("p", "A2.webp", Fixtures.withFirstFrameMs(Fixtures.bytes("aman/A2.webp"), 9000))
         }
-        rejected(exactly("Sticker 1 (\"A1\") has a frame shown for 5 ms; every frame must last at least 8 ms.")) {
+        rejected(exactly("Stiker 1 (\"A1\") punya gambar yang tampil 5 ms; tiap gambar harus tampil paling singkat 8 ms.")) {
             packs.stage("p", "A1.webp", Fixtures.withFirstFrameMs(a1, 5))
         }
-        rejected(exactly("Sticker 1 (\"A1\") is 480 x 512 pixels; it must be exactly 512 x 512.")) {
+        rejected(exactly("Stiker 1 (\"A1\") berukuran 480 x 512 piksel; harus tepat 512 x 512.")) {
             packs.stage("p", "A1.webp", Fixtures.withCanvasWidth(a1, 480))
         }
-        rejected(exactly("Sticker 1 (\"A1\") is 501 KB; WhatsApp allows at most 500 KB.")) {
+        rejected(exactly("Stiker 1 (\"A1\") berukuran 501 KB; WhatsApp membolehkan paling besar 500 KB.")) {
             packs.stage("p", "A1.webp", Fixtures.paddedTo(a1, 500 * 1024 + 1))
         }
-        rejected(exactly("Sticker 3 (\"A3\") is not an animated WebP picture.")) {
+        rejected(exactly("Stiker 3 (\"A3\") bukan gambar WebP bergerak.")) {
             packs.stage("p", "A3.webp", tray)
         }
         rejected(
-            exactly("Sticker 3 (\"A9\") was not received by the app (file A9.webp)."),
+            exactly("Stiker 3 (\"A9\") belum diterima aplikasi (file A9.webp)."),
             json = Fixtures.packJson("p", amanStickers.take(2) + Fixtures.stickerJson("A9.webp", null), version = "2"),
         )
 
         // The sound.
-        rejected(exactly("The sound of sticker 3 (\"A3\") is not an Ogg Opus sound.")) {
+        rejected(exactly("Suara stiker 3 (\"A3\") bukan suara Ogg Opus.")) {
             packs.stage("p", "A3.opus", Fixtures.bytes("aman/tray.png"))
         }
-        rejected(exactly("The sound of sticker 1 (\"A1\") is 257 KB; WhatsApp allows at most 256 KB.")) {
+        rejected(exactly("Suara stiker 1 (\"A1\") berukuran 257 KB; WhatsApp membolehkan paling besar 256 KB.")) {
             packs.stage("p", "A1.opus", Fixtures.paddedTo(a1Sound, 256 * 1024 + 1))
         }
-        rejected(exactly("The sound of sticker 1 (\"A1\") lasts 12.5 seconds; WhatsApp allows at most 10 seconds.")) {
+        rejected(exactly("Suara stiker 1 (\"A1\") berdurasi 12,5 detik; WhatsApp membolehkan paling lama 10 detik.")) {
             packs.stage("p", "A1.opus", Fixtures.withOpusDurationMs(a1Sound, 12_500))
         }
         rejected(
-            exactly("The sound of sticker 1 (\"A1\") must be a file whose name ends in \".opus\"."),
+            exactly("Suara stiker 1 (\"A1\") harus berupa file yang namanya berakhiran \".opus\"."),
             json = Fixtures.packJson("p", listOf(Fixtures.stickerJson("A1.webp", "A1.ogg")) + amanStickers.drop(1), version = "2"),
         ) {
             packs.stage("p", "A1.ogg", a1Sound)
         }
 
         // The pack icon.
-        rejected(exactly("The pack icon is not a PNG picture.")) { packs.stage("p", "tray.png", a1Sound) }
-        rejected(exactly("The pack icon is 51 KB; WhatsApp allows at most 50 KB.")) {
+        rejected(exactly("Ikon paket bukan gambar PNG.")) { packs.stage("p", "tray.png", a1Sound) }
+        rejected(exactly("Ikon paket berukuran 51 KB; WhatsApp membolehkan paling besar 50 KB.")) {
             packs.stage("p", "tray.png", Fixtures.paddedTo(tray, 50 * 1024 + 1))
         }
-        rejected(exactly("The pack icon was not received by the app (file icon.png)."), json = Fixtures.packJson("p", amanStickers, version = "2", trayFile = "icon.png"))
+        rejected(exactly("Ikon paket belum diterima aplikasi (file icon.png)."), json = Fixtures.packJson("p", amanStickers, version = "2", trayFile = "icon.png"))
 
         // Emojis and texts.
         rejected(
-            exactly("Sticker 1 (\"A1\") has 0 emojis; WhatsApp needs 1 to 3."),
+            exactly("Stiker 1 (\"A1\") punya 0 emoji; WhatsApp butuh 1 sampai 3."),
             json = Fixtures.packJson("p", listOf(Fixtures.stickerJson("A1.webp", "A1.opus", emojis = emptyList())) + amanStickers.drop(1), version = "2"),
         )
         rejected(
-            exactly("Sticker 1 (\"A1\") has 4 emojis; WhatsApp needs 1 to 3."),
+            exactly("Stiker 1 (\"A1\") punya 4 emoji; WhatsApp butuh 1 sampai 3."),
             json = Fixtures.packJson("p", listOf(Fixtures.stickerJson("A1.webp", "A1.opus", emojis = listOf("😀", "😁", "😂", "🤣"))) + amanStickers.drop(1), version = "2"),
         )
-        rejected(exactly("The pack name is empty."), json = Fixtures.packJson("p", amanStickers, name = "", version = "2"))
+        rejected(exactly("Nama paket kosong."), json = Fixtures.packJson("p", amanStickers, name = "", version = "2"))
         rejected(
-            exactly("The publisher name has 129 characters; WhatsApp allows at most 128."),
+            exactly("Nama pembuat berisi 129 karakter; WhatsApp membolehkan paling banyak 128."),
             json = Fixtures.packJson("p", amanStickers, publisher = "x".repeat(129), version = "2"),
         )
 
@@ -399,10 +399,10 @@ class PackFlowTest {
         val problems = sync(Fixtures.packJson("p", amanStickers.take(2), publisher = "  "))
         assertEquals(
             listOf(
-                "The publisher name is empty.",
-                "The pack has 2 stickers; WhatsApp needs 3 to 30.",
-                "Sticker 1 (\"A1\") is 600 KB; WhatsApp allows at most 500 KB.",
-                "The sound of sticker 2 (\"A2\") is not an Ogg Opus sound.",
+                "Nama pembuat kosong.",
+                "Paket berisi 2 stiker; WhatsApp butuh 3 sampai 30.",
+                "Stiker 1 (\"A1\") berukuran 600 KB; WhatsApp membolehkan paling besar 500 KB.",
+                "Suara stiker 2 (\"A2\") bukan suara Ogg Opus.",
             ),
             problems,
         )
@@ -418,14 +418,14 @@ class PackFlowTest {
         for (identifier in listOf("../p", "p/../p", "p p", "..")) {
             assertEquals(
                 identifier,
-                listOf("The pack identifier is not valid: use 1 to 128 letters, digits, \"_\", \".\" or \"-\"."),
+                listOf("Pengenal paket tidak sah: pakai 1 sampai 128 huruf, angka, \"_\", \".\" atau \"-\"."),
                 sync(aman(identifier)),
             )
         }
-        assertEquals(listOf("The pack has no identifier."), sync(aman("")))
+        assertEquals(listOf("Paket tidak punya pengenal."), sync(aman("")))
         // A request with nothing in it is answered in words, not with a crash.
         val empty = packs.sync(Pack.fromJson(JSONObject()))
-        assertEquals(listOf("The pack has no identifier."), empty)
+        assertEquals(listOf("Paket tidak punya pengenal."), empty)
         assertEquals(0, rows(uri("metadata")))
     }
 
@@ -563,7 +563,7 @@ class PackFlowTest {
         // (Only file reads are tried here: Robolectric hands a query straight to the provider with no caller
         // name at all, which a phone never does.)
         assertArrayEquals(Fixtures.bytes("aman/A1.opus"), served("p", "A1.opus"))
-        AccessLog.add(app, app.packageName, "read list  /metadata  (1 row)")
+        AccessLog.add(app, app.packageName, "baca daftar  /metadata  (1 baris)")
         assertEquals("", AccessLog.read(app))
 
         // A read that does not come from the app itself is recorded, sound files and refusals included. The
@@ -579,22 +579,22 @@ class PackFlowTest {
         val lines = log.trim().lines().map { it.substringAfter("  ") }
         assertEquals(
             listOf(
-                "(unknown app)  read list  /metadata  (1 row)",
-                "(unknown app)  read list  /stickers/p  (3 rows)",
-                "(unknown app)  open file  /stickers_asset/p/A1.opus  (10765 bytes)",
-                "(unknown app)  open file  /stickers_asset/p/B1.opus  (REFUSED: not a file of that pack)",
-                "(unknown app)  open file  /stickers_asset/p/A1.opus  (REFUSED: read only, asked for \"w\")",
+                "(aplikasi tidak dikenal)  baca daftar  /metadata  (1 baris)",
+                "(aplikasi tidak dikenal)  baca daftar  /stickers/p  (3 baris)",
+                "(aplikasi tidak dikenal)  buka file  /stickers_asset/p/A1.opus  (10765 byte)",
+                "(aplikasi tidak dikenal)  buka file  /stickers_asset/p/B1.opus  (DITOLAK: bukan file paket itu)",
+                "(aplikasi tidak dikenal)  buka file  /stickers_asset/p/A1.opus  (DITOLAK: hanya boleh dibaca, yang diminta \"w\")",
             ),
             lines,
         )
 
         AccessLog.clear(app)
         assertEquals("", AccessLog.read(app))
-        AccessLog.add(app, "com.whatsapp", "open file  /stickers_asset/p/A1.opus  (10765 bytes)")
-        AccessLog.add(app, "com.whatsapp.w4b", "read list  /metadata  (1 row)")
-        AccessLog.add(app, "com.example.other", "read list  /metadata  (1 row)")
-        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  WhatsApp  open file  /stickers_asset/p/A1.opus  (10765 bytes)\n"))
-        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  WA Business  read list  /metadata  (1 row)\n"))
-        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  com.example.other  read list  /metadata  (1 row)\n"))
+        AccessLog.add(app, "com.whatsapp", "buka file  /stickers_asset/p/A1.opus  (10765 byte)")
+        AccessLog.add(app, "com.whatsapp.w4b", "baca daftar  /metadata  (1 baris)")
+        AccessLog.add(app, "com.example.other", "baca daftar  /metadata  (1 baris)")
+        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  WhatsApp  buka file  /stickers_asset/p/A1.opus  (10765 byte)\n"))
+        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  WA Business  baca daftar  /metadata  (1 baris)\n"))
+        assertTrue(AccessLog.read(app), AccessLog.read(app).contains("  com.example.other  baca daftar  /metadata  (1 baris)\n"))
     }
 }

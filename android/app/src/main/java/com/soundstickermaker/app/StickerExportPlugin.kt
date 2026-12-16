@@ -58,9 +58,9 @@ class StickerExportPlugin : Plugin() {
     fun addToWhatsApp(call: PluginCall) {
         try {
             val pkg = call.getString("package").orEmpty()
-            if (pkg !in WhatsApp.PACKAGES) return call.reject("Unknown WhatsApp package: $pkg")
+            if (pkg !in WhatsApp.PACKAGES) return call.reject("Aplikasi WhatsApp tidak dikenal: $pkg")
             val pack = packs.pack(call.getString("identifier").orEmpty())
-                ?: return call.reject("This pack has not been prepared for WhatsApp yet.")
+                ?: return call.reject("Paket ini belum disiapkan untuk WhatsApp.")
             if (!WhatsApp.info(context, pkg).installed) return call.resolve(result(WhatsApp.unavailable()))
 
             val intent = WhatsApp.addPackIntent(pack.identifier, pack.name, StickerContentProvider.authority(context), pkg)
@@ -73,11 +73,11 @@ class StickerExportPlugin : Plugin() {
                     // WhatsApp is there but does not let this app open its add-pack screen.
                     call.resolve(result(WhatsApp.unavailable()))
                 } catch (e: Exception) {
-                    call.reject("WhatsApp could not be opened.", e)
+                    call.reject("WhatsApp tidak bisa dibuka.", e)
                 }
             }
         } catch (e: Exception) {
-            call.reject(e.message ?: "WhatsApp could not be opened.", e)
+            call.reject(e.message ?: "WhatsApp tidak bisa dibuka.", e)
         }
     }
 
@@ -134,7 +134,7 @@ class StickerExportPlugin : Plugin() {
     private fun bytes(call: PluginCall): ByteArray = try {
         Base64.getDecoder().decode(call.getString("data").orEmpty())
     } catch (e: IllegalArgumentException) {
-        throw IllegalArgumentException("The file data is not valid base64.")
+        throw IllegalArgumentException("Data file bukan base64 yang sah.")
     }
 
     private fun result(result: WhatsApp.AddResult): JSObject =
@@ -149,7 +149,7 @@ class StickerExportPlugin : Plugin() {
             val data = block()
             if (data == null) call.resolve() else call.resolve(data)
         } catch (e: IllegalArgumentException) {
-            call.reject(e.message ?: "The request is not valid.")
+            call.reject(e.message ?: "Permintaan tidak sah.")
         } catch (e: Exception) {
             call.reject(e.message ?: e.javaClass.simpleName, e)
         }

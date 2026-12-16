@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sound Sticker Maker",
-  description: "Turn a video into an animated WhatsApp sticker with your own sound. Free, no account, and your files never leave your device.",
+  description: "Ubah video menjadi stiker WhatsApp bergerak dengan suara pilihanmu sendiri. Gratis, tanpa akun, dan file-mu tidak pernah keluar dari perangkatmu.",
   icons: { icon: "/icon.svg" },
 };
 
@@ -34,7 +34,7 @@ const CONTENT_SECURITY_POLICY = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="id">
       <head>{process.env.NODE_ENV === "production" && <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />}</head>
       <body className="min-h-dvh">{children}</body>
     </html>

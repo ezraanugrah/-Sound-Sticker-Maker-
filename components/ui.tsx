@@ -1,6 +1,7 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 
 const VARIANTS = {
   primary: "bg-brand text-white hover:bg-brand/90 shadow-lg shadow-brand/20",
@@ -55,6 +56,19 @@ export function Notice({ tone = "info", children, className = "", testId }: { to
     <div role={tone === "error" ? "alert" : "status"} data-testid={testId} className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${TONES[tone]} ${className}`}>
       {children}
     </div>
+  );
+}
+
+/** Controls most people never need, folded away under one line so the screen stays simple. */
+export function More({ label, children, testId }: { label: string; children: ReactNode; testId?: string }) {
+  return (
+    <details className="group rounded-2xl bg-surface-2/50 px-3" data-testid={testId}>
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-muted hover:text-fg [&::-webkit-details-marker]:hidden">
+        {label}
+        <ChevronDown size={16} className="flex-none transition group-open:rotate-180" />
+      </summary>
+      <div className="grid grid-cols-1 gap-4 pb-3 pt-1">{children}</div>
+    </details>
   );
 }
 

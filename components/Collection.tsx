@@ -8,7 +8,7 @@ import { LIMITS } from "@/lib/limits";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { useObjectUrl } from "./hooks";
-import { Button, Card, Notice, ProgressBar } from "./ui";
+import { Button, Card, More, Notice, ProgressBar } from "./ui";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const inputClass = "min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-[15px] outline-none transition focus:border-brand";
@@ -293,18 +293,7 @@ export default function Collection({
       {pack && (
         <>
           <Card>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <label className="grid grid-cols-1 gap-1 text-sm">
-                <span className="text-muted">{t.stickers.packName}</span>
-                <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
-              </label>
-              <label className="grid grid-cols-1 gap-1 text-sm">
-                <span className="text-muted">{t.stickers.publisher}</span>
-                <input className={inputClass} value={publisher} maxLength={60} onChange={(event) => setPublisher(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
-              </label>
-            </div>
-
-            <div className="mt-4 flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-muted" data-testid="pack-count">
                 {t.stickers.count(stickers.length)}
                 {stickers.length < LIMITS.stickersMin ? ` · ${t.export.need(LIMITS.stickersMin - stickers.length, LIMITS.stickersMin)}` : ""}
@@ -337,6 +326,20 @@ export default function Collection({
                 ))}
               </ul>
             )}
+            <div className="mt-4">
+              <More label={t.stickers.rename} testId="pack-names">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="grid grid-cols-1 gap-1 text-sm">
+                    <span className="text-muted">{t.stickers.packName}</span>
+                    <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
+                  </label>
+                  <label className="grid grid-cols-1 gap-1 text-sm">
+                    <span className="text-muted">{t.stickers.publisher}</span>
+                    <input className={inputClass} value={publisher} maxLength={60} onChange={(event) => setPublisher(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
+                  </label>
+                </div>
+              </More>
+            </div>
           </Card>
 
           {platform === "android" && <ExportPanel pack={pack} stickers={stickers} onSent={onChanged} />}

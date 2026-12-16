@@ -22,7 +22,7 @@ object AccessLog {
     fun add(context: Context, caller: String?, what: String) {
         if (caller == context.packageName) return
         val file = file(context)
-        if (file.length() > MAX_BYTES) file.writeText("(older entries were removed because the log grew too long)\n")
+        if (file.length() > MAX_BYTES) file.writeText("(catatan lama dihapus karena catatan sudah terlalu panjang)\n")
         file.appendText("${time.format(Date())}  ${label(caller)}  $what\n")
     }
 
@@ -37,7 +37,7 @@ object AccessLog {
     private fun label(caller: String?) = when (caller) {
         WhatsApp.CONSUMER -> "WhatsApp"
         WhatsApp.BUSINESS -> "WA Business"
-        null -> "(unknown app)"
+        null -> "(aplikasi tidak dikenal)"
         else -> caller
     }
 }
