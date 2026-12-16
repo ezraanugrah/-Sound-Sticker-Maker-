@@ -6,29 +6,36 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | 1.0.1 (16 Desember 2026) |
+| Versi | Website 1.1.0 (16 Desember 2026). APK terakhir yang diterbitkan: 1.0.1 |
 
 > **Yang perlu diketahui sebelum memakai**
 >
 > - Membuat stiker dan suaranya **sudah teruji**: file hasil diperiksa dengan alat terpisah dan lolos semua aturan WhatsApp.
 > - Aplikasi Android **sudah dijalankan di emulator Android 14**: memilih video dan suara, membuat stiker, menyimpan, dan mengunduh semuanya berfungsi.
+> - **Versi 1.1.0 hanya diuji di browser komputer** (Chromium). Alur 30 detik menjadi 3 stiker belum dijalankan di aplikasi Android, dan APK 1.1.0 tidak diterbitkan: aplikasi Android yang bisa diunduh masih 1.0.1, berbahasa Inggris, dan belum punya fitur itu.
 > - **Mengekspor ke WhatsApp belum terbukti di ponsel nyata.** Jalurnya dibangun persis mengikuti mekanisme resmi WhatsApp dan lolos uji otomatis, tetapi belum ada yang mencobanya di ponsel dengan WhatsApp asli. Cara mengujinya ada di [docs/TESTING.md](docs/TESTING.md), bagian 4.5.
 > - WhatsApp masih mengaktifkan fitur suara stiker secara bertahap. Di sebagian ponsel, stiker bisa masuk tanpa suaranya walaupun aplikasinya benar.
 
 ## Cara pakai
 
-1. **Create**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
-2. Pilih file suara, pilih bagiannya, atur jeda awal dan volume. Suara asli video tidak pernah dipakai.
-3. Tekan **Create sticker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (500 KB) dan memeriksanya.
-4. **Save Sticker** menyimpannya ke sebuah pack. WhatsApp meminta paling sedikit 3 stiker per pack.
-5. Di aplikasi Android, buka **My Stickers** lalu tekan **Export to WhatsApp**.
+Aplikasinya berbahasa Indonesia.
+
+1. **Buat**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
+2. Pilih suara: file audio, atau file video yang suaranya ingin dipakai. Suara asli video stikernya tidak pernah dipakai.
+3. Tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
+4. **Simpan Stiker** menyimpannya ke sebuah paket. WhatsApp meminta paling sedikit 3 stiker per paket.
+5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**.
+
+**Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 30 detik tidak mungkin dibuat. Klip sampai 29,7 detik dibagi otomatis menjadi 2 atau 3 stiker berurutan (masing-masing paling lama 9,9 detik) yang membawa potongan suaranya sendiri, untuk dikirim satu per satu.
+
+Layar utama hanya memuat yang diperlukan. Zoom, awal klip per sepersepuluh detik, kehalusan gerak, panjang suara, jeda, volume, nama, emoji, dan rincian file ada di balik **Pengaturan lain**.
 
 | | Website | Aplikasi Android |
 |---|---|---|
 | Membuat stiker dan suara | Ya | Ya |
 | Menyimpan koleksi di perangkat | Ya | Ya |
 | Mengunduh file `.webp` dan `.opus` | Ya | Ya (ke folder Download) |
-| Export to WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp | Ya |
+| Ekspor ke WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp | Ya |
 
 Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; bila browser tidak bisa membuat stiker atau suara, aplikasi mengatakannya dengan jelas. Aplikasi Android butuh Android 8 atau lebih baru (Android 10 untuk tombol unduh), dan tidak meminta izin apa pun.
 
@@ -62,6 +69,12 @@ npm run check
 ```
 
 `npm run check` menjalankan pemeriksaan tipe dan uji unit. `npm run build` membuat website statis di `out/`.
+
+File hasil unduhan bisa diperiksa terhadap aturan WhatsApp di luar aplikasi:
+
+```bash
+python3 tools/check_whatsapp_files.py stiker.webp suara.opus
+```
 
 Aplikasi Android memuat isi `out/` yang sama:
 
@@ -105,7 +118,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026 |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0 menyusul di hari yang sama; APK 1.1.0 tidak diterbitkan |
 
 ## Prinsip proyek
 

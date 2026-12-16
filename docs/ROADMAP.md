@@ -23,7 +23,7 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | 2 | UI/UX | sedang | Selesai 16 Des 2026 (langsung sebagai aplikasi jadi, bukan halaman contoh) |
 | 3 | Development | besar | Selesai 16 Des 2026: M1 sampai M9 |
 | 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai; **enam bukti WhatsApp di ponsel nyata belum** |
-| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama |
+| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama. Website 1.1.0 (klip 30 detik menjadi 3 stiker, Bahasa Indonesia, layar lebih sederhana) juga di hari yang sama; APK 1.1.0 tidak diterbitkan |
 
 ## Phase 1 — Research & Planning
 
@@ -147,4 +147,5 @@ Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, la
 1. **Pasang APK terbaru (1.0.1) di ponsel Android dengan WhatsApp 2.26.48.10 atau lebih baru**, buat tiga stiker bersuara, lalu tekan Export to WhatsApp. Catat enam bukti di [TESTING.md](TESTING.md) bagian 4.
 2. Bila WhatsApp menolak atau suaranya tidak terdengar: salin isi "What WhatsApp has read" dan jawaban WhatsApp dari layar ekspor. Dua hal itu cukup untuk mengetahui letak masalahnya.
 3. Cadangkan kunci tanda tangan aplikasi (lihat [RELEASE.md](RELEASE.md)).
-4. Setelah ekspor terbukti: terjemahan Indonesia (`lib/strings.ts`), uji di Firefox, dan pertimbangkan Google Play.
+4. Bila stiker dari fitur 1.1.0 ingin dimasukkan ke WhatsApp: terbitkan APK 1.1.0. Website tidak bisa menyerahkan stiker ke WhatsApp, dan APK yang beredar (1.0.1) belum punya fitur itu.
+5. Setelah ekspor terbukti: uji di Firefox, dan pertimbangkan Google Play. Terjemahan Indonesia sudah selesai di 1.1.0.
