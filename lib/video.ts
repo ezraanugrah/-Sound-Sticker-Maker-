@@ -1,6 +1,7 @@
 import { LIMITS } from "./limits";
 import { t } from "./strings";
 import { videoFileProblem } from "./validate";
+import { kindLabel, sniffVideo, type VideoKind } from "./videofile";
 
 /** Where the square is taken from: zoom 1 is the largest square that fits; x and y (0 to 1) slide it across the video. */
 export type Crop = { zoom: number; x: number; y: number };
@@ -15,7 +16,35 @@ export function cropRect(width: number, height: number, crop: Crop) {
   return { side, sx: (width - side) * clamp01(crop.x), sy: (height - side) * clamp01(crop.y) };
 }
 
-export type VideoSource = { url: string; name: string; duration: number; width: number; height: number };
+export type VideoSource = {
+  url: string;
+  name: string;
+  duration: number;
+  width: number;
+  height: number;
+  /** What the file is ("MP4 (H.264)"), for a message if it later fails to play. Null when the file does not say. */
+  kind: string | null;
+};
+
+/** A media element that failed or never answered, with what the browser itself said about it. */
+class MediaFailure extends Error {
+  constructor(
+    message: string,
+    readonly detail: string,
+  ) {
+    super(message);
+  }
+}
+
+const MEDIA_ERRORS: Record<number, string> = { 1: "dibatalkan", 2: "file tidak terbaca", 3: "gambar tidak terurai", 4: "sumber ditolak" };
+
+/** The browser's own reason for a failed video, short enough to read out. */
+function reasonOf(target: EventTarget): string {
+  const error = (target as Partial<HTMLMediaElement>).error;
+  if (!error) return "";
+  const said = (error.message ?? "").trim();
+  return `${MEDIA_ERRORS[error.code] ?? `kode ${error.code}`}${said ? `: ${said}` : ""}`.slice(0, 140);
+}
 
 /**
  * Waits for [ok] on a media element. A file the browser refuses ends in [message]; one that neither opens nor fails
@@ -23,52 +52,135 @@ export type VideoSource = { url: string; name: string; duration: number; width: 
  */
 function waitFor(target: EventTarget, ok: string, message: string, timeoutMs = 0): Promise<void> {
   return new Promise((resolve, reject) => {
-    const timer = timeoutMs > 0 ? setTimeout(() => (done(), reject(new Error(t.video.tooSlow))), timeoutMs) : undefined;
+    const timer =
+      timeoutMs > 0 ? setTimeout(() => (done(), reject(new MediaFailure(t.video.tooSlow, t.video.noAnswer(Math.round(timeoutMs / 1000))))), timeoutMs) : undefined;
     const done = () => {
       clearTimeout(timer);
       target.removeEventListener(ok, onOk);
       target.removeEventListener("error", onError);
     };
     const onOk = () => (done(), resolve());
-    const onError = () => (done(), reject(new Error(message)));
+    const onError = () => (done(), reject(new MediaFailure(message, reasonOf(target))));
     target.addEventListener(ok, onOk);
     target.addEventListener("error", onError);
   });
 }
 
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 /** Opening reads only the start of a file, which takes a moment even for a large recording. */
 const OPEN_TIMEOUT_MS = 30_000;
+/** How long the first picture may take before the editor stops waiting for it and simply carries on. */
+const FIRST_PICTURE_MS = 4_000;
+
+/** A video element nobody sees. It sits in the page because phones only decode for elements that do. */
+function hiddenVideo(preload: "metadata" | "auto"): HTMLVideoElement {
+  const video = document.createElement("video");
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = preload;
+  Object.assign(video.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
+  document.body.appendChild(video);
+  return video;
+}
+
+function release(video: HTMLVideoElement) {
+  video.pause();
+  video.removeAttribute("src");
+  video.load();
+  video.remove();
+}
+
+/** Why a video did not open, in words that fit what the file actually is. */
+function explain(kind: VideoKind | null, failure: MediaFailure): string {
+  if (!kind) return t.video.notVideo;
+  const name = kindLabel(kind);
+  if (!kind.complete) return t.video.incomplete(name);
+  if (!kind.forBrowsers) return t.video.containerNo(name);
+  const never = unplayable(kind);
+  if (never) return never;
+  return t.video.deviceFailed(name, failure.detail);
+}
+
+/** The message for a picture format no browser plays, or that this one says it does not play; null otherwise. */
+function unplayable(kind: VideoKind): string | null {
+  if (!kind.codec) return null;
+  if (!kind.ask) return t.video.codecNever(kindLabel(kind));
+  return document.createElement("video").canPlayType(kind.ask) === "" ? t.video.codecNo(kindLabel(kind)) : null;
+}
+
+/** Opens [data] as a video and makes sure a picture of it can really be decoded. */
+async function open(data: Blob, name: string, kind: VideoKind | null): Promise<VideoSource> {
+  const url = URL.createObjectURL(data);
+  const video = hiddenVideo("metadata");
+  try {
+    const ready = waitFor(video, "loadedmetadata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
+    video.src = url;
+    await ready;
+    if (!video.videoWidth || !video.videoHeight) {
+      // A file with a video track whose pictures the device cannot decode opens as sound only.
+      throw new Error(kind?.codec ? (unplayable(kind) ?? t.video.codecNo(kindLabel(kind))) : t.video.noPicture);
+    }
+    let duration = video.duration;
+    if (!Number.isFinite(duration)) {
+      // Some recordings do not store their length; seeking far ahead makes the browser work it out.
+      const known = waitFor(video, "durationchange", t.video.cannotPlay);
+      video.currentTime = 1e7;
+      await Promise.race([known, sleep(3000)]);
+      known.catch(() => undefined);
+      duration = video.duration;
+    }
+    if (!Number.isFinite(duration) || duration <= 0) throw new Error(t.video.noLength);
+    // The length and size come from the file's table of contents; they do not prove that the pictures can be
+    // decoded here. One jump asks for a real picture, so a video this device cannot play is refused now, with a
+    // reason, instead of showing a black square. A device that is merely slow is not held up for it.
+    const shown = waitFor(video, "seeked", t.video.cannotPlay);
+    video.currentTime = Math.min(0.05, duration / 2);
+    await Promise.race([shown, sleep(FIRST_PICTURE_MS)]);
+    shown.catch(() => undefined);
+    return { url, name, duration, width: video.videoWidth, height: video.videoHeight, kind: kind ? kindLabel(kind) : null };
+  } catch (error) {
+    URL.revokeObjectURL(url);
+    throw error;
+  } finally {
+    release(video);
+  }
+}
 
 /** Opens a video file for editing. The file is only read on this device. */
 export async function loadVideo(file: File): Promise<VideoSource> {
   // Decided before anything is read, so an oversized file costs no time and no memory.
   const tooBig = videoFileProblem(file.size);
   if (tooBig) throw new Error(tooBig);
-  const url = URL.createObjectURL(file);
-  const video = document.createElement("video");
-  video.muted = true;
-  video.preload = "metadata";
+  let kind: VideoKind | null = null;
+  let looked = true;
   try {
-    const ready = waitFor(video, "loadedmetadata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
-    video.src = url;
-    await ready;
-    if (!video.videoWidth || !video.videoHeight) throw new Error(t.video.noPicture);
-    let duration = video.duration;
-    if (!Number.isFinite(duration)) {
-      // Some recordings do not store their length; seeking far ahead makes the browser work it out.
-      const known = waitFor(video, "durationchange", t.video.cannotPlay);
-      video.currentTime = 1e7;
-      await Promise.race([known, new Promise((r) => setTimeout(r, 3000))]);
-      duration = video.duration;
+    kind = await sniffVideo(file);
+  } catch {
+    looked = false; // the storage would not hand out parts of the file; the copy below reads it whole
+  }
+  try {
+    return await open(file, file.name, kind);
+  } catch (first) {
+    if (!(first instanceof MediaFailure)) throw first;
+    // Nothing to gain from a second try when the file itself is the reason.
+    if (looked && (!kind || !kind.complete || !kind.forBrowsers)) throw new Error(explain(kind, first));
+    // Second try, from a copy held in memory. Some phones hand the browser a file it can only read from start to
+    // end (a file kept by another app, or in the cloud), and a video is not read that way.
+    let bytes: ArrayBuffer;
+    try {
+      bytes = await file.arrayBuffer();
+    } catch {
+      throw new Error(t.video.unreadable);
     }
-    if (!Number.isFinite(duration) || duration <= 0) throw new Error(t.video.noLength);
-    return { url, name: file.name, duration, width: video.videoWidth, height: video.videoHeight };
-  } catch (error) {
-    URL.revokeObjectURL(url);
-    throw error;
-  } finally {
-    video.removeAttribute("src");
-    video.load();
+    if (!looked) kind = await sniffVideo(new Blob([bytes])).catch(() => null);
+    const type = kind?.container === "WebM" ? "video/webm" : kind?.container === "MOV" ? "video/quicktime" : "video/mp4";
+    try {
+      return await open(new Blob([bytes], { type }), file.name, kind);
+    } catch (second) {
+      if (!(second instanceof MediaFailure)) throw second;
+      throw new Error(explain(kind, second));
+    }
   }
 }
 
@@ -93,18 +205,25 @@ type FrameCallback = (callback: (now: number, metadata: { mediaTime: number }) =
  */
 export async function captureFrames(source: VideoSource, { start, frames, fps, crop, onProgress, signal }: CaptureOptions): Promise<ImageBitmap[]> {
   const side = LIMITS.stickerSide;
-  const video = document.createElement("video");
-  video.muted = true;
-  video.playsInline = true;
-  video.preload = "auto";
-  // Kept in the page (but invisible) so the browser keeps decoding frames for it.
-  Object.assign(video.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none" });
-  document.body.appendChild(video);
+  const video = hiddenVideo("auto");
   const out: (ImageBitmap | null)[] = new Array(frames).fill(null);
   try {
-    const ready = waitFor(video, "loadeddata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
-    video.src = source.url;
-    await ready;
+    // A phone that is busy with another video can refuse the first time and accept a moment later.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const ready = waitFor(video, "loadeddata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
+        video.src = source.url;
+        await ready;
+        break;
+      } catch (problem) {
+        signal?.throwIfAborted();
+        if (!(problem instanceof MediaFailure)) throw problem;
+        if (attempt === 2) throw new Error(t.video.deviceFailed(source.kind ?? t.video.clipName, problem.detail));
+        video.removeAttribute("src");
+        video.load();
+        await sleep(400);
+      }
+    }
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = side;
     const ctx = canvas.getContext("2d", { alpha: false })!;
@@ -197,9 +316,6 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
     out.forEach((bitmap) => bitmap?.close());
     throw error;
   } finally {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    video.remove();
+    release(video);
   }
 }

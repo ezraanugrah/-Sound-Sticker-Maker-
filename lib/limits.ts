@@ -20,11 +20,18 @@ export const LIMITS = {
   whatsappMinVersion: "2.26.48.10",
 } as const;
 
-/** What the app aims for, a little inside the limits, so a rounding difference never gets a pack rejected. */
+/**
+ * What the app aims for, a little inside the limits, so a rounding difference never gets a pack rejected.
+ *
+ * One sticker shows up to 10 seconds of the video. Its files still stay a hair under WhatsApp's 10 seconds: the
+ * pictures of a full 10-second stretch are each shown a millisecond or so shorter (nothing is dropped), and its sound
+ * ends one Opus frame early.
+ */
 export const TARGETS = {
   stickerBytes: 495_000,
-  clipSeconds: 9.9,
-  soundSeconds: 9.9,
+  clipSeconds: 10,
+  animationMs: 9_960,
+  soundSeconds: 9.98,
   soundBitrate: 48_000,
   sampleRate: 48_000,
 } as const;
@@ -39,9 +46,9 @@ export const INPUT = {
 
 /**
  * WhatsApp refuses a sticker or a sticker sound longer than 10 seconds, so a longer clip cannot be one sticker. The
- * app cuts it into stickers that follow each other, each with its own part of the sound. Three parts cover about
- * 30 seconds, which is what the project owner asked for on 16 Dec 2026; three is also the smallest pack WhatsApp
- * accepts, so one long clip fills a pack.
+ * app cuts it into stickers that follow each other, each with its own part of the sound. Three parts cover the
+ * 30 seconds the project owner asked for on 16 Dec 2026 ("maksimal video 30 detik dan juga audionya juga 30 detik");
+ * three is also the smallest pack WhatsApp accepts, so one long clip fills a pack.
  */
 export const SERIES = {
   maxParts: 3,
@@ -73,7 +80,10 @@ export function autoFrameRate(seconds: number): number {
 /** How a clip of [seconds] becomes frames: how many, how long each is shown, and at what rate they are taken. */
 export function framePlan(seconds: number, frameRate: number | "auto") {
   const fps = frameRate === "auto" ? autoFrameRate(seconds) : frameRate;
-  const frameMs = Math.round(1000 / fps);
-  const frames = Math.max(2, Math.min(Math.floor(seconds * fps + 1e-6), Math.floor(LIMITS.animationMaxMs / frameMs)));
+  const natural = Math.round(1000 / fps);
+  const frames = Math.max(2, Math.floor(Math.min(seconds, TARGETS.clipSeconds) * fps + 1e-6));
+  // A stretch at the very limit keeps all its pictures and shows each a touch shorter, so the file never reaches
+  // WhatsApp's 10 seconds. Anything up to 9.9 seconds plays at its natural speed.
+  const frameMs = frames * natural > TARGETS.animationMs ? Math.floor(TARGETS.animationMs / frames) : natural;
   return { fps, frameMs, frames };
 }
