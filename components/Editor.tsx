@@ -246,7 +246,7 @@ export default function Editor({
           ) : (
             <div className="grid grid-cols-1 gap-4">
               <VideoStage video={video} crop={crop} onCrop={setCrop} start={clip.start} length={clip.length} playing={playing} onPlaying={togglePlay} restartKey={`${restart}|${settled}`} />
-              <SliderRow testId="video-zoom" label={t.video.zoom} value={crop.zoom} display={`${crop.zoom.toFixed(1)}×`} min={1} max={MAX_ZOOM} step={0.05} onChange={(zoom) => setCrop({ ...crop, zoom })} />
+              <SliderRow testId="video-zoom" label={t.video.zoom} value={crop.zoom} display={t.common.times(crop.zoom)} min={1} max={MAX_ZOOM} step={0.05} onChange={(zoom) => setCrop({ ...crop, zoom })} />
               <ClipPicker testId="video-clip" name={t.video.clipName} duration={video.duration} start={clip.start} length={clip.length} maxLength={CLIP_MAX_SECONDS} onChange={(start, length) => setClip({ start, length })} />
               {many ? (
                 <Notice testId="series-note">{t.video.series(series.parts, series.partSeconds)}</Notice>

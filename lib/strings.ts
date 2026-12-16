@@ -33,6 +33,7 @@ export const en = {
     copied: "Copied",
     clear: "Clear",
     seconds: (n: number) => `${n.toFixed(1)} s`,
+    times: (n: number) => `${n.toFixed(1)}×`,
   },
 
   /** The control that chooses a part of a video or of a sound. */
@@ -246,6 +247,7 @@ export const id: Strings = {
     copied: "Tersalin",
     clear: "Bersihkan",
     seconds: (n) => `${koma(n)} dtk`,
+    times: (n) => `${koma(n)}×`,
   },
 
   clip: {
