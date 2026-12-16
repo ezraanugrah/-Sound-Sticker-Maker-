@@ -16,3 +16,11 @@ build/
 local.properties
 *.keystore
 *.jks
+
+# Next.js
+next-env.d.ts
+*.tsbuildinfo
+
+# Local release files (never commit signing keys)
+apk/
+keystore.properties
