@@ -5,6 +5,12 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 > **Status: Phase 1 (riset dan perencanaan) selesai. Platform disetujui 16 Desember 2026.**
 > Sedang berjalan: Phase 1b, bukti jalur ekspor di ponsel nyata. Aplikasi uji sudah siap di [spike/export-proof](spike/export-proof/README.md) dan menunggu dicoba di ponsel. Belum ada kode produk.
 
+## Website
+
+https://sound-sticker-maker.vercel.app menampilkan **halaman status proyek** (`public/index.html`). Editornya belum ada di sana.
+
+Vercel terhubung ke repository ini: setiap push ke `main` langsung memperbarui alamat itu. Vercel hanya menyajikan isi folder `public/`.
+
 ## Temuan utama Phase 1
 
 - **WhatsApp punya mekanisme resmi untuk ini.** Sejak 10 Desember 2026, aplikasi stiker pihak ketiga boleh menyertakan satu suara pada setiap stiker di dalam pack.

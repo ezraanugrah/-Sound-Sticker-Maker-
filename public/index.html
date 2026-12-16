@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Sticker Maker — sedang dikembangkan</title>
+<meta name="description" content="Sound Sticker Maker mengubah video menjadi stiker WhatsApp bergerak dengan suara pilihan sendiri. Aplikasinya masih dikembangkan dan belum bisa dipakai.">
+<meta name="theme-color" content="#0B0B0F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%238B5CF6'/%3E%3Cpath d='M17 26h8l11-9v30l-11-9h-8z' fill='%23fff'/%3E%3Cpath d='M42 24a11 11 0 0 1 0 16' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0B0B0F;
+    --card: #18181F;
+    --line: #2A2A35;
+    --purple: #8B5CF6;
+    --pink: #EC4899;
+    --text: #FFFFFF;
+    --muted: #A1A1AA;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 420px;
+    background: radial-gradient(60% 100% at 50% 0%, rgba(139, 92, 246, .22), rgba(139, 92, 246, 0) 70%);
+    pointer-events: none;
+  }
+  .wrap { position: relative; max-width: 720px; margin: 0 auto; padding: 20px 20px 56px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .brand svg { width: 36px; height: 36px; flex: none; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(236, 72, 153, .12); color: #F9A8D4;
+    border: 1px solid rgba(236, 72, 153, .35);
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+
+  h1 { margin: 56px 0 14px; font-size: clamp(32px, 8vw, 48px); line-height: 1.12; letter-spacing: -.03em; }
+  h1 span { background: linear-gradient(90deg, var(--purple), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin: 0; color: var(--muted); font-size: 18px; max-width: 34em; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  .notice { margin-top: 28px; border-color: rgba(139, 92, 246, .5); }
+  .notice strong { display: block; font-size: 17px; margin-bottom: 4px; }
+  .notice p { margin: 0; color: var(--muted); }
+
+  h2 { margin: 44px 0 14px; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); }
+
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: step; }
+  ol.steps li { counter-increment: step; display: flex; gap: 14px; align-items: flex-start; }
+  ol.steps li::before {
+    content: counter(step);
+    flex: none; width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: rgba(139, 92, 246, .16); color: #C4B5FD; font-weight: 700;
+  }
+  ol.steps b { display: block; }
+  ol.steps span { color: var(--muted); font-size: 15px; }
+
+  ul.phases { list-style: none; margin: 0; padding: 0; }
+  ul.phases li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  ul.phases li:first-child { border-top: 0; padding-top: 0; }
+  ul.phases li:last-child { padding-bottom: 0; }
+  .tag { flex: none; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #23232D; color: var(--muted); }
+  .tag.done { background: rgba(139, 92, 246, .18); color: #C4B5FD; }
+  .tag.now { background: rgba(236, 72, 153, .14); color: #F9A8D4; }
+
+  ul.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  ul.facts li { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  ul.facts b { display: block; }
+  ul.facts span { color: var(--muted); font-size: 14px; }
+
+  .small { color: var(--muted); font-size: 15px; margin: 12px 0 0; }
+  a { color: #C4B5FD; text-underline-offset: 3px; }
+  a:hover { color: #fff; }
+  a:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; border-radius: 4px; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#8B5CF6"/><path d="M17 26h8l11-9v30l-11-9h-8z" fill="#fff"/><path d="M42 24a11 11 0 0 1 0 16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+      Sound Sticker Maker
+    </div>
+    <span class="pill">Sedang dikembangkan</span>
+  </header>
+
+  <main>
+    <h1>Stiker WhatsApp bergerak, dengan <span>suara pilihanmu</span>.</h1>
+    <p class="lead">Ubah video menjadi stiker bergerak, lalu pasang audio dari penyimpananmu sendiri. Semuanya diproses di perangkatmu.</p>
+
+    <div class="card notice" role="note">
+      <strong>Aplikasinya belum bisa dipakai.</strong>
+      <p>Ini halaman status proyek. Editor dan aplikasi Android masih dikerjakan, jadi di sini belum ada yang bisa dicoba.</p>
+    </div>
+
+    <h2>Cara kerjanya nanti</h2>
+    <div class="card">
+      <ol class="steps">
+        <li><div><b>Pilih video</b><span>Potong bagian yang dipakai dan atur bingkai perseginya. Suara asli video dibuang.</span></div></li>
+        <li><div><b>Pilih audio</b><span>Ambil dari penyimpananmu, potong, atur posisi dan volumenya.</span></div></li>
+        <li><div><b>Lihat pratinjau</b><span>Periksa gambar dan suaranya sebelum disimpan.</span></div></li>
+        <li><div><b>Kirim ke WhatsApp</b><span>Lewat aplikasi Android, dengan cara resmi dari WhatsApp.</span></div></li>
+      </ol>
+      <p class="small">WhatsApp hanya menerima stiker dari aplikasi yang terpasang di ponsel. Karena itu versi website nanti berisi editor dan unduhan saja, tanpa tombol kirim ke WhatsApp.</p>
+    </div>
+
+    <h2>Status pengerjaan</h2>
+    <div class="card">
+      <ul class="phases">
+        <li><span>Riset dan perencanaan</span><span class="tag done">Selesai</span></li>
+        <li><span>Bukti kirim ke WhatsApp di ponsel nyata</span><span class="tag now">Menunggu uji</span></li>
+        <li><span>Desain tampilan</span><span class="tag">Belum dimulai</span></li>
+        <li><span>Pembuatan aplikasi</span><span class="tag">Belum dimulai</span></li>
+        <li><span>Pengujian</span><span class="tag">Belum dimulai</span></li>
+        <li><span>Rilis</span><span class="tag">Belum dimulai</span></li>
+      </ul>
+    </div>
+
+    <h2>Yang dipegang proyek ini</h2>
+    <ul class="facts">
+      <li><b>Gratis</b><span>Tanpa langganan dan tanpa batas pemakaian.</span></li>
+      <li><b>Tanpa akun</b><span>Tidak ada pendaftaran atau login.</span></li>
+      <li><b>Tanpa iklan dan watermark</b><span>Stikermu tetap bersih.</span></li>
+      <li><b>File tetap di perangkatmu</b><span>Video dan audio tidak dikirim ke server.</span></li>
+    </ul>
+  </main>
+
+  <footer>
+    <span>Diperbarui 16 Desember 2026</span>
+    <a href="https://github.com/ezraanugrah/-Sound-Sticker-Maker-">Dokumen proyek di GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
