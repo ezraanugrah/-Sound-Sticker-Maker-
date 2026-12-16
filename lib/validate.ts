@@ -1,4 +1,4 @@
-import { LIMITS } from "./limits";
+import { INPUT, LIMITS } from "./limits";
 import { readOggOpus } from "./ogg";
 import { t } from "./strings";
 import { readAnimatedWebp } from "./webp";
@@ -6,6 +6,11 @@ import { readAnimatedWebp } from "./webp";
 export type StickerFacts = { bytes: number; width: number; height: number; frames: number; durationMs: number; minFrameMs: number };
 export type SoundFacts = { bytes: number; durationMs: number; channels: number };
 export type Check<T> = { facts: T | null; problems: string[] };
+
+/** Why a video file of [bytes] is not opened, in words for the user; null when it is small enough. */
+export function videoFileProblem(bytes: number): string | null {
+  return bytes > INPUT.videoMaxBytes ? t.video.tooBig(bytes, INPUT.videoMaxBytes) : null;
+}
 
 /** Checks a sticker file against WhatsApp's rules. An empty problem list means it is allowed in a pack. */
 export function checkSticker(bytes: Uint8Array): Check<StickerFacts> {

@@ -3,9 +3,14 @@
  * and point `t` at it.
  */
 
+import { INPUT } from "./limits";
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const kb = (bytes: number) => `${Math.ceil(bytes / 1024)} KB`;
 const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const MB = 1024 * 1024;
+/** Rounded up to a tenth, so a file a little over a limit never reads as being exactly on it. */
+const mb = (bytes: number) => `${(Math.ceil((bytes / MB) * 10) / 10).toFixed(1)} MB`;
 
 export const en = {
   appName: "Sound Sticker Maker",
@@ -22,7 +27,7 @@ export const en = {
     title: "Video",
     hint: "The moving picture of your sticker",
     pick: "Choose a video",
-    pickHint: "From your device. It is not uploaded anywhere.",
+    pickHint: `From your device, up to ${INPUT.videoMaxBytes / MB} MB. It is not uploaded anywhere.`,
     loading: "Opening video…",
     change: "Change video",
     zoom: "Zoom",
@@ -38,6 +43,7 @@ export const en = {
     noPicture: "That file has no picture. Choose a video file.",
     noLength: "The length of that video could not be read.",
     tooSlow: "That video did not open. Try again, or choose another video.",
+    tooBig: (bytes: number, limit: number) => `That video is ${mb(bytes)}. The limit is ${limit / MB} MB: choose a shorter video, or trim it first.`,
     cannotSeek: "The video could not be read at that position.",
   },
 

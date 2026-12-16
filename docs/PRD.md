@@ -84,6 +84,7 @@ Prioritas: **W** = wajib untuk rilis pertama, **S** = sebaiknya ada, **N** = nan
 | A3 | Menampilkan informasi video: nama, durasi, resolusi, ukuran file | W | Angka yang tampil cocok dengan file |
 | A4 | Menolak file yang bukan video atau tidak bisa dibaca perangkat | W | Pesan yang jelas menyebut alasannya; aplikasi tidak macet |
 | A5 | Video tidak disalin ke server | W | Tidak ada permintaan jaringan yang membawa isi file |
+| A6 | File video paling besar 50 MB (keputusan pemilik proyek, 16 Des 2026) | W | File di atas 50 MB ditolak sebelum dibaca, dengan pesan yang menyebut ukuran file dan batasnya. File sampai 50 MB dibuka seperti biasa |
 
 ### B. Auto Mute
 

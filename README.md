@@ -17,7 +17,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 
 ## Cara pakai
 
-1. **Create**: pilih video, geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
+1. **Create**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
 2. Pilih file suara, pilih bagiannya, atur jeda awal dan volume. Suara asli video tidak pernah dipakai.
 3. Tekan **Create sticker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (500 KB) dan memeriksanya.
 4. **Save Sticker** menyimpannya ke sebuah pack. WhatsApp meminta paling sedikit 3 stiker per pack.
@@ -42,6 +42,8 @@ Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; 
 | WhatsApp | Versi 2.26.48.10 atau lebih baru untuk suara |
 
 Suara adalah file terpisah yang ditautkan ke stikernya di dalam pack. File Animated WebP sendiri tidak berisi audio.
+
+Batas dari aplikasi ini sendiri: file video yang dipilih paling besar 50 MB. Video yang lebih besar ditolak dengan pesan yang menyebut ukurannya; potong dulu videonya, lalu pilih lagi.
 
 ## Untuk pengembang
 

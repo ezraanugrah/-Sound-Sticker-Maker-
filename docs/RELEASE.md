@@ -52,6 +52,20 @@ File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
 
+### 1.0.1 — disiapkan 16 Desember 2026, belum diterbitkan
+
+Menunggu persetujuan pemilik proyek. APK-nya sudah dibuat dan diuji, tetapi belum diunggah ke halaman Releases.
+
+| | |
+|---|---|
+| File | `sound-sticker-maker-1.0.1.apk` (3,9 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `10fcf715d68444874bb63ce76cdb5a91106f1eecd9777e645640d62a9ac4879b` |
+
+- File video yang dipilih kini dibatasi paling besar 50 MB. Video yang lebih besar ditolak dengan pesan yang menyebut ukuran file dan batasnya.
+- Keterangan "up to 50 MB" ditambahkan di bawah tombol pilih video.
+
+Diuji di emulator Android 14: dipasang di atas versi 1.0.0 (stiker yang sudah tersimpan tetap ada), video 52,5 MB ditolak, video 43,4 MB dibuka dan menjadi stiker ([TESTING.md](TESTING.md), bagian 6.5).
+
 ### 1.0.0 — 16 Desember 2026
 
 Rilis pertama.

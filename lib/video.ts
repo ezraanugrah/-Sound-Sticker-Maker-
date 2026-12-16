@@ -1,5 +1,6 @@
 import { LIMITS } from "./limits";
 import { t } from "./strings";
+import { videoFileProblem } from "./validate";
 
 /** Where the square is taken from: zoom 1 is the largest square that fits; x and y (0 to 1) slide it across the video. */
 export type Crop = { zoom: number; x: number; y: number };
@@ -42,6 +43,9 @@ const OPEN_TIMEOUT_MS = 30_000;
 
 /** Opens a video file for editing. The file is only read on this device. */
 export async function loadVideo(file: File): Promise<VideoSource> {
+  // Decided before anything is read, so an oversized file costs no time and no memory.
+  const tooBig = videoFileProblem(file.size);
+  if (tooBig) throw new Error(tooBig);
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = true;

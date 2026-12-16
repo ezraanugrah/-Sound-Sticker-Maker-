@@ -251,7 +251,7 @@ Semua dijalankan di MacBook Pro Intel (macOS), 16 Desember 2026.
 
 ### 6.1 Uji unit web
 
-`npm run check` — 11 uji, semua lolos. Uji memakai file nyata buatan ffmpeg (stiker dan suara aplikasi uji Phase 1b), bukan data karangan.
+`npm run check` — 11 uji pada versi 1.0.0 (14 sejak 1.0.1, lihat 6.5), semua lolos. Uji memakai file nyata buatan ffmpeg (stiker dan suara aplikasi uji Phase 1b), bukan data karangan.
 
 | Yang diuji | Hasil |
 |---|---|
@@ -357,6 +357,22 @@ Emulator Android 14 (API 34, Google APIs, x86_64, layar 1080 × 2340) dengan Web
 
 **d. Terlihat satu kali, tidak terulang:** pada percobaan pertama dengan APK rilis, video yang dipilih tertahan di "Opening video…" lebih dari 30 detik. Pada percobaan berikutnya dengan video yang sama, terbuka dalam 4 detik. Penyebabnya tidak diketahui. Yang sudah dilakukan: membuka video kini berhenti menunggu setelah 30 detik dan menampilkan pesan, sehingga editor tidak lagi bisa macet di sana.
 
+### 6.5 Batas ukuran file video 50 MB (versi 1.0.1)
+
+Batas diminta pemilik proyek pada 16 Desember 2026. Satu megabyte dihitung 1024 × 1024 byte, jadi batasnya 52.428.800 byte.
+
+| Uji | Hasil |
+|---|---|
+| Uji unit (3 uji baru, total web menjadi 14) | Tepat 50 MB diterima; lebih satu byte ditolak dan ditulis "50.1 MB", bukan "50.0 MB" |
+| Browser: video 52,5 MB | Ditolak seketika: "That video is 52.5 MB. The limit is 50 MB: choose a shorter video, or trim it first." |
+| Browser: video 45,3 MB (1920 × 1080) | Dibuka. Stiker 2 detik dibuat: 30 frame, 411 KB, lolos |
+| Browser: mengganti video yang sudah terbuka dengan video 52,5 MB | Pesan yang sama tampil; video sebelumnya tetap terbuka |
+| Android, APK 1.0.1 dipasang di atas 1.0.0 | Berhasil. Stiker yang disimpan di 1.0.0 tetap ada |
+| Android: video 52,5 MB lewat pemilih foto | Ditolak dengan pesan yang sama |
+| Android: video 43,4 MB (1920 × 1080, 21 detik, gaya rekaman ponsel) lewat pemilih foto | Dibuka dalam 4 detik, gambarnya tampil. Stiker 5 detik dibuat: 60 frame, 445 KB, lolos. Waktu di emulator: 100 detik |
+
+**Terlihat di emulator, tidak diselidiki lebih jauh:** satu file uji 45,3 MB yang dibuat dengan laju bit tetap (bentuk yang tidak lazim untuk rekaman ponsel) diterima dan terbuka, tetapi kotak pratinjaunya hitam, juga saat diputar. File yang sama tampil normal di browser komputer. Dugaan saya pemutar video emulator tidak sanggup membaca bentuk file itu; ini belum dibuktikan. Bila hal serupa terjadi di ponsel nyata, stiker yang dihasilkan akan ikut hitam tanpa peringatan.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -371,5 +387,6 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 6 | Android selain versi 14, dan WebView selain versi 113 | Hanya satu emulator yang dipakai |
 | 7 | Firefox, Safari, dan iPhone untuk website | Belum dijalankan |
 | 8 | Video H.265/HEVC, HDR, video potret hasil rekaman ponsel, video lebih dari beberapa menit, dan video dengan gerakan sangat cepat | File uji hanya H.264 mendatar |
-| 9 | Memasang pembaruan di atas versi 1.0.0 | Belum ada versi kedua |
+| 9 | Memasang pembaruan di atas versi 1.0.0 **di ponsel nyata** | Di emulator sudah diuji dengan 1.0.1 (6.5); di ponsel belum |
+| 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
 
