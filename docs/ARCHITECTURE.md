@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | **Platform disetujui pemilik proyek pada 16 Desember 2026: pilihan C.** Rincian di bawah masih usulan sampai terbukti di Phase 1b dan Phase 3 |
+| Status | **Platform disetujui pemilik proyek pada 16 Desember 2026: pilihan C. Aplikasi sudah dibangun.** Bagian 1 sampai 8 adalah rencana awal; yang benar-benar dibangun dan bedanya dari rencana ada di bagian 9 |
 | Dasar | [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md) dan [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md) |
 
 ## 1. Keterbatasan yang menentukan arsitektur
@@ -204,3 +204,73 @@ Server, database, penyimpanan cloud, API berbayar, akun, login, langganan, iklan
 | Kecepatan dan memori di ponsel kelas menengah memenuhi sasaran | Phase 3 dan 4 |
 | Aplikasi Android bisa berjalan tanpa izin internet | Phase 3, tahap M1 |
 | Pemasangan APK di ponsel pemilik proyek tidak terhalang aturan verifikasi pengembang | Phase 1b |
+
+## 9. Yang dibangun (16 Des 2026) dan bedanya dari rencana
+
+Bagian 5 ditulis sebelum ada kode. Inilah yang benar-benar dibangun. Bila bagian 5 dan bagian ini berbeda, bagian ini yang berlaku.
+
+### 9.1 Susunan folder yang sebenarnya
+
+```
+/
+├─ app/                    halaman (Next.js, ekspor statis ke out/)
+├─ components/             App, Editor, ClipPicker, VideoStage, Waveform, ResultPanel, Collection, ui
+├─ lib/
+│  ├─ limits.ts            semua batas WhatsApp dan rencana frame
+│  ├─ strings.ts           semua kalimat di layar, siap diterjemahkan
+│  ├─ video.ts             buka video, ambil gambar pada rentang yang dipilih
+│  ├─ sticker.ts           pas-kan ke 500 KB, ikon pack
+│  ├─ webp.ts              perangkai dan pembaca Animated WebP
+│  ├─ audio.ts             buka audio, olah suara, kode Opus, putar
+│  ├─ ogg.ts               penulis dan pembaca Ogg Opus
+│  ├─ validate.ts          pemeriksa aturan WhatsApp
+│  ├─ store.ts             koleksi dan pack (IndexedDB)
+│  └─ bridge.ts            jembatan platform: web dan Android
+├─ android/                proyek Capacitor dan plugin Kotlin StickerExport
+├─ tests/                  uji unit (Vitest) memakai file nyata
+├─ tools/preview_server.py server uji lokal
+└─ spike/export-proof/     aplikasi uji Phase 1b
+```
+
+### 9.2 Bedanya dari rencana
+
+| Rencana di bagian 5 | Yang dibangun | Alasan |
+|---|---|---|
+| Mesin media di Web Worker | Berjalan di halaman utama | Gambar video hanya bisa diambil dari elemen `<video>`, yang tidak ada di Worker. Pengodean memakai fungsi browser yang tidak menahan layar, jadi progres tetap bergerak dan tombol Cancel tetap bisa ditekan |
+| Pembaca video dari pustaka khusus | Elemen `<video>` bawaan browser | Tanpa pustaka tambahan, dan otomatis menangani video miring serta semua format yang bisa diputar perangkat |
+| Gambar diambil dengan melompat ke tiap titik waktu | Video diputar satu kali tanpa suara dan gambar diambil saat titik waktunya lewat; titik yang terlewat diambil ulang dengan melompat tepat ke sana | Melompat butuh sekitar 1 detik per gambar pada video 4K (47 detik untuk satu stiker). Dengan diputar: 9 detik. Diukur 16 Des 2026 |
+| Gambar mentah tidak pernah ditumpuk di memori | Semua gambar klip (512 × 512) disimpan sementara sampai stiker jadi | Pencarian kualitas perlu mengode gambar yang sama beberapa kali. Paling banyak 148 gambar, kira-kira 155 MB, dilepas begitu selesai |
+| Bila tidak muat: turunkan kualitas, lalu turunkan gambar per detik secara otomatis | Pilihan "Auto" menentukan gambar per detik dari panjang klip sejak awal (15, 12, 10, 8), lalu kualitas dicari sampai muat. Bila tetap tidak muat, pengguna diberi tahu | Lebih bisa ditebak: angka yang tampil di layar sebelum membuat adalah angka yang dipakai |
+| Stiker di aplikasi Android disimpan di folder pribadi aplikasi | Koleksi tetap di IndexedDB di kedua platform. Salinan untuk WhatsApp ditulis ke folder pribadi aplikasi saat pack diekspor | Satu kode penyimpanan untuk web dan Android. Penyedia data stiker tetap membaca dari folder aplikasi, jadi WhatsApp bisa membacanya walau editor tidak sedang dibuka |
+| `Pack.trayIcon` dan `Pack.stickerIds` | Ikon pack dibuat dari stiker pertama saat ekspor; tiap stiker menyimpan `packId` | Lebih sedikit data yang harus dijaga tetap cocok |
+
+### 9.3 Cara stiker dipas-kan ke 500 KB
+
+1. Sekitar sepuluh gambar dari klip dikode pada beberapa tingkat kualitas untuk memperkirakan kualitas tertinggi yang masih muat (pencarian biner).
+2. Semua gambar dikode pada kualitas itu dan dirangkai.
+3. Bila hasil nyatanya masih di atas sasaran (495.000 byte, sedikit di bawah batas 512.000), kualitas diturunkan dan langkah 2 diulang.
+4. Bila kualitas terendah pun jelas tidak muat, proses berhenti lebih awal dengan pesan agar klip dipendekkan.
+
+File jadi selalu dibaca ulang dan diukur dengan pemeriksa aturan sebelum ditampilkan sebagai "Passes WhatsApp's rules".
+
+### 9.4 Tidak ada lalu lintas keluar
+
+Halaman produksi membawa aturan keamanan isi (`Content-Security-Policy`) yang hanya mengizinkan halaman berbicara dengan dirinya sendiri (`connect-src 'self' blob: data:`). Huruf dibawa sendiri. Saat diuji di browser, semua permintaan jaringan hanya menuju alamat halaman itu sendiri.
+
+Aplikasi Android melangkah lebih jauh: ia **tidak meminta izin internet sama sekali**, sehingga sistem Android sendiri yang menolak setiap sambungan. Halaman editor dimuat dari dalam APK. Permintaan huruf emoji ke layanan Google, yang biasanya dilakukan pustaka Android saat aplikasi dibuka, dimatikan di `AndroidManifest.xml`.
+
+### 9.5 Sisi Android
+
+| File di `android/app/src/main/java/com/soundstickermaker/app/` | Tugas |
+|---|---|
+| `StickerExportPlugin.kt` | Jembatan antara editor dan Android. Nama perintah dan bentuk jawabannya adalah kontrak di `lib/bridge.ts` |
+| `PackRepository.kt` | Menyimpan pack di penyimpanan pribadi aplikasi. File baru masuk ke folder tunggu dan baru menjadi pack setelah lolos pemeriksaan; pack diganti utuh, sehingga WhatsApp tidak pernah melihat pack setengah jadi |
+| `PackChecks.kt`, `FileChecks.kt` | Memeriksa ulang setiap file terhadap batas WhatsApp di sisi Android, tanpa mempercayai editor |
+| `StickerContentProvider.kt` | Pintu yang dibaca WhatsApp: daftar pack, daftar stiker beserta nama file suaranya, dan isi file. Hanya bisa dibaca pemegang izin `com.whatsapp.sticker.READ`, dan hanya menyerahkan file yang terdaftar di pack |
+| `WhatsApp.kt` | Memeriksa WhatsApp terpasang dan versinya, mengirim permintaan tambah pack, dan menanyakan apakah pack sudah ditambahkan |
+| `AccessLog.kt` | Mencatat setiap pembacaan oleh aplikasi lain, supaya terlihat apa yang benar-benar dibaca WhatsApp |
+| `Downloads.kt` | Menyimpan file ke `Download/Sound Sticker Maker` tanpa izin penyimpanan (Android 10 ke atas) |
+| `MainActivity.java` | Mendaftarkan plugin, tema gelap, dan menghilangkan gambar "play" bawaan Android pada video |
+
+Build rilis ditandatangani dengan kunci di luar repository ([RELEASE.md](RELEASE.md)) dan tidak diperkecil dengan R8, karena plugin dipanggil lewat namanya dari halaman web.
+

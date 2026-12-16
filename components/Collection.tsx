@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
+import { Check, Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
-import { ANDROID_APP_URL, exportPack, fileNameOf, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
+import { ANDROID_APP_URL, exportPack, fileNameOf, isAndroidApp, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
@@ -27,7 +27,7 @@ function ConfirmButton({ label, onConfirm, icon = true }: { label: string; onCon
       aria-label={armed ? t.common.confirm : label}
       title={label}
       onClick={() => (armed ? onConfirm() : setArmed(true))}
-      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-semibold transition ${armed ? "bg-danger text-black" : "text-muted hover:text-danger"}`}
+      className={`inline-flex min-h-10 flex-none items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm font-semibold transition ${armed ? "bg-danger text-black" : "text-muted hover:text-danger"}`}
     >
       {icon && <Trash2 size={16} />}
       {armed ? t.common.confirm : icon ? null : label}
@@ -37,9 +37,17 @@ function ConfirmButton({ label, onConfirm, icon = true }: { label: string; onCon
 
 function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; onDelete: () => void; onError: (message: string) => void }) {
   const url = useObjectUrl(sticker.image);
+  // In the Android app a download makes no sound and opens nothing, so the card says where the files went.
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 5000);
+    return () => clearTimeout(timer);
+  }, [saved]);
   const download = async () => {
     const failure = (await saveFile(sticker.image, fileNameOf(sticker.name, "webp"))) ?? (sticker.sound ? await saveFile(sticker.sound, fileNameOf(sticker.name, "opus")) : null);
     if (failure) onError(failure);
+    else if (isAndroidApp()) setSaved(true);
   };
   return (
     <li className="rounded-2xl bg-surface-2 p-2" data-testid="sticker-card">
@@ -62,10 +70,15 @@ function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; o
       </p>
       <div className="flex items-center justify-between">
         <button type="button" aria-label={`${t.common.download} ${sticker.name}`} onClick={download} className="grid size-10 place-items-center rounded-xl text-muted hover:text-fg">
-          <Download size={16} />
+          {saved ? <Check size={16} className="text-success" /> : <Download size={16} />}
         </button>
         <ConfirmButton label={`${t.common.delete} ${sticker.name}`} onConfirm={onDelete} />
       </div>
+      {saved && (
+        <p role="status" className="px-1 pb-1 text-xs text-success">
+          {t.result.downloaded}
+        </p>
+      )}
     </li>
   );
 }
@@ -133,7 +146,7 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
         <Send size={18} className="text-brand-soft" />
         {t.export.title}
       </h3>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {apps === null && <p className="text-sm text-muted">{t.export.checking}</p>}
         {apps !== null && installed.length === 0 && <Notice tone="warn">{t.export.notInstalled}</Notice>}
         {blocker && installed.length > 0 && <Notice>{blocker}</Notice>}
@@ -141,7 +154,7 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
           const state = added[app.package];
           const changed = state === true && pack.sentVersion !== pack.version;
           return (
-            <div key={app.package} className="grid gap-2">
+            <div key={app.package} className="grid grid-cols-1 gap-2">
               {!app.newEnough && <Notice tone="warn">{t.export.tooOld(app.label, app.version, LIMITS.whatsappMinVersion)}</Notice>}
               {changed && !blocker && <Notice>{t.export.changed}</Notice>}
               <Button disabled={blocker !== null || progress !== null || (state === true && !changed)} onClick={() => send(app)} data-testid={`export-${app.package}`}>
@@ -252,7 +265,7 @@ export default function Collection({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {packs.map((p) => (
           <button
@@ -280,12 +293,12 @@ export default function Collection({
       {pack && (
         <>
           <Card>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="grid gap-1 text-sm">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label className="grid grid-cols-1 gap-1 text-sm">
                 <span className="text-muted">{t.stickers.packName}</span>
                 <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
               </label>
-              <label className="grid gap-1 text-sm">
+              <label className="grid grid-cols-1 gap-1 text-sm">
                 <span className="text-muted">{t.stickers.publisher}</span>
                 <input className={inputClass} value={publisher} maxLength={60} onChange={(event) => setPublisher(event.target.value)} onBlur={commit} onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
               </label>
@@ -310,7 +323,7 @@ export default function Collection({
             </div>
 
             {stickers.length === 0 ? (
-              <div className="mt-4 grid justify-items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-8 text-center">
+              <div className="mt-4 grid grid-cols-1 justify-items-center gap-3 rounded-2xl border border-dashed border-line px-4 py-8 text-center">
                 <p className="text-sm text-muted">{t.stickers.empty}</p>
                 <Button small onClick={onCreate}>
                   <Sparkles size={16} />

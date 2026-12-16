@@ -20,7 +20,7 @@ export function Button({
     <button
       type="button"
       {...props}
-      className={`inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${
         small ? "min-h-10 px-3 text-sm" : "min-h-12 px-4 text-[15px]"
       } ${VARIANTS[variant]} ${className}`}
     />
@@ -28,7 +28,7 @@ export function Button({
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-3xl border border-line bg-surface p-4 sm:p-5 ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-3xl border border-line bg-surface p-4 sm:p-5 ${className}`}>{children}</section>;
 }
 
 export function StepTitle({ step, title, hint }: { step: number; title: string; hint?: string }) {

@@ -37,6 +37,7 @@ export const en = {
     cannotPlay: "This browser cannot play that video. Try an MP4 (H.264) or WebM file.",
     noPicture: "That file has no picture. Choose a video file.",
     noLength: "The length of that video could not be read.",
+    tooSlow: "That video did not open. Try again, or choose another video.",
     cannotSeek: "The video could not be read at that position.",
   },
 

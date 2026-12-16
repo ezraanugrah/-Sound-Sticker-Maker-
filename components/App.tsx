@@ -25,6 +25,10 @@ function Logo() {
 
 export default function App() {
   const [tab, setTab] = useState<Tab>("create");
+  // Each tab is its own page: opening one starts at its top, not wherever the other was scrolled to.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
   const [platform, setPlatform] = useState<"web" | "android" | null>(null);
   const [support, setSupport] = useState({ webp: true, opus: true });
   const [packs, setPacks] = useState<PackRecord[]>([]);
@@ -58,7 +62,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]">
-      <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-canvas/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-canvas px-4 py-3">
         <div className="flex items-center gap-2.5">
           <Logo />
           <h1 className="whitespace-nowrap text-[17px] font-bold tracking-tight">{t.appName}</h1>

@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Needed on Android 11+ to see whether WhatsApp is installed and to ask it whether a pack was added. -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+    </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -33,9 +40,34 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- The official route: WhatsApp reads packs, stickers and sounds from this provider.
+             Only apps holding WhatsApp's own permission may read it. The authority must start with the
+             package name; StickerContentProvider.authority() builds the same value. -->
+        <provider
+            android:name=".StickerContentProvider"
+            android:authorities="${applicationId}.stickercontentprovider"
+            android:enabled="true"
+            android:exported="true"
+            android:readPermission="com.whatsapp.sticker.READ" />
+
+        <!-- AndroidX would otherwise ask Google Play services for an emoji font when the app starts. The editor is a
+             web page and draws its own emoji, so that request is switched off: the app then asks no other app for
+             anything at start, and is not stopped by the system when that service restarts. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 
     <!-- Permissions -->
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- None. The app ships its own pages and sends nothing anywhere, so it must not be able to use the network.
+         The line below is not a request: it removes INTERNET if a library ever tries to add it. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
 </manifest>

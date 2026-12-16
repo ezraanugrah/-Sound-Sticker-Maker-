@@ -95,7 +95,7 @@ export default function ResultPanel({
   return (
     <Card className="animate-pop border-brand/40">
       <h2 className="mb-4 text-lg font-semibold">{t.result.title}</h2>
-      <div className="grid gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-[200px]">
           <div className="aspect-square overflow-hidden rounded-3xl bg-black ring-1 ring-line">
             {url && <img src={url} alt={finalName} data-testid="result-image" className="size-full object-cover" />}
@@ -108,8 +108,8 @@ export default function ResultPanel({
           )}
         </div>
 
-        <div className="grid content-start gap-4">
-          <dl className="grid gap-2 text-sm" data-testid="result-facts">
+        <div className="grid grid-cols-1 content-start gap-4">
+          <dl className="grid grid-cols-1 gap-2 text-sm" data-testid="result-facts">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">{t.result.sticker}</dt>
               <dd className="text-right tabular-nums">{t.result.stickerFacts(draft.sticker)}</dd>
@@ -141,7 +141,7 @@ export default function ResultPanel({
           {draft.lowQuality && <Notice tone="warn">{t.result.lowQuality}</Notice>}
 
           {saved ? (
-            <div className="grid gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <Notice tone="success">{saved.text}</Notice>
               <div className="flex flex-wrap gap-2">
                 <Button className="flex-1" onClick={() => onOpenPack(saved.packId)}>
@@ -155,19 +155,19 @@ export default function ResultPanel({
               </div>
             </div>
           ) : (
-            <div className="grid gap-4">
-              <label className="grid gap-1.5 text-sm">
+            <div className="grid grid-cols-1 gap-4">
+              <label className="grid grid-cols-1 gap-1.5 text-sm">
                 <span className="text-muted">{t.result.name}</span>
                 <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
               </label>
-              <div className="grid gap-1.5 text-sm">
+              <div className="grid grid-cols-1 gap-1.5 text-sm">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="text-muted">{t.result.emoji}</span>
                   <span className="text-xs text-muted">{t.result.emojiHint}</span>
                 </span>
                 <EmojiPicker value={emojis} onChange={setEmojis} />
               </div>
-              <label className="grid gap-1.5 text-sm">
+              <label className="grid grid-cols-1 gap-1.5 text-sm">
                 <span className="text-muted">{t.result.pack}</span>
                 <select className={inputClass} value={packChoice} onChange={(event) => setPackChoice(event.target.value)}>
                   {packs.map((pack) => (

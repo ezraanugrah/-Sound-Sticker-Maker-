@@ -211,8 +211,8 @@ export default function Editor({
   };
 
   return (
-    <div className="grid gap-4">
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+    <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
         <Card>
           <StepTitle step={1} title={t.video.title} hint={video ? video.name : t.video.hint} />
           {!video ? (
@@ -221,7 +221,7 @@ export default function Editor({
               {videoError && <Notice tone="error" className="mt-3">{videoError}</Notice>}
             </>
           ) : (
-            <div className="grid gap-4">
+            <div className="grid grid-cols-1 gap-4">
               <VideoStage video={video} crop={crop} onCrop={setCrop} start={clip.start} length={clip.length} playing={playing} onPlaying={togglePlay} restartKey={`${restart}|${settled}`} />
               <SliderRow label={t.video.zoom} value={crop.zoom} display={`${crop.zoom.toFixed(1)}×`} min={1} max={MAX_ZOOM} step={0.05} onChange={(zoom) => setCrop({ ...crop, zoom })} />
               <ClipPicker name={t.video.clipName} duration={video.duration} start={clip.start} length={clip.length} maxLength={TARGETS.clipSeconds} onChange={(start, length) => setClip({ start, length })} />
@@ -267,7 +267,7 @@ export default function Editor({
           )}
         </Card>
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           <Card>
             <StepTitle step={2} title={t.sound.title} hint={audio ? audio.name : t.sound.hint} />
             {!audio ? (
@@ -284,7 +284,7 @@ export default function Editor({
                 {audioError && <Notice tone="error" className="mt-3">{audioError}</Notice>}
               </>
             ) : (
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <ClipPicker
                   name={t.sound.clipName}
                   duration={audio.duration}
@@ -334,7 +334,7 @@ export default function Editor({
               hint={video ? `${t.create.summary(clip.length, plan.fps, plan.frames)} · ${soundOn ? t.create.withSound(sound.delay + sound.length) : t.create.silent}` : t.create.needVideo}
             />
             {work ? (
-              <div className="grid gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <ProgressBar value={work.value} label={work.label} />
                 <Button variant="secondary" onClick={() => abort.current?.abort()}>
                   {t.common.cancel}
