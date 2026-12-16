@@ -19,7 +19,7 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | Phase | Isi | Ukuran kerja | Status |
 |---|---|---|---|
 | 1 | Riset dan perencanaan | kecil | Selesai; platform disetujui 16 Des 2026 |
-| 1b | Bukti jalur ekspor di ponsel nyata | kecil | Sedang berjalan |
+| 1b | Bukti jalur ekspor di ponsel nyata | kecil | Aplikasi uji siap; **menunggu uji di ponsel pemilik proyek** |
 | 2 | UI/UX | sedang | Belum dimulai |
 | 3 | Development | besar | Belum dimulai |
 | 4 | Testing | sedang | Belum dimulai |
@@ -31,7 +31,9 @@ Hasil: [PRD](PRD.md), [kelayakan teknis](TECHNICAL_FEASIBILITY.md), [integrasi W
 
 Yang dibutuhkan dari pemilik proyek: keputusan K1 sampai K4 di [PRD bagian 12](PRD.md#12-asumsi-dan-keputusan-yang-masih-terbuka).
 
-## Phase 1b — Bukti jalur ekspor (diusulkan sebelum Phase 2)
+## Phase 1b — Bukti jalur ekspor
+
+**Status 16 Des 2026.** Disetujui. Aplikasi uji sudah dibuat di [spike/export-proof](../spike/export-proof/README.md) dan lolos pemeriksaan di Mac. Langkah uji di ponsel ada di [TESTING.md](TESTING.md) bagian 4.4. Hasil dari ponsel belum ada.
 
 **Kenapa diusulkan.** Seluruh proyek bergantung pada satu hal: WhatsApp di ponsel nyata menerima pack bersuara dari aplikasi kita dan memutar suaranya. Jalur resminya baru dibuka 10 Desember 2026, masih diluncurkan bertahap di sisi server WhatsApp, dan sudah ada laporan pack yang ditolak atau suaranya tidak terbaca. Lebih murah mengetahui ini dalam satu hari daripada setelah seluruh editor selesai.
 

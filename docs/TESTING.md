@@ -154,6 +154,75 @@ Bukti berupa rekaman layar atau tangkapan layar dari ponsel, disimpan bersama ca
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
+### 4.4 Uji Phase 1b: aplikasi uji ekspor
+
+Aplikasi uji ada di [spike/export-proof](../spike/export-proof/README.md). Nama di ponsel: **Uji Stiker Suara**. Isinya tiga pack uji:
+
+| Pack | Isi | Tujuan |
+|---|---|---|
+| SSM Uji Aman | A1, A2, A3: gambar 3 detik dengan suara 3 detik | Jalur dasar |
+| SSM Uji Batas | B1: gambar dan suara 9,9 detik. B2: gambar 2 detik, suara 9,9 detik. B3: tanpa suara | Mendekati batas durasi; campuran |
+| SSM Uji Tanpa Suara | Gambar yang sama dengan Uji Aman, tanpa suara | Pembanding bila pack bersuara ditolak |
+
+Cara mengenali suara:
+
+- **Suara pilihan** (yang harus terdengar): "Suara pilihan A satu" dan seterusnya, dengan bunyi bip setiap detik.
+- **Suara asli video** (yang tidak boleh terdengar): "Ini suara asli video. Kalau terdengar di WhatsApp, berarti gagal."
+- Angka kuning di stiker naik setiap detik. Bandingkan dengan bunyi bip untuk melihat apakah gambar dan suara seirama.
+
+**Langkah di ponsel**
+
+1. Perbarui WhatsApp lewat Play Store. Versinya terlihat di WhatsApp: Setelan, Bantuan, Info aplikasi. Minimal 2.26.48.10.
+2. Pasang APK uji, lalu buka **Uji Stiker Suara**. Bagian "WhatsApp di ponsel ini" harus menyebut versi cukup.
+3. Di kartu **SSM Uji Aman**, tekan ▶ Suara untuk mendengar suara pilihan, lalu tekan **Tambahkan ke WhatsApp** dan setujui di WhatsApp.
+4. Kembali ke aplikasi uji. Baca baris "Status" dan "Jawaban terakhir" di kartu itu.
+5. Buka WhatsApp, buka chat dengan diri sendiri, buka panel stiker, cari pack SSM Uji Aman.
+6. Periksa bukti 1 sampai 4: pack ada, stiker bergerak, ketuk stiker dan dengarkan.
+7. Kirim satu stiker ke kontak lain (bukti 5). Minta ia mengetuknya dan menyebutkan apa yang terdengar (bukti 6).
+8. Ulangi langkah 3 sampai 6 untuk **SSM Uji Batas** dan **SSM Uji Tanpa Suara**.
+9. Di aplikasi uji, tekan **Salin laporan** atau **Bagikan laporan** dan kirimkan hasilnya. Laporan berisi versi WhatsApp, jawaban WhatsApp, dan daftar file yang diambil WhatsApp. Tidak ada data pribadi di dalamnya.
+
+Bila bisa, rekam layar saat langkah 6 dan 7.
+
+**Yang dicatat khusus di uji ini**
+
+| Pertanyaan | Jawaban |
+|---|---|
+| Apakah ada tanda suara pada stiker di panel dan di chat? | |
+| Suara diputar otomatis atau hanya saat diketuk? | |
+| Berapa kali suara berulang? | |
+| Apakah animasi mulai ulang saat suara diputar? Angka dan bip seirama? | |
+| B1 (9,9 detik): diterima? Suara diputar sampai habis? | |
+| B2 (gambar 2 detik, suara 9,9 detik): apakah gambar terus berulang selama suara berbunyi? | |
+| B3 (tanpa suara) di pack yang sama: tampil normal? | |
+| Di catatan akses, apakah file `.opus` diambil WhatsApp? | |
+
+**Hasil**
+
+| Tanggal | Ponsel | Android | WhatsApp | Pack | Jawaban WhatsApp | Bukti 1–6 | Catatan |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+
+Belum ada hasil. Uji ini menunggu ponsel pemilik proyek.
+
+**Yang sudah diperiksa di Mac sebelum APK diserahkan (16 Des 2026)**
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Aplikasi ter-build menjadi APK | Berhasil (2,9 MB) |
+| Izin yang diminta APK | Tidak ada sama sekali, termasuk internet |
+| Penyedia data stiker terdaftar dengan izin baca `com.whatsapp.sticker.READ` | Ya |
+| File uji di dalam APK sama persis dengan file yang diperiksa | Ya, ukuran byte sama dan tidak dikompres ulang |
+| Semua stiker uji: 512 × 512, bergerak, di bawah 500 KB, paling lama 9,9 detik, tiap gambar minimal 66 ms | Lolos (`webpinfo`, `webpmux`) |
+| Semua suara uji: Ogg Opus mono 48 kHz, tanpa celah cap waktu, paling lama 9,9 detik, paling besar 33 KB | Lolos (pemeriksa halaman Ogg dengan logika validator resmi) |
+| Pembaca file milik aplikasi memberi angka yang sama dengan alat di atas | 6 dari 6 uji otomatis lolos |
+| Penyedia data, pemeriksa file, dan layar dijalankan di Android tiruan (Robolectric, Android 15) | 9 dari 9 uji otomatis lolos: kolom sama dengan contoh resmi, file yang disajikan sama persis dengan aslinya, file yang tidak terdaftar ditolak, permintaan ke WhatsApp berisi data yang benar, jawaban WhatsApp ditampilkan apa adanya |
+| Aplikasi dijalankan di emulator Android | **Tidak berhasil.** Emulator di Mac ini tidak selesai menyala (dua kali percobaan), jadi aplikasi belum pernah dibuka di Android sungguhan. Tampilan pratinjau bergerak dan pemutar suara di dalam aplikasi uji belum terlihat berjalan |
+
+Di uji otomatis, jawaban WhatsApp adalah jawaban karangan untuk memeriksa bahwa aplikasi menampilkannya dengan jujur. WhatsApp sendiri tidak ikut serta.
+
+Ini semua pemeriksaan di sisi kita. **Tidak satu pun membuktikan WhatsApp menerima pack.**
+
 ## 5. Yang belum diuji
 
 Semua hal tentang aplikasi, karena aplikasinya belum dibuat. Dari percobaan Phase 1, yang masih terbuka:

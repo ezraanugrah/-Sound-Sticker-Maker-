@@ -1,0 +1,46 @@
+{
+  "packs": [
+    {
+      "identifier": "uji_aman",
+      "name": "SSM Uji Aman",
+      "publisher": "Sound Sticker Maker Uji",
+      "dir": "aman",
+      "tray": "tray.png",
+      "version": "1",
+      "note": "Tiga stiker 3 detik, masing-masing dengan suara 3 detik. Semua jauh di bawah batas.",
+      "stickers": [
+        { "image": "A1.webp", "sound": "A1.opus", "emojis": ["🔊"], "text": "Stiker uji A1 dengan suara" },
+        { "image": "A2.webp", "sound": "A2.opus", "emojis": ["🔊"], "text": "Stiker uji A2 dengan suara" },
+        { "image": "A3.webp", "sound": "A3.opus", "emojis": ["🔊"], "text": "Stiker uji A3 dengan suara" }
+      ]
+    },
+    {
+      "identifier": "uji_batas",
+      "name": "SSM Uji Batas",
+      "publisher": "Sound Sticker Maker Uji",
+      "dir": "batas",
+      "tray": "tray.png",
+      "version": "1",
+      "note": "B1: gambar dan suara 9,9 detik. B2: gambar 2 detik, suara 9,9 detik. B3: tanpa suara.",
+      "stickers": [
+        { "image": "B1.webp", "sound": "B1.opus", "emojis": ["⏱️"], "text": "Stiker uji B1, sepuluh detik dengan suara" },
+        { "image": "B2.webp", "sound": "B2.opus", "emojis": ["🎵"], "text": "Stiker uji B2, gambar pendek dengan suara panjang" },
+        { "image": "B3.webp", "emojis": ["🤫"], "text": "Stiker uji B3 tanpa suara" }
+      ]
+    },
+    {
+      "identifier": "uji_kontrol",
+      "name": "SSM Uji Tanpa Suara",
+      "publisher": "Sound Sticker Maker Uji",
+      "dir": "aman",
+      "tray": "tray.png",
+      "version": "1",
+      "note": "Pembanding: gambar yang sama dengan Uji Aman, tanpa suara sama sekali. Bila pack ini diterima tetapi Uji Aman ditolak, penyebabnya ada pada suara.",
+      "stickers": [
+        { "image": "A1.webp", "emojis": ["🤫"], "text": "Stiker uji A1 tanpa suara" },
+        { "image": "A2.webp", "emojis": ["🤫"], "text": "Stiker uji A2 tanpa suara" },
+        { "image": "A3.webp", "emojis": ["🤫"], "text": "Stiker uji A3 tanpa suara" }
+      ]
+    }
+  ]
+}

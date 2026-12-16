@@ -3,7 +3,7 @@
 Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**. Semua diproses di perangkat pengguna. Gratis, tanpa akun, tanpa iklan, tanpa watermark.
 
 > **Status: Phase 1 (riset dan perencanaan) selesai. Platform disetujui 16 Desember 2026.**
-> Sedang berjalan: Phase 1b, bukti jalur ekspor di ponsel nyata. Belum ada kode produk; folder `spike/` berisi aplikasi uji sekali pakai.
+> Sedang berjalan: Phase 1b, bukti jalur ekspor di ponsel nyata. Aplikasi uji sudah siap di [spike/export-proof](spike/export-proof/README.md) dan menunggu dicoba di ponsel. Belum ada kode produk.
 
 ## Temuan utama Phase 1
 
@@ -36,7 +36,7 @@ Alasan dan pilihan lainnya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Phase | Isi | Status |
 |---|---|---|
 | 1 | Riset dan perencanaan | Selesai; platform disetujui |
-| 1b | Bukti jalur ekspor di ponsel nyata | Sedang berjalan |
+| 1b | Bukti jalur ekspor di ponsel nyata | Aplikasi uji siap, menunggu uji di ponsel |
 | 2 | UI/UX | Belum dimulai |
 | 3 | Development | Belum dimulai |
 | 4 | Testing | Belum dimulai |
