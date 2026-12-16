@@ -1,0 +1,40 @@
+/**
+ * WhatsApp's rules for third-party stickers and sticker sounds, in one place.
+ * Source: github.com/WhatsApp/stickers (StickerPackValidator.java and the Sticker Sounds wiki page), read 16 Dec 2026.
+ * WhatsApp has changed these numbers before, so nothing else in the app hard-codes them.
+ */
+export const LIMITS = {
+  stickerSide: 512,
+  stickerMaxBytes: 500 * 1024,
+  frameMinMs: 8,
+  animationMaxMs: 10_000,
+  soundMaxBytes: 256 * 1024,
+  soundMaxMs: 10_000,
+  trayMaxBytes: 50 * 1024,
+  traySide: 96,
+  stickersMin: 3,
+  stickersMax: 30,
+  textMaxChars: 128,
+  emojiMin: 1,
+  emojiMax: 3,
+  whatsappMinVersion: "2.26.48.10",
+} as const;
+
+/** What the app aims for, a little inside the limits, so a rounding difference never gets a pack rejected. */
+export const TARGETS = {
+  stickerBytes: 495_000,
+  clipSeconds: 9.9,
+  soundSeconds: 9.9,
+  soundBitrate: 48_000,
+  sampleRate: 48_000,
+} as const;
+
+export const FRAME_RATES = [15, 12, 10, 8] as const;
+
+/** Frame rate picked when the user leaves it on Auto: shorter clips can afford smoother motion. */
+export function autoFrameRate(seconds: number): number {
+  if (seconds <= 3) return 15;
+  if (seconds <= 5.5) return 12;
+  if (seconds <= 8) return 10;
+  return 8;
+}
