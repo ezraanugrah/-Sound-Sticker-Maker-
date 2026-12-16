@@ -1,0 +1,140 @@
+# Roadmap — Sound Sticker Maker
+
+| | |
+|---|---|
+| Tanggal | 16 Desember 2026 |
+| Status | Phase 1 selesai dikerjakan, **menunggu persetujuan**. Phase berikutnya belum dimulai |
+
+Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor berbasis web yang dibungkus menjadi aplikasi Android. Bila pemilik proyek memilih platform lain, Phase 2 sampai 5 disesuaikan.
+
+## Aturan kerja
+
+- Tiap phase baru dimulai setelah phase sebelumnya disetujui pemilik proyek.
+- Tidak ada deployment production dan tidak ada rilis tanpa persetujuan.
+- Tidak ada pengujian WhatsApp yang dinyatakan berhasil berdasarkan simulasi.
+- Setiap pembaruan di-commit dengan pesan yang jelas dan di-push ke repository.
+
+## Ringkasan phase
+
+| Phase | Isi | Ukuran kerja | Status |
+|---|---|---|---|
+| 1 | Riset dan perencanaan | kecil | Selesai, menunggu persetujuan |
+| 1b | Bukti jalur ekspor di ponsel nyata (diusulkan) | kecil | Menunggu persetujuan |
+| 2 | UI/UX | sedang | Belum dimulai |
+| 3 | Development | besar | Belum dimulai |
+| 4 | Testing | sedang | Belum dimulai |
+| 5 | Release | kecil | Belum dimulai |
+
+## Phase 1 — Research & Planning
+
+Hasil: [PRD](PRD.md), [kelayakan teknis](TECHNICAL_FEASIBILITY.md), [integrasi WhatsApp](WHATSAPP_INTEGRATION.md), [arsitektur](ARCHITECTURE.md), roadmap ini, dan [rencana pengujian](TESTING.md).
+
+Yang dibutuhkan dari pemilik proyek: keputusan K1 sampai K4 di [PRD bagian 12](PRD.md#12-asumsi-dan-keputusan-yang-masih-terbuka).
+
+## Phase 1b — Bukti jalur ekspor (diusulkan sebelum Phase 2)
+
+**Kenapa diusulkan.** Seluruh proyek bergantung pada satu hal: WhatsApp di ponsel nyata menerima pack bersuara dari aplikasi kita dan memutar suaranya. Jalur resminya baru dibuka 10 Desember 2026, masih diluncurkan bertahap di sisi server WhatsApp, dan sudah ada laporan pack yang ditolak atau suaranya tidak terbaca. Lebih murah mengetahui ini dalam satu hari daripada setelah seluruh editor selesai.
+
+**Isinya.** Satu aplikasi uji Android yang sangat kecil, tanpa editor:
+
+- berisi 3 stiker bergerak dan 3 suara yang dibuat dari file uji dengan resep resmi,
+- menyerahkan pack ke WhatsApp lewat mekanisme resmi,
+- menampilkan jawaban WhatsApp apa adanya.
+
+**Yang dibutuhkan dari pemilik proyek.** Satu ponsel Android dengan WhatsApp versi 2.26.48.10 ke atas, kesediaan memasang file APK uji, dan satu kontak penerima untuk uji kirim.
+
+**Hasil yang mungkin.**
+
+| Hasil | Tindak lanjut |
+|---|---|
+| Keenam bukti terpenuhi | Lanjut ke Phase 2 dengan keyakinan penuh |
+| Pack masuk tetapi suara belum terbaca | Fitur belum sampai ke akun itu. Coba akun atau ponsel lain, atau tunggu peluncuran WhatsApp sambil mengerjakan Phase 2 |
+| Pack ditolak | Baca alasan dari WhatsApp, perbaiki file, ulangi. Bila tetap ditolak, laporkan ke WhatsApp dan tinjau ulang rencana |
+
+Aplikasi uji ini dibuang setelah selesai. Kodenya tidak menjadi bagian produk, tetapi bagian jembatan ke WhatsApp bisa dipakai ulang.
+
+## Phase 2 — UI/UX
+
+| Langkah | Selesai bila |
+|---|---|
+| Design system: warna, huruf, jarak, sudut, komponen dasar | Tercatat sebagai token yang dipakai kode |
+| Desain layar editor utama | Semua bagian di brief ada: unggah video, unggah audio, pratinjau, timeline video, waveform audio, kontrol, Save, Export, progres, Reset |
+| Susunan responsif | Layar ponsel 360 px sampai desktop; ponsel nyaman dengan satu tangan |
+| Alur pengguna dan semua keadaan | Kosong, memuat, memproses, berhasil, gagal, "x dari 3 stiker", WhatsApp terlalu lama |
+| Komponen yang bisa dipakai ulang | Tombol, slider, timeline, kartu, dialog, toast |
+
+Hasil Phase 2 ditunjukkan dulu ke pemilik proyek sebagai halaman yang bisa dibuka, sebelum Phase 3.
+
+## Phase 3 — Development
+
+| Tahap | Isi | Selesai bila |
+|---|---|---|
+| M1 | Setup proyek: kerangka web, pemeriksaan otomatis, kerangka aplikasi Android | Perintah cek lolos; aplikasi kosong terpasang di ponsel |
+| M2 | Mesin video: baca video, buang audio, trim, crop, 512 × 512, Animated WebP, kompresi otomatis sampai muat | File hasil lolos pemeriksa aturan; tidak pernah di atas 500 KB |
+| M3 | Mesin audio: baca audio, trim, posisi mulai, volume, normalisasi, tulis `.opus` | File hasil lolos pemeriksa aturan; tanpa celah waktu |
+| M4 | Pemeriksa aturan WhatsApp sebagai satu modul | Menangkap setiap pelanggaran di [WHATSAPP_INTEGRATION.md](WHATSAPP_INTEGRATION.md) |
+| M5 | Editor: timeline, crop, waveform, kontrol | Semua kebutuhan A sampai E di PRD |
+| M6 | Pratinjau langsung | Kebutuhan F di PRD |
+| M7 | Simpan lokal, koleksi, pack, unduh | Kebutuhan H dan J di PRD |
+| M8 | Jembatan WhatsApp di Android | Kebutuhan I di PRD, dibuktikan di ponsel nyata |
+| M9 | Versi website: editor dan unduhan, dengan penjelasan jujur soal ekspor | Tidak ada tombol ekspor palsu |
+
+M2, M3, dan M4 tidak bergantung satu sama lain. M8 bergantung pada M4 dan M7.
+
+## Phase 4 — Testing
+
+Unit test, integration test, end-to-end test, uji kinerja dan memori, lalu uji WhatsApp di perangkat nyata. Rinciannya di [TESTING.md](TESTING.md).
+
+Phase ini selesai bila enam bukti WhatsApp terpenuhi di ponsel nyata dan dicatat beserta versi WhatsApp, model ponsel, dan tanggalnya.
+
+## Phase 5 — Release
+
+Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, lalu pengemasan sesuai platform yang disetujui. Tidak ada yang dipublikasikan tanpa persetujuan pemilik proyek.
+
+## Risiko dan keterbatasan
+
+| No | Risiko | Kemungkinan | Dampak | Penanganan |
+|---|---|---|---|---|
+| R1 | Jalur resmi suara stiker baru berumur 6 hari; aturannya masih berubah (batas ukuran suara diturunkan 14 Des 2026) | Tinggi | Sedang | Semua batas disimpan di satu modul; dokumen resmi diperiksa ulang sebelum Phase 3 dan sebelum rilis |
+| R2 | Fitur diluncurkan bertahap di sisi server WhatsApp. Ada laporan WhatsApp menerima pack tetapi tidak membaca suaranya walaupun versinya sudah cukup | Sedang | Tinggi | Phase 1b di ponsel nyata sebelum membangun editor. Aplikasi memberi tahu pengguna dengan jujur bila suara tidak terbaca |
+| R3 | WhatsApp Business Android menolak semua pack bersuara (laporan terbuka, 15 Des 2026) | Tinggi saat ini | Sedang | Utamakan WhatsApp biasa. Pesan khusus untuk WhatsApp Business. Pantau laporannya |
+| R4 | Batas 500 KB membuat stiker panjang terlihat kurang tajam | Pasti | Sedang | Kompresi adaptif; anjuran 2 sampai 5 detik; penunjuk kualitas sebelum menyimpan |
+| R5 | Kecepatan dan memori di ponsel kelas bawah | Sedang | Sedang | Proses per frame di latar, tidak memuat seluruh video; bila masih lambat, bagian konversi dipindah ke kode Android asli tanpa mengubah tampilan |
+| R6 | Perangkat tidak bisa membaca format tertentu (misalnya video HEVC dari iPhone) | Sedang | Rendah | Pesan yang jelas dan saran format; daftar format yang diuji |
+| R7 | Pack minimal 3 stiker menambah langkah sebelum ekspor pertama | Pasti | Sedang | Penunjuk "x dari 3"; keputusan K2 |
+| R8 | Suara dan animasi tidak bisa dipastikan sinkron di dalam WhatsApp, karena suara diputar saat diketuk | Sedang | Sedang | Diuji di Phase 1b; pratinjau meniru perilaku WhatsApp; tombol samakan durasi |
+| R9 | Pembagian aplikasi Android: aturan verifikasi pengembang Google berlaku di Indonesia sejak 30 Sep 2026 untuk toko aplikasi, dan direncanakan meluas pada 2027 | Sedang | Sedang | Mulai dengan APK langsung; siapkan akun pengembang gratis (distribusi terbatas) atau Google Play sebelum rilis umum |
+| R10 | Hak cipta: pengguna memakai musik atau video milik orang lain | Sedang | Sedang | Pengingat sebelum ekspor; aplikasi tidak mengunduh, tidak menyimpan, tidak membagikan konten |
+| R11 | iPhone: Mac ini belum punya Xcode, Apple ketat terhadap aplikasi stiker, biaya tahunan | Tinggi bila dikerjakan | Sedang | Ditunda sampai Android terbukti (keputusan K3) |
+| R12 | Di Android, pack kemungkinan hilang dari WhatsApp bila aplikasi dihapus | Sedang | Rendah | Diuji; pengguna diberi tahu |
+| R13 | Editor bawaan WhatsApp makin merata sehingga kebutuhan aplikasi terpisah berkurang | Sedang | Sedang | Unggul di kontrol: potong, crop, posisi suara, volume, koleksi |
+
+**Keterbatasan yang tidak bisa dihindari**
+
+- Ekspor ke WhatsApp hanya dari aplikasi yang terpasang, bukan dari website.
+- Stiker paling lama 10 detik, 512 × 512 piksel, 500 KB. Suara paling lama 10 detik.
+- Suara tidak diputar otomatis; penerima harus mengetuk stiker.
+- Penerima butuh WhatsApp versi yang mendukung suara stiker.
+
+## Perkiraan biaya infrastruktur
+
+| Kebutuhan | Biaya | Catatan |
+|---|---|---|
+| Repository GitHub | Rp 0 | Publik |
+| Server, database, penyimpanan cloud, API berbayar | Rp 0 | Tidak dipakai sama sekali |
+| Hosting website (Vercel, paket gratis) | Rp 0 | Hanya halaman statis; paket gratis Vercel untuk pemakaian pribadi non-komersial |
+| Membangun aplikasi Android | Rp 0 | Peralatan Android sudah terpasang di Mac ini |
+| Membagikan file APK langsung | Rp 0 | Lihat R9 |
+| Akun pengembang Android distribusi terbatas | Rp 0 | Opsional; menurut dokumen Google untuk jumlah perangkat terbatas lewat undangan |
+| Google Play | US$ 25 sekali bayar | Opsional. Akun pribadi baru wajib uji tertutup dengan 12 penguji selama 14 hari sebelum bisa rilis |
+| Apple Developer Program | US$ 99 per tahun | Hanya bila versi iPhone dikerjakan, ditambah pemasangan Xcode |
+| Domain sendiri | Opsional | Tidak diperlukan untuk berfungsi |
+
+**Biaya berjalan bulanan: Rp 0.** Sumber angka ada di [TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md).
+
+## Langkah berikutnya yang disarankan
+
+1. Pemilik proyek membaca ringkasan Phase 1 dan memutuskan platform (K1).
+2. Bila platform yang direkomendasikan disetujui: jalankan Phase 1b di ponsel Android pemilik proyek.
+3. Sambil menunggu hasil 1b atau sesudahnya: mulai Phase 2 (UI/UX).
+4. Periksa ulang dokumen resmi WhatsApp sebelum Phase 3 dimulai.
