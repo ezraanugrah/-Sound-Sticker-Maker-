@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
+import { Check, Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
-import { ANDROID_APP_URL, exportPack, fileNameOf, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
+import { ANDROID_APP_URL, exportPack, fileNameOf, isAndroidApp, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
@@ -37,9 +37,17 @@ function ConfirmButton({ label, onConfirm, icon = true }: { label: string; onCon
 
 function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; onDelete: () => void; onError: (message: string) => void }) {
   const url = useObjectUrl(sticker.image);
+  // In the Android app a download makes no sound and opens nothing, so the card says where the files went.
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 5000);
+    return () => clearTimeout(timer);
+  }, [saved]);
   const download = async () => {
     const failure = (await saveFile(sticker.image, fileNameOf(sticker.name, "webp"))) ?? (sticker.sound ? await saveFile(sticker.sound, fileNameOf(sticker.name, "opus")) : null);
     if (failure) onError(failure);
+    else if (isAndroidApp()) setSaved(true);
   };
   return (
     <li className="rounded-2xl bg-surface-2 p-2" data-testid="sticker-card">
@@ -62,10 +70,15 @@ function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; o
       </p>
       <div className="flex items-center justify-between">
         <button type="button" aria-label={`${t.common.download} ${sticker.name}`} onClick={download} className="grid size-10 place-items-center rounded-xl text-muted hover:text-fg">
-          <Download size={16} />
+          {saved ? <Check size={16} className="text-success" /> : <Download size={16} />}
         </button>
         <ConfirmButton label={`${t.common.delete} ${sticker.name}`} onConfirm={onDelete} />
       </div>
+      {saved && (
+        <p role="status" className="px-1 pb-1 text-xs text-success">
+          {t.result.downloaded}
+        </p>
+      )}
     </li>
   );
 }

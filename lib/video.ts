@@ -16,9 +16,15 @@ export function cropRect(width: number, height: number, crop: Crop) {
 
 export type VideoSource = { url: string; name: string; duration: number; width: number; height: number };
 
-function waitFor(target: EventTarget, ok: string, message: string): Promise<void> {
+/**
+ * Waits for [ok] on a media element. A file the browser refuses ends in [message]; one that neither opens nor fails
+ * within [timeoutMs] ends too, so the editor never waits forever.
+ */
+function waitFor(target: EventTarget, ok: string, message: string, timeoutMs = 0): Promise<void> {
   return new Promise((resolve, reject) => {
+    const timer = timeoutMs > 0 ? setTimeout(() => (done(), reject(new Error(t.video.tooSlow))), timeoutMs) : undefined;
     const done = () => {
+      clearTimeout(timer);
       target.removeEventListener(ok, onOk);
       target.removeEventListener("error", onError);
     };
@@ -31,6 +37,9 @@ function waitFor(target: EventTarget, ok: string, message: string): Promise<void
 
 const CANNOT_PLAY = t.video.cannotPlay;
 
+/** Opening reads only the start of a file, which takes a moment even for a large recording. */
+const OPEN_TIMEOUT_MS = 30_000;
+
 /** Opens a video file for editing. The file is only read on this device. */
 export async function loadVideo(file: File): Promise<VideoSource> {
   const url = URL.createObjectURL(file);
@@ -38,7 +47,7 @@ export async function loadVideo(file: File): Promise<VideoSource> {
   video.muted = true;
   video.preload = "metadata";
   try {
-    const ready = waitFor(video, "loadedmetadata", CANNOT_PLAY);
+    const ready = waitFor(video, "loadedmetadata", CANNOT_PLAY, OPEN_TIMEOUT_MS);
     video.src = url;
     await ready;
     if (!video.videoWidth || !video.videoHeight) throw new Error(t.video.noPicture);
@@ -91,7 +100,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
   document.body.appendChild(video);
   const out: (ImageBitmap | null)[] = new Array(frames).fill(null);
   try {
-    const ready = waitFor(video, "loadeddata", CANNOT_PLAY);
+    const ready = waitFor(video, "loadeddata", CANNOT_PLAY, OPEN_TIMEOUT_MS);
     video.src = source.url;
     await ready;
     const canvas = document.createElement("canvas");

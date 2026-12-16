@@ -47,8 +47,15 @@ export default function VideoStage({
     let frame = 0;
     if (!playing) {
       node.pause();
-      node.currentTime = start;
-      return;
+      // Jumping to the moment is what puts its picture on screen: a video that has neither played nor jumped shows
+      // nothing, and inside the Android app a placeholder. A jump made before the video is known is ignored, so it
+      // waits for that.
+      const show = () => {
+        node.currentTime = start;
+      };
+      if (node.readyState >= 1) show();
+      else node.addEventListener("loadedmetadata", show, { once: true });
+      return () => node.removeEventListener("loadedmetadata", show);
     }
     node.currentTime = start;
     void node.play().catch(() => onPlaying(false));
