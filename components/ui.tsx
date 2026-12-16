@@ -50,9 +50,9 @@ const TONES = {
   success: "border-success/40 bg-success/10 text-fg",
 } as const;
 
-export function Notice({ tone = "info", children, className = "" }: { tone?: keyof typeof TONES; children: ReactNode; className?: string }) {
+export function Notice({ tone = "info", children, className = "", testId }: { tone?: keyof typeof TONES; children: ReactNode; className?: string; testId?: string }) {
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${TONES[tone]} ${className}`}>
+    <div role={tone === "error" ? "alert" : "status"} data-testid={testId} className={`rounded-2xl border px-4 py-3 text-sm leading-relaxed ${TONES[tone]} ${className}`}>
       {children}
     </div>
   );
@@ -111,6 +111,7 @@ export function SliderRow({
   step,
   onChange,
   disabled,
+  testId,
 }: {
   label: string;
   value: number;
@@ -120,6 +121,7 @@ export function SliderRow({
   step: number;
   onChange: (value: number) => void;
   disabled?: boolean;
+  testId?: string;
 }) {
   return (
     <label className={`block ${disabled ? "opacity-40" : ""}`}>
@@ -129,6 +131,7 @@ export function SliderRow({
       </span>
       <input
         type="range"
+        data-testid={testId}
         className="h-8 w-full"
         min={min}
         max={max}

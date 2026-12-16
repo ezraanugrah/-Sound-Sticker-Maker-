@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { t } from "@/lib/strings";
 import { cropRect, type Crop, type VideoSource } from "@/lib/video";
 
 /**
@@ -110,14 +111,14 @@ export default function VideoStage({
       />
       <button
         type="button"
-        aria-label={playing ? "Pause preview" : "Play preview"}
+        aria-label={playing ? t.video.pause : t.video.play}
         className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
         onPointerDown={(event) => event.stopPropagation()}
         onClick={() => onPlaying(!playing)}
       >
         {playing ? <Pause size={18} /> : <Play size={18} />}
       </button>
-      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white/90 backdrop-blur">Drag to position</span>
+      <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs text-white/90 backdrop-blur">{t.video.drag}</span>
     </div>
   );
 }

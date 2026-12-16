@@ -61,7 +61,7 @@ function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; o
         {url && <img src={url} alt="" className="size-full object-cover" />}
         <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-xs text-white backdrop-blur">
           {sticker.sound ? <Volume2 size={12} /> : <VolumeX size={12} />}
-          {sticker.soundMs !== null ? `${(sticker.soundMs / 1000).toFixed(1)} s` : t.stickers.silent}
+          {sticker.soundMs !== null ? t.common.seconds(sticker.soundMs / 1000) : t.stickers.silent}
         </span>
       </button>
       <p className="mt-2 truncate px-1 text-sm">

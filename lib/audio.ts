@@ -68,31 +68,65 @@ export function waveform(samples: Float32Array, buckets: number): Float32Array {
 export type SoundSettings = { start: number; length: number; delay: number; volume: number };
 
 /**
- * The exact sound that goes into the sticker: the chosen part, levelled so quiet recordings are audible, with the
- * chosen volume, a silent lead-in if asked for, and very short fades so it never starts or ends with a click.
+ * A stretch of the sound's timeline, in seconds. The timeline starts when the sticker is tapped: first the silence
+ * asked for, then the chosen part of the audio.
  */
-export function renderSound(source: AudioSource, { start, length, delay, volume }: SoundSettings): Float32Array {
-  const limit = Math.round(TARGETS.soundSeconds * RATE);
+export type SoundWindow = { offset: number; length: number };
+
+/** What one sticker can hold. */
+const ONE_STICKER: SoundWindow = { offset: 0, length: TARGETS.soundSeconds };
+
+/**
+ * The exact sound that goes into a sticker: the chosen part, levelled so quiet recordings are audible, with the
+ * chosen volume, a silent lead-in if asked for, and very short fades so it never starts or ends with a click.
+ *
+ * [window] is the stretch of the timeline wanted. One sticker holds the first 9.9 seconds; a clip cut into several
+ * stickers asks for one stretch per sticker, and each gets the same loudness because the level is measured over the
+ * whole chosen part. The result is empty when the stretch holds nothing to hear.
+ */
+export function renderSound(source: AudioSource, { start, length, delay, volume }: SoundSettings, window: SoundWindow = ONE_STICKER): Float32Array {
   const from = Math.min(source.samples.length, Math.max(0, Math.round(start * RATE)));
-  const lead = Math.min(limit, Math.max(0, Math.round(delay * RATE)));
-  const count = Math.max(0, Math.min(Math.round(length * RATE), source.samples.length - from, limit - lead));
-  const out = new Float32Array(lead + count);
+  const lead = Math.max(0, Math.round(delay * RATE));
+  const count = Math.max(0, Math.min(Math.round(length * RATE), source.samples.length - from));
+  const first = Math.max(0, Math.round(window.offset * RATE));
+  const end = Math.min(lead + count, first + Math.max(0, Math.round(window.length * RATE)));
+  // Where the audible part starts inside this stretch: after the silence, or right away when the stretch cuts into it.
+  const audible = Math.max(first, lead);
+  if (end <= audible) return new Float32Array(0);
+  const out = new Float32Array(end - first);
 
   let peak = 0;
   for (let i = 0; i < count; i++) peak = Math.max(peak, Math.abs(source.samples[from + i]!));
   const level = peak > 0.001 ? Math.min(0.89 / peak, 8) : 1;
   const gain = level * volume;
-  const fade = Math.min(Math.round(RATE * 0.01), Math.floor(count / 2));
+  const fade = Math.min(Math.round(RATE * 0.01), Math.floor((end - audible) / 2));
 
-  for (let i = 0; i < count; i++) {
-    let v = source.samples[from + i]! * gain;
-    if (i < fade) v *= i / fade;
-    if (i >= count - fade) v *= (count - 1 - i) / fade;
+  for (let k = audible; k < end; k++) {
+    let v = source.samples[from + k - lead]! * gain;
+    if (k - audible < fade) v *= (k - audible) / fade;
+    if (end - 1 - k < fade) v *= (end - 1 - k) / fade;
     const size = Math.abs(v);
     // Rounds off anything above 90% of full scale instead of cutting it flat.
-    out[lead + i] = size <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((size - 0.9) / 0.1));
+    out[k - first] = size <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((size - 0.9) / 0.1));
   }
   return out;
+}
+
+/** The shortest sound the editor lets the user choose, in seconds. */
+export const SOUND_MIN_SECONDS = 0.5;
+
+const tenthDown = (seconds: number) => Math.floor(seconds * 10 + 1e-6) / 10;
+
+/**
+ * The sound settings as they can really be used: silence and sound together fit in [room] seconds, and the sound
+ * does not run past the end of the audio. While the user has not chosen a length themself, [follow] is the length of
+ * the video clip and the sound is made as long as that, so a longer clip gets a longer sound without another step.
+ */
+export function fitSound(settings: SoundSettings, audioSeconds: number, room: number, follow: number | null): SoundSettings {
+  const delay = Math.min(settings.delay, Math.max(0, tenthDown(room - SOUND_MIN_SECONDS)));
+  const longest = Math.max(0, Math.min(audioSeconds - settings.start, room - delay));
+  const length = follow === null ? Math.min(settings.length, longest) : tenthDown(Math.min(follow, longest)) || longest;
+  return { ...settings, delay, length };
 }
 
 const OPUS_CONFIG: AudioEncoderConfig = { codec: "opus", sampleRate: RATE, numberOfChannels: 1, bitrate: TARGETS.soundBitrate };
