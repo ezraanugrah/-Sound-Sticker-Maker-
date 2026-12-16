@@ -56,7 +56,7 @@ File APK tidak pernah di-commit.
 
 | | |
 |---|---|
-| Website | Bagian pertama tayang pukul 15.59 WIB lewat PR #5, yang digabung ke `main` oleh pemilik proyek. Bagian kedua tayang setelah digabung ke `main` |
+| Website | Bagian pertama tayang pukul 15.59 WIB lewat PR #5, yang digabung ke `main` oleh pemilik proyek. Bagian kedua diterbitkan di hari yang sama lewat pull request berikutnya, setelah disetujui pemilik proyek ("Ya, tayangkan") |
 | APK | **Tidak diterbitkan.** Pemilik proyek memutuskan menguji lewat website di ponselnya dan meminta APK tidak disiapkan. `versionCode 3` dan `versionName 1.1.0` sudah ada di kode |
 
 Bagian pertama:
