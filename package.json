@@ -1,6 +1,6 @@
 {
   "name": "sound-sticker-maker",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Turn a video into an animated WhatsApp sticker with your own sound. Everything is processed on the device.",
   "license": "UNLICENSED",

@@ -29,6 +29,14 @@ export const TARGETS = {
   sampleRate: 48_000,
 } as const;
 
+/**
+ * The app's own limit on the video it opens. This is not a WhatsApp rule: it was set by the project owner on
+ * 16 Dec 2026. A megabyte here is 1024 × 1024 bytes, so a file a phone lists as "50 MB" always fits.
+ */
+export const INPUT = {
+  videoMaxBytes: 50 * 1024 * 1024,
+} as const;
+
 export const FRAME_RATES = [15, 12, 10, 8] as const;
 
 /** Frame rate picked when the user leaves it on Auto: shorter clips can afford smoother motion. */

@@ -253,6 +253,8 @@ Bagian 5 ditulis sebelum ada kode. Inilah yang benar-benar dibangun. Bila bagian
 
 File jadi selalu dibaca ulang dan diukur dengan pemeriksa aturan sebelum ditampilkan sebagai "Passes WhatsApp's rules".
 
+Batas milik aplikasi sendiri juga disimpan di `lib/limits.ts`, terpisah dari batas WhatsApp: file video paling besar 50 MB (`INPUT.videoMaxBytes`, 1 MB = 1024 × 1024 byte). Ukuran diperiksa sebelum file dibaca, sehingga file yang terlalu besar tidak memakan waktu maupun memori.
+
 ### 9.4 Tidak ada lalu lintas keluar
 
 Halaman produksi membawa aturan keamanan isi (`Content-Security-Policy`) yang hanya mengizinkan halaman berbicara dengan dirinya sendiri (`connect-src 'self' blob: data:`). Huruf dibawa sendiri. Saat diuji di browser, semua permintaan jaringan hanya menuju alamat halaman itu sendiri.

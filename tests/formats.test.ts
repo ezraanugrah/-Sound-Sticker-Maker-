@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { framePayload, muxAnimatedWebp, readAnimatedWebp, readChunks, animationOverhead } from "@/lib/webp";
 import { oggCrc, opusHead, opusPacketSamples, readOggOpus, writeOggOpus } from "@/lib/ogg";
-import { checkSound, checkSticker, isWhatsAppNewEnough } from "@/lib/validate";
-import { autoFrameRate, LIMITS } from "@/lib/limits";
+import { checkSound, checkSticker, isWhatsAppNewEnough, videoFileProblem } from "@/lib/validate";
+import { autoFrameRate, INPUT, LIMITS } from "@/lib/limits";
 
 // Real files made with ffmpeg for the Phase 1b test app, already checked with webpinfo, webpmux and an Ogg page checker.
 const asset = (name: string) => new Uint8Array(readFileSync(`spike/export-proof/app/src/main/assets/packs/${name}`));
@@ -121,5 +121,26 @@ describe("frame plan", () => {
     }
     expect(framePlan(3, "auto")).toEqual({ fps: 15, frameMs: 67, frames: 45 });
     expect(framePlan(9.9, "auto")).toEqual({ fps: 8, frameMs: 125, frames: 79 });
+  });
+});
+
+describe("Video file limit", () => {
+  const MB = 1024 * 1024;
+
+  it("is 50 MB", () => {
+    expect(INPUT.videoMaxBytes).toBe(50 * MB);
+  });
+
+  it("opens a file of exactly 50 MB and anything smaller", () => {
+    expect(videoFileProblem(50 * MB)).toBeNull();
+    expect(videoFileProblem(49.9 * MB)).toBeNull();
+    expect(videoFileProblem(1)).toBeNull();
+  });
+
+  it("refuses a file one byte over, and never describes it as 50.0 MB", () => {
+    const problem = videoFileProblem(50 * MB + 1)!;
+    expect(problem).toContain("50.1 MB");
+    expect(problem).toContain("limit is 50 MB");
+    expect(videoFileProblem(120 * MB)).toContain("120.0 MB");
   });
 });
