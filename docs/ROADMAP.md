@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Phase 1 selesai; platform disetujui 16 Des 2026. **Phase 1b sedang berjalan.** Phase 2 belum dimulai |
+| Status | **Versi 1.0.0 dirilis 16 Des 2026** atas permintaan pemilik proyek ("harus selesai sampai Rilis"). Yang masih terbuka: bukti WhatsApp di ponsel nyata (Phase 1b dan bagian akhir Phase 4) |
 
 Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor berbasis web yang dibungkus menjadi aplikasi Android. Bila pemilik proyek memilih platform lain, Phase 2 sampai 5 disesuaikan.
 
@@ -19,11 +19,11 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | Phase | Isi | Ukuran kerja | Status |
 |---|---|---|---|
 | 1 | Riset dan perencanaan | kecil | Selesai; platform disetujui 16 Des 2026 |
-| 1b | Bukti jalur ekspor di ponsel nyata | kecil | Aplikasi uji siap; **menunggu uji di ponsel pemilik proyek** |
-| 2 | UI/UX | sedang | Belum dimulai |
-| 3 | Development | besar | Belum dimulai |
-| 4 | Testing | sedang | Belum dimulai |
-| 5 | Release | kecil | Belum dimulai |
+| 1b | Bukti jalur ekspor di ponsel nyata | kecil | Aplikasi uji siap dan berjalan di emulator Android 14; **hasil uji di ponsel pemilik proyek belum ada** |
+| 2 | UI/UX | sedang | Selesai 16 Des 2026 (langsung sebagai aplikasi jadi, bukan halaman contoh) |
+| 3 | Development | besar | Selesai 16 Des 2026: M1 sampai M9 |
+| 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai; **enam bukti WhatsApp di ponsel nyata belum** |
+| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK |
 
 ## Phase 1 — Research & Planning
 
@@ -67,6 +67,8 @@ Aplikasi uji ini dibuang setelah selesai. Kodenya tidak menjadi bagian produk, t
 
 Hasil Phase 2 ditunjukkan dulu ke pemilik proyek sebagai halaman yang bisa dibuka, sebelum Phase 3.
 
+> **Yang terjadi:** pada 16 Des 2026 pemilik proyek meminta aplikasi diselesaikan sampai rilis, sehingga Phase 2 dan 3 dikerjakan bersama dan hasilnya langsung berupa aplikasi jadi. Token desain ada di `app/globals.css`, komponen dasar di `components/ui.tsx`.
+
 ## Phase 3 — Development
 
 | Tahap | Isi | Selesai bila |
@@ -83,15 +85,21 @@ Hasil Phase 2 ditunjukkan dulu ke pemilik proyek sebagai halaman yang bisa dibuk
 
 M2, M3, dan M4 tidak bergantung satu sama lain. M8 bergantung pada M4 dan M7.
 
+> **Status 16 Des 2026:** M1 sampai M9 selesai dibangun. M8 lolos uji otomatis dan berjalan di emulator, tetapi syarat "dibuktikan di ponsel nyata" **belum terpenuhi**.
+
 ## Phase 4 — Testing
 
 Unit test, integration test, end-to-end test, uji kinerja dan memori, lalu uji WhatsApp di perangkat nyata. Rinciannya di [TESTING.md](TESTING.md).
 
 Phase ini selesai bila enam bukti WhatsApp terpenuhi di ponsel nyata dan dicatat beserta versi WhatsApp, model ponsel, dan tanggalnya.
 
+> **Status 16 Des 2026:** semua pengujian yang bisa dilakukan tanpa ponsel sudah selesai dan tercatat di [TESTING.md](TESTING.md) bagian 6. Enam bukti WhatsApp belum ada, jadi phase ini **belum selesai** menurut ukurannya sendiri.
+
 ## Phase 5 — Release
 
 Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, lalu pengemasan sesuai platform yang disetujui. Tidak ada yang dipublikasikan tanpa persetujuan pemilik proyek.
+
+> **Status 16 Des 2026:** versi 1.0.0 dirilis atas permintaan pemilik proyek: website di https://sound-sticker-maker.vercel.app dan APK di halaman Releases. Caranya dan catatan rilisnya ada di [RELEASE.md](RELEASE.md). Rilis ini dibuat **sebelum** bukti WhatsApp di ponsel nyata ada, dan itu ditulis jelas di catatan rilis dan README.
 
 ## Risiko dan keterbatasan
 
@@ -136,7 +144,7 @@ Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, la
 
 ## Langkah berikutnya yang disarankan
 
-1. Pemilik proyek membaca ringkasan Phase 1 dan memutuskan platform (K1).
-2. Bila platform yang direkomendasikan disetujui: jalankan Phase 1b di ponsel Android pemilik proyek.
-3. Sambil menunggu hasil 1b atau sesudahnya: mulai Phase 2 (UI/UX).
-4. Periksa ulang dokumen resmi WhatsApp sebelum Phase 3 dimulai.
+1. **Pasang APK 1.0.0 di ponsel Android dengan WhatsApp 2.26.48.10 atau lebih baru**, buat tiga stiker bersuara, lalu tekan Export to WhatsApp. Catat enam bukti di [TESTING.md](TESTING.md) bagian 4.
+2. Bila WhatsApp menolak atau suaranya tidak terdengar: salin isi "What WhatsApp has read" dan jawaban WhatsApp dari layar ekspor. Dua hal itu cukup untuk mengetahui letak masalahnya.
+3. Cadangkan kunci tanda tangan aplikasi (lihat [RELEASE.md](RELEASE.md)).
+4. Setelah ekspor terbukti: terjemahan Indonesia (`lib/strings.ts`), uji di Firefox, dan pertimbangkan Google Play.

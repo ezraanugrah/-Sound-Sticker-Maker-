@@ -2,23 +2,84 @@
 
 Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**. Semua diproses di perangkat pengguna. Gratis, tanpa akun, tanpa iklan, tanpa watermark.
 
-> **Status: Phase 1 (riset dan perencanaan) selesai. Platform disetujui 16 Desember 2026.**
-> Sedang berjalan: Phase 1b, bukti jalur ekspor di ponsel nyata. Aplikasi uji sudah siap di [spike/export-proof](spike/export-proof/README.md) dan menunggu dicoba di ponsel. Belum ada kode produk.
+| | |
+|---|---|
+| Website | https://sound-sticker-maker.vercel.app |
+| Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
+| Versi | 1.0.0 (16 Desember 2026) |
 
-## Website
+> **Yang perlu diketahui sebelum memakai**
+>
+> - Membuat stiker dan suaranya **sudah teruji**: file hasil diperiksa dengan alat terpisah dan lolos semua aturan WhatsApp.
+> - Aplikasi Android **sudah dijalankan di emulator Android 14**: memilih video dan suara, membuat stiker, menyimpan, dan mengunduh semuanya berfungsi.
+> - **Mengekspor ke WhatsApp belum terbukti di ponsel nyata.** Jalurnya dibangun persis mengikuti mekanisme resmi WhatsApp dan lolos uji otomatis, tetapi belum ada yang mencobanya di ponsel dengan WhatsApp asli. Cara mengujinya ada di [docs/TESTING.md](docs/TESTING.md), bagian 4.5.
+> - WhatsApp masih mengaktifkan fitur suara stiker secara bertahap. Di sebagian ponsel, stiker bisa masuk tanpa suaranya walaupun aplikasinya benar.
 
-https://sound-sticker-maker.vercel.app menampilkan **halaman status proyek** (`public/index.html`). Editornya belum ada di sana.
+## Cara pakai
 
-Vercel terhubung ke repository ini: setiap push ke `main` langsung memperbarui alamat itu. Vercel hanya menyajikan isi folder `public/`.
+1. **Create**: pilih video, geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
+2. Pilih file suara, pilih bagiannya, atur jeda awal dan volume. Suara asli video tidak pernah dipakai.
+3. Tekan **Create sticker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (500 KB) dan memeriksanya.
+4. **Save Sticker** menyimpannya ke sebuah pack. WhatsApp meminta paling sedikit 3 stiker per pack.
+5. Di aplikasi Android, buka **My Stickers** lalu tekan **Export to WhatsApp**.
 
-## Temuan utama Phase 1
+| | Website | Aplikasi Android |
+|---|---|---|
+| Membuat stiker dan suara | Ya | Ya |
+| Menyimpan koleksi di perangkat | Ya | Ya |
+| Mengunduh file `.webp` dan `.opus` | Ya | Ya (ke folder Download) |
+| Export to WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp | Ya |
 
-- **WhatsApp punya mekanisme resmi untuk ini.** Sejak 10 Desember 2026, aplikasi stiker pihak ketiga boleh menyertakan satu suara pada setiap stiker di dalam pack.
-- **Suara adalah file terpisah.** File Animated WebP tidak berisi audio. Suara (`.opus`) ditautkan ke stikernya di dalam pack dan diputar saat stiker diketuk.
-- **Website tidak bisa mengekspor ke WhatsApp.** Mekanisme resmi hanya bisa dipakai aplikasi yang terpasang di ponsel.
-- **Pemrosesan di perangkat terbukti bisa.** Stiker bergerak dan suara Opus berhasil dibuat di browser tanpa server dan tanpa pustaka besar.
-- **Batas 500 KB itu nyata.** Stiker sampai 5 detik muat dengan kualitas baik; 10 detik hanya dengan kualitas rendah.
-- **Belum terbukti:** WhatsApp di ponsel nyata menerima pack buatan kita. Fiturnya masih diluncurkan bertahap.
+Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; bila browser tidak bisa membuat stiker atau suara, aplikasi mengatakannya dengan jelas. Aplikasi Android butuh Android 8 atau lebih baru (Android 10 untuk tombol unduh), dan tidak meminta izin apa pun.
+
+## Batas dari WhatsApp
+
+| | Batas |
+|---|---|
+| Stiker | Animated WebP 512 × 512, paling besar 500 KB, paling lama 10 detik |
+| Suara | Ogg Opus (`.opus`), paling besar 256 KB, paling lama 10 detik |
+| Pack | 3 sampai 30 stiker |
+| WhatsApp | Versi 2.26.48.10 atau lebih baru untuk suara |
+
+Suara adalah file terpisah yang ditautkan ke stikernya di dalam pack. File Animated WebP sendiri tidak berisi audio.
+
+## Untuk pengembang
+
+Butuh Node.js 22 atau lebih baru. Untuk Android: JDK 21 dan Android SDK.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+```bash
+npm run check
+```
+
+`npm run check` menjalankan pemeriksaan tipe dan uji unit. `npm run build` membuat website statis di `out/`.
+
+Aplikasi Android memuat isi `out/` yang sama:
+
+```bash
+npm run android:sync
+```
+
+```bash
+cd android && ./gradlew assembleDebug testDebugUnitTest
+```
+
+Susunan kode dan keputusan teknisnya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), bagian 9.
+
+### Website
+
+Vercel terhubung ke repository ini. Setiap push ke `main` langsung memperbarui https://sound-sticker-maker.vercel.app. Vercel menjalankan `npm run build` dan menyajikan folder `out/` (lihat `vercel.json`).
+
+### Rilis Android
+
+File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases). Kunci tanda tangan aplikasi disimpan di luar repository; lihat [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Dokumen
 
@@ -27,26 +88,22 @@ Vercel terhubung ke repository ini: setiap push ke `main` langsung memperbarui a
 | [docs/PRD.md](docs/PRD.md) | Kebutuhan produk dan kriteria diterima |
 | [docs/TECHNICAL_FEASIBILITY.md](docs/TECHNICAL_FEASIBILITY.md) | Laporan kelayakan teknis beserta sumbernya |
 | [docs/WHATSAPP_INTEGRATION.md](docs/WHATSAPP_INTEGRATION.md) | Mekanisme resmi WhatsApp: aturan stiker, suara, dan pack |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pilihan platform, rekomendasi, dan arsitektur yang diusulkan |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Pilihan platform, arsitektur, dan yang benar-benar dibangun |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Tahapan kerja, risiko, dan biaya |
-| [docs/TESTING.md](docs/TESTING.md) | Hasil percobaan Phase 1 dan rencana pengujian |
-
-## Platform (disetujui 16 Desember 2026)
-
-Editor berbasis web (Next.js, TypeScript, Tailwind CSS, pemrosesan di sisi pengguna) yang dibungkus menjadi **aplikasi Android** dengan satu plugin kecil untuk menyerahkan pack ke WhatsApp. Versi website tetap ada sebagai editor dan unduhan, tanpa tombol ekspor. Versi iPhone ditunda.
-
-Alasan dan pilihan lainnya ada di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+| [docs/TESTING.md](docs/TESTING.md) | Hasil pengujian dan yang belum diuji |
+| [docs/RELEASE.md](docs/RELEASE.md) | Cara membuat rilis dan catatan rilis |
+| [spike/export-proof](spike/export-proof/README.md) | Aplikasi uji Phase 1b untuk membuktikan jalur ekspor |
 
 ## Tahapan
 
 | Phase | Isi | Status |
 |---|---|---|
-| 1 | Riset dan perencanaan | Selesai; platform disetujui |
-| 1b | Bukti jalur ekspor di ponsel nyata | Aplikasi uji siap, menunggu uji di ponsel |
-| 2 | UI/UX | Belum dimulai |
-| 3 | Development | Belum dimulai |
-| 4 | Testing | Belum dimulai |
-| 5 | Release | Belum dimulai |
+| 1 | Riset dan perencanaan | Selesai |
+| 1b | Bukti jalur ekspor di ponsel nyata | Aplikasi uji siap; **hasil uji ponsel belum ada** |
+| 2 | UI/UX | Selesai |
+| 3 | Development | Selesai |
+| 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
+| 5 | Release | Versi 1.0.0 dirilis 16 Desember 2026 |
 
 ## Prinsip proyek
 

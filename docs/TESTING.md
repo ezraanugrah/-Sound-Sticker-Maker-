@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026 |
-| Status | Phase 1. Yang sudah diuji hanya **percobaan kelayakan** di bagian 2. Aplikasinya belum ada, jadi belum ada pengujian aplikasi |
+| Status | Aplikasi versi 1.0.0 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -223,12 +223,153 @@ Di uji otomatis, jawaban WhatsApp adalah jawaban karangan untuk memeriksa bahwa 
 
 Ini semua pemeriksaan di sisi kita. **Tidak satu pun membuktikan WhatsApp menerima pack.**
 
-## 5. Yang belum diuji
+### 4.5 Uji dengan aplikasi versi 1.0.0
 
-Semua hal tentang aplikasi, karena aplikasinya belum dibuat. Dari percobaan Phase 1, yang masih terbuka:
+Inilah uji yang menentukan. Butuh ponsel Android 8 atau lebih baru dengan WhatsApp 2.26.48.10 atau lebih baru.
 
-- WhatsApp menerima file buatan kita (Phase 1b).
-- Kecepatan dan memori di ponsel.
-- Video dengan gerakan cepat seperti video TikTok.
-- Membaca video langsung di browser (percobaan 2.3 memakai gambar buatan, bukan video).
-- Browser selain Chromium.
+1. Unduh `sound-sticker-maker-1.0.0.apk` dari halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) dan pasang. Android akan meminta izin memasang dari sumber ini.
+2. Buka **Sound Sticker Maker**. Buat tiga stiker: pilih video, pilih suara, ketuk **Create sticker**, lalu **Save Sticker**. Pakai video yang suara aslinya mudah dikenali, dan suara pilihan yang jelas berbeda.
+3. Buka **My Stickers**, ketuk **Export to WhatsApp**, lalu setujui di layar WhatsApp.
+4. Jalankan enam bukti di 4.1 dan catat di formulir 4.3.
+5. Bila WhatsApp menolak, aplikasi menampilkan alasan dari WhatsApp apa adanya. Salin teks itu ke catatan, bersama isi **What WhatsApp has read** di bawah tombol ekspor.
+
+Sampai langkah ini dijalankan, belum ada satu pun bukti bahwa WhatsApp menerima pack buatan aplikasi ini.
+
+## 5. Yang belum diuji pada Phase 1
+
+Bagian ini mencatat keadaan di akhir Phase 1 dan dibiarkan sebagai riwayat. Keadaan sekarang ada di bagian 6 dan 7.
+
+- WhatsApp menerima file buatan kita (Phase 1b). **Masih terbuka.**
+- Kecepatan dan memori di ponsel. **Masih terbuka.**
+- Video dengan gerakan cepat seperti video TikTok. **Masih terbuka.**
+- Membaca video langsung di browser. **Sudah diuji, lihat 6.2.**
+- Browser selain Chromium. **Masih terbuka.**
+
+## 6. Hasil pengujian aplikasi versi 1.0.0 (16 Des 2026)
+
+Semua dijalankan di MacBook Pro Intel (macOS), 16 Desember 2026.
+
+### 6.1 Uji unit web
+
+`npm run check` — 11 uji, semua lolos. Uji memakai file nyata buatan ffmpeg (stiker dan suara aplikasi uji Phase 1b), bukan data karangan.
+
+| Yang diuji | Hasil |
+|---|---|
+| Pembaca Animated WebP memberi angka yang sama dengan `webpmux` | Lolos |
+| Perangkai Animated WebP: file hasil terbaca ulang persis, ukuran dan urutan bagian benar | Lolos |
+| File rusak, terpotong, atau jenis lain ditolak | Lolos |
+| Pembaca Ogg Opus memberi durasi yang sama dengan pemeriksa resmi | Lolos |
+| Checksum halaman Ogg sama dengan yang ditulis ffmpeg | Lolos |
+| Penulis Ogg Opus: tanpa celah cap waktu, durasi tepat sesuai permintaan, potongan akhir kurang dari satu paket | Lolos |
+| Pemeriksa aturan menolak animasi terlalu panjang, frame terlalu cepat, ukuran salah | Lolos |
+| Perbandingan versi WhatsApp | Lolos |
+| Rencana frame tidak pernah melampaui batas WhatsApp untuk semua pilihan | Lolos |
+
+### 6.2 Uji editor di browser
+
+Website hasil build produksi (folder `out/`, dengan aturan keamanan isinya) dibuka di Chromium pada ukuran layar ponsel 375 × 812 dan desktop 1280 × 800. File hasil diserahkan ke server uji lokal (`tools/preview_server.py`) lalu **diperiksa di luar browser** dengan `webpinfo`, `webpmux`, `dwebp`, `ffmpeg`, dan pemeriksa halaman Ogg.
+
+File masukan:
+
+| File | Isi |
+|---|---|
+| Video uji | 1280 × 720, 30 fps, 12 detik, dengan penunjuk waktu tertulis di gambar dan nada 440 Hz sebagai "suara asli" |
+| Video elang | Potongan 5 detik dari video 4K (3840 × 2160, 60 fps, H.264) milik pemilik proyek |
+| `voice.mp3` | Ucapan 10,7 detik |
+| `quiet.wav` | Ucapan yang sama, sangat pelan (puncak −28 dB), mono 22 kHz |
+
+Hasil:
+
+| Uji | Hasil |
+|---|---|
+| Video uji, klip mulai 2,0 dtk sepanjang 3,0 dtk; suara mulai 1,0 dtk sepanjang 3,0 dtk dengan jeda awal 0,5 dtk | Stiker 512 × 512, 45 frame × 67 ms, 469 KB. `webpinfo` tanpa galat. Suara 3,500 dtk, 17 KB, mono 48 kHz, tanpa celah cap waktu |
+| Gambar yang diambil tepat waktunya | Frame 1, 2, 3, 12, 23, 44, 45 menunjukkan 2,000 / 2,067 / 2,133 / 2,733 / 3,467 / 4,867 / 4,933 dtk, sama dengan hitungan. Frame 34 terlambat satu gambar sumber (33 ms) |
+| Suara asli video tidak ikut | Jalur suara hanya membaca file audio yang dipilih. Korelasi bentuk gelombang suara stiker dengan bagian `voice.mp3` yang dipilih: 0,96 |
+| Jeda awal benar-benar senyap | 0,00 sampai 0,45 dtk: −91 dB |
+| Suara pelan dikeraskan | `quiet.wav`: puncak −28,4 dB menjadi −10,4 dB (penguatan dibatasi 8 kali) |
+| Klip 9,9 dtk, pilihan Auto (8 fps) | 79 frame, 463 KB, lolos; aplikasi memberi tahu bahwa gambar dikompres berat |
+| Klip 9,9 dtk dipaksa 15 fps pada video uji yang sangat ramai | Ditolak dengan pesan agar klip dipendekkan. Tidak ada file di atas batas yang dihasilkan |
+| Video elang 4K, 5 dtk, 12 fps | 60 frame, 459 KB, gambar tajam. Waktu membuat: **9 detik** (sebelum perbaikan pembaca video: 47 detik) |
+| File video kosong (0 byte) | Ditolak dengan pesan yang jelas |
+| Simpan, muat ulang halaman | Tiga stiker dan pack-nya tetap ada |
+| Ganti nama pack, pack baru, hapus stiker, hapus pack | Berfungsi; hapus butuh dua ketukan |
+| Tombol Export di website | Tidak ada. Diganti penjelasan dan tautan ke aplikasi Android |
+| Lalu lintas jaringan selama dipakai | Hanya ke alamat halaman itu sendiri dan alamat `blob:` di dalam browser |
+| Lebar halaman pada layar 375 px | Tidak melebar ke samping |
+
+Yang **tidak** diuji di browser: Firefox, Safari, ponsel nyata, dan video dengan gerakan sangat cepat.
+
+### 6.3 Uji unit Android
+
+`./gradlew testDebugUnitTest` — 43 uji, semua lolos. Dijalankan dengan Robolectric (Android tiruan di komputer), memakai file stiker dan suara nyata.
+
+| Kelompok | Jumlah | Yang dibuktikan |
+|---|---|---|
+| Alur pack | 16 | File baru tidak terlihat WhatsApp sebelum lolos pemeriksaan. Daftar pack dan stiker memakai nama kolom resmi, termasuk kolom suara (kosong untuk stiker tanpa suara). Isi file yang diserahkan sama persis dengan yang diterima. Nama file akal-akalan dan file di luar pack ditolak. Tidak ada yang bisa ditulis lewat pintu ini. Pack yang melanggar batas ditolak dan versi lamanya tetap utuh. Penggantian pack yang terputus dipulihkan saat aplikasi dibuka lagi |
+| Plugin ekspor | 9 | Setiap perintah dari editor dijawab sesuai kontrak. Data file yang rusak ditolak. Jawaban WhatsApp diteruskan apa adanya |
+| Pemeriksa file | 7 | Pembaca Animated WebP, PNG, dan Ogg Opus di sisi Android memberi angka yang benar dan menolak file jenis lain |
+| WhatsApp | 5 | Perbandingan versi. Permintaan tambah pack memakai nama resmi. Hanya jawaban "berhasil" dari WhatsApp yang dianggap berhasil |
+| Manifest | 3 | Aplikasi tidak meminta izin jaringan. Pintu stiker hanya terbuka bagi pemegang izin baca milik WhatsApp. Cadangan otomatis dimatikan |
+| Unduhan | 3 | File masuk ke `Download/Sound Sticker Maker`. Di bawah Android 10 aplikasi menjelaskan mengapa tidak bisa |
+
+**Jawaban WhatsApp di uji-uji ini adalah karangan.** Uji ini membuktikan logika aplikasi sendiri, bukan perilaku WhatsApp.
+
+### 6.4 Uji aplikasi Android di emulator
+
+Emulator Android 14 (API 34, Google APIs, x86_64, layar 1080 × 2340) dengan WebView 113. **WhatsApp tidak terpasang di emulator**, karena butuh akun dan nomor telepon sungguhan. Emulator ini berjalan tanpa percepatan grafis, jadi angka waktunya tidak mewakili ponsel.
+
+**a. APK rilis yang ditandatangani (yang diunggah ke halaman Releases), dijalankan dengan ketukan sungguhan lewat `adb`:**
+
+| Uji | Hasil |
+|---|---|
+| Tanda tangan APK | Sah (skema v2), sidik jari sama dengan yang dicatat di [RELEASE.md](RELEASE.md) |
+| Izin yang diminta | Tidak ada izin internet, penyimpanan, kamera, atau mikrofon. Satu-satunya entri adalah izin internal bawaan pustaka Android |
+| Aplikasi terbuka tanpa izin internet | Ya. Halaman dimuat dari dalam APK. Catatan sistem menunjukkan Android menolak percobaan WebView membuka sambungan jaringan |
+| Memilih video lewat pemilih foto Android | Terbuka tanpa dialog izin. Video tampil di kotak pratinjau |
+| Memilih suara lewat pemilih file Android | `voice.mp3` terbuka, bentuk gelombang tampil |
+| Create sticker (klip 5,0 dtk, suara 5,0 dtk) | 512 × 512, 60 frame, 466 KB, suara 31 KB, "Passes WhatsApp's rules". Waktu di emulator: 51 detik |
+| Save Sticker, lalu My Stickers | Stiker tampil di pack; penghitung menunjukkan 1 dari 3 |
+| Unduh dari kartu stiker | Dua file muncul di `Download/Sound Sticker Maker`. Diperiksa di luar emulator: `webpinfo` tanpa galat (60 frame, 512 × 512), suara 5,000 dtk tanpa celah cap waktu, terbaca oleh ffmpeg |
+| Tutup paksa lalu buka lagi | Stiker dan pack tetap ada |
+| Panel Export | Menulis "WhatsApp is not installed on this phone." Tidak ada tombol ekspor yang bisa diketuk |
+
+**b. Build debug, dikendalikan lewat alat pengembang WebView** (file diberikan langsung ke halaman):
+
+| Uji | Hasil |
+|---|---|
+| Tiga stiker dibuat dan disimpan | 45 frame / 3,0 dtk / 450 KB dengan suara 3,0 dtk; 30 frame / 2,0 dtk / 411 KB dengan suara 3,5 dtk (jeda awal 0,5 dtk); 22 frame / 1,5 dtk / 441 KB tanpa suara. Semua lolos pemeriksa aturan |
+| Editor menyerahkan pack ke sisi Android (panggilan plugin yang sama dengan tombol Export) | Enam file diterima. Pack berisi dua stiker ditolak dengan kalimat "The pack has 2 stickers; WhatsApp needs 3 to 30."; pack berisi tiga stiker diterima |
+| Nama file `../x.webp` | Ditolak: "The file name is not valid." |
+| Meminta WhatsApp menambah pack | Jawaban `unavailable`, karena WhatsApp memang tidak terpasang |
+| Membaca pintu stiker sebagai aplikasi lain tanpa izin WhatsApp | Ditolak sistem: `Permission Denial` |
+| Membaca pintu stiker sebagai root (meniru apa yang akan dibaca WhatsApp) | Satu pack dengan nama, penerbit, ikon, versi, dan tanda "stiker bergerak". Tiga stiker; dua dengan nama file suara, satu kosong. Ikon terbaca 9.717 byte, sama dengan yang disimpan. `pack.json` tidak diserahkan |
+| File tersimpan di ponsel dibanding file di editor | Ukuran keenam file sama persis |
+
+**c. Masalah yang ditemukan di emulator dan sudah diperbaiki:**
+
+| Masalah | Perbaikan |
+|---|---|
+| Aplikasi dihentikan sistem beberapa detik setelah dibuka, karena pustaka Android meminta huruf emoji ke layanan Google saat mulai | Permintaan itu dimatikan. Aplikasi tidak lagi menghubungi aplikasi lain saat dibuka |
+| Kotak pratinjau menampilkan gambar "play" abu-abu bawaan Android, bukan gambar videonya | Pratinjau kini melompat ke awal klip begitu video dikenali, dan gambar bawaan itu dibuat tak terlihat |
+| Isi halaman terlihat menembus bagian judul saat digulir | Bagian judul dibuat tidak tembus pandang |
+| Unduh dari kartu stiker tidak memberi tahu apa-apa | Kartu menulis "Saved to Downloads / Sound Sticker Maker." |
+| Pindah tab membawa posisi gulir tab sebelumnya | Setiap tab dibuka dari atas |
+
+**d. Terlihat satu kali, tidak terulang:** pada percobaan pertama dengan APK rilis, video yang dipilih tertahan di "Opening video…" lebih dari 30 detik. Pada percobaan berikutnya dengan video yang sama, terbuka dalam 4 detik. Penyebabnya tidak diketahui. Yang sudah dilakukan: membuka video kini berhenti menunggu setelah 30 detik dan menampilkan pesan, sehingga editor tidak lagi bisa macet di sana.
+
+## 7. Yang belum diuji
+
+Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
+
+| No | Yang belum diuji | Mengapa belum |
+|---|---|---|
+| 1 | **Enam bukti WhatsApp di ponsel nyata** (4.1): pack masuk, stiker bergerak, suara asli tidak terdengar, suara pilihan berbunyi, stiker terkirim, penerima bisa memutar suara | Butuh ponsel dan akun WhatsApp sungguhan. Langkahnya ada di 4.5 |
+| 2 | Tombol **Export to WhatsApp** dari ketukan sampai jawaban WhatsApp | Tombol hanya muncul bila WhatsApp terpasang. Yang sudah diuji: panggilan di baliknya (6.4 b) dan logikanya dengan jawaban karangan (6.3) |
+| 3 | WhatsApp Business, dan WhatsApp versi di bawah 2.26.48.10 | Sama dengan nomor 1. Laporan pengguna lain menyebut WhatsApp Business masih menolak pack bersuara |
+| 4 | Kecepatan dan pemakaian memori di ponsel nyata, terutama ponsel dengan memori kecil | Tidak ada ponsel yang tersambung. Di browser komputer, video 4K 5 detik selesai dalam 9 detik |
+| 5 | Apakah suara benar-benar terdengar di aplikasi Android | Emulator berjalan tanpa keluaran suara. File suaranya sudah diperiksa di luar emulator |
+| 6 | Android selain versi 14, dan WebView selain versi 113 | Hanya satu emulator yang dipakai |
+| 7 | Firefox, Safari, dan iPhone untuk website | Belum dijalankan |
+| 8 | Video H.265/HEVC, HDR, video potret hasil rekaman ponsel, video lebih dari beberapa menit, dan video dengan gerakan sangat cepat | File uji hanya H.264 mendatar |
+| 9 | Memasang pembaruan di atas versi 1.0.0 | Belum ada versi kedua |
+

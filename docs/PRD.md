@@ -4,7 +4,7 @@
 |---|---|
 | Versi dokumen | 0.1 (draf Phase 1) |
 | Tanggal | 16 Desember 2026 |
-| Status | Platform disetujui 16 Des 2026. Keputusan K2 sampai K4 masih terbuka. Belum ada kode produk yang ditulis. |
+| Status | Platform disetujui 16 Des 2026. Versi 1.0.0 dibangun dan dirilis 16 Des 2026. K2 sampai K4 dijalankan sesuai usulan; masih bisa diubah pemilik proyek. |
 | Dokumen terkait | [Kelayakan teknis](TECHNICAL_FEASIBILITY.md) · [Integrasi WhatsApp](WHATSAPP_INTEGRATION.md) · [Arsitektur](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Pengujian](TESTING.md) |
 
 ## 1. Ringkasan produk
@@ -222,7 +222,7 @@ Rilis pertama dianggap selesai bila keenam hal ini terbukti di ponsel nyata (lih
 | No | Hal | Usulan | Status |
 |---|---|---|---|
 | K1 | Platform akhir | Editor berbasis web yang dibungkus menjadi aplikasi Android; lihat [ARCHITECTURE.md](ARCHITECTURE.md) | **Disetujui pemilik proyek, 16 Des 2026** |
-| K2 | Pack minimal 3 stiker | Pengguna membuat 3 stiker dulu; aplikasi menunjukkan "x dari 3" | Menunggu keputusan |
-| K3 | iPhone | Ditunda sampai versi Android terbukti; butuh Xcode dan biaya Apple | Menunggu keputusan |
-| K4 | Cara membagikan aplikasi Android | File APK dulu, Google Play setelah stabil | Menunggu keputusan |
+| K2 | Pack minimal 3 stiker | Pengguna membuat 3 stiker dulu; aplikasi menunjukkan "x dari 3" | Dijalankan sesuai usulan di versi 1.0.0 |
+| K3 | iPhone | Ditunda sampai versi Android terbukti; butuh Xcode dan biaya Apple | Ditunda; tidak ada di versi 1.0.0 |
+| K4 | Cara membagikan aplikasi Android | File APK dulu, Google Play setelah stabil | Dijalankan sesuai usulan: APK di halaman Releases GitHub |
 | K5 | Sinkron suara dan animasi di dalam WhatsApp | Belum diketahui apakah animasi mulai ulang saat suara diputar; diuji di perangkat nyata | Risiko terbuka |
