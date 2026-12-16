@@ -1,0 +1,180 @@
+import { TARGETS } from "./limits";
+import { opusHead, writeOggOpus } from "./ogg";
+
+const RATE = TARGETS.sampleRate;
+/** Decoding keeps the whole file in memory, so very long recordings are refused instead of crashing the tab. */
+const MAX_AUDIO_MINUTES = 20;
+
+export type AudioSource = { name: string; duration: number; samples: Float32Array };
+
+function audioLength(file: File): Promise<number | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const audio = document.createElement("audio");
+    const finish = (value: number | null) => {
+      URL.revokeObjectURL(url);
+      resolve(value);
+    };
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => finish(Number.isFinite(audio.duration) ? audio.duration : null);
+    audio.onerror = () => finish(null);
+    setTimeout(() => finish(null), 4000);
+    audio.src = url;
+  });
+}
+
+/** Opens an audio file as one channel at 48 kHz. The file is only read on this device. */
+export async function loadAudio(file: File): Promise<AudioSource> {
+  const length = await audioLength(file);
+  if (length !== null && length > MAX_AUDIO_MINUTES * 60) {
+    throw new Error(`That audio is longer than ${MAX_AUDIO_MINUTES} minutes. Cut it shorter first, then choose it again.`);
+  }
+  const Context = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  let buffer: AudioBuffer;
+  try {
+    buffer = await new Context(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
+  } catch {
+    throw new Error("This browser cannot read that audio file. Try MP3, M4A, WAV or OGG.");
+  }
+  const samples = new Float32Array(buffer.length);
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const channel = buffer.getChannelData(c);
+    for (let i = 0; i < channel.length; i++) samples[i]! += channel[i]! / buffer.numberOfChannels;
+  }
+  if (samples.length === 0) throw new Error("That audio file is empty.");
+  return { name: file.name, duration: samples.length / RATE, samples };
+}
+
+/** Loudest value in each of [buckets] slices, for drawing the waveform. */
+export function waveform(samples: Float32Array, buckets: number): Float32Array {
+  const out = new Float32Array(buckets);
+  const size = samples.length / buckets;
+  for (let b = 0; b < buckets; b++) {
+    const from = Math.floor(b * size);
+    const to = Math.min(samples.length, Math.max(from + 1, Math.floor((b + 1) * size)));
+    // Looking at every sample of a long file is slow; a few hundred per slice is enough for a picture.
+    const stride = Math.max(1, Math.floor((to - from) / 400));
+    let peak = 0;
+    for (let i = from; i < to; i += stride) peak = Math.max(peak, Math.abs(samples[i]!));
+    out[b] = peak;
+  }
+  return out;
+}
+
+/** start and length choose the part of the audio; delay adds silence before it; volume 1 is normal. All in seconds. */
+export type SoundSettings = { start: number; length: number; delay: number; volume: number };
+
+/**
+ * The exact sound that goes into the sticker: the chosen part, levelled so quiet recordings are audible, with the
+ * chosen volume, a silent lead-in if asked for, and very short fades so it never starts or ends with a click.
+ */
+export function renderSound(source: AudioSource, { start, length, delay, volume }: SoundSettings): Float32Array {
+  const limit = Math.round(TARGETS.soundSeconds * RATE);
+  const from = Math.min(source.samples.length, Math.max(0, Math.round(start * RATE)));
+  const lead = Math.min(limit, Math.max(0, Math.round(delay * RATE)));
+  const count = Math.max(0, Math.min(Math.round(length * RATE), source.samples.length - from, limit - lead));
+  const out = new Float32Array(lead + count);
+
+  let peak = 0;
+  for (let i = 0; i < count; i++) peak = Math.max(peak, Math.abs(source.samples[from + i]!));
+  const level = peak > 0.001 ? Math.min(0.89 / peak, 8) : 1;
+  const gain = level * volume;
+  const fade = Math.min(Math.round(RATE * 0.01), Math.floor(count / 2));
+
+  for (let i = 0; i < count; i++) {
+    let v = source.samples[from + i]! * gain;
+    if (i < fade) v *= i / fade;
+    if (i >= count - fade) v *= (count - 1 - i) / fade;
+    const size = Math.abs(v);
+    // Rounds off anything above 90% of full scale instead of cutting it flat.
+    out[lead + i] = size <= 0.9 ? v : Math.sign(v) * (0.9 + 0.1 * Math.tanh((size - 0.9) / 0.1));
+  }
+  return out;
+}
+
+const OPUS_CONFIG: AudioEncoderConfig = { codec: "opus", sampleRate: RATE, numberOfChannels: 1, bitrate: TARGETS.soundBitrate };
+
+/** Whether this browser can encode Opus sound. */
+export async function canEncodeOpus(): Promise<boolean> {
+  try {
+    return typeof AudioEncoder !== "undefined" && (await AudioEncoder.isConfigSupported(OPUS_CONFIG)).supported === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Encodes sound (one channel, 48 kHz) into an Ogg Opus file with the browser's own encoder. */
+export async function encodeOpus(pcm: Float32Array): Promise<Uint8Array> {
+  if (pcm.length === 0) throw new Error("The sound is empty.");
+  const packets: Uint8Array[] = [];
+  let head: Uint8Array | null = null;
+  let failure: Error | null = null;
+  const encoder = new AudioEncoder({
+    output: (chunk, metadata) => {
+      const bytes = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(bytes);
+      packets.push(bytes);
+      const description = metadata?.decoderConfig?.description;
+      if (description && !head) {
+        head = ArrayBuffer.isView(description)
+          ? new Uint8Array(description.buffer, description.byteOffset, description.byteLength).slice()
+          : new Uint8Array(description).slice();
+      }
+    },
+    error: (error) => {
+      failure = error;
+    },
+  });
+  encoder.configure(OPUS_CONFIG);
+  // A little silence after the sound, so the encoder's own delay never cuts the ending off.
+  const padded = new Float32Array(pcm.length + 960 * 4);
+  padded.set(pcm);
+  for (let i = 0; i < padded.length; i += RATE) {
+    const part = padded.subarray(i, Math.min(padded.length, i + RATE));
+    const data = new AudioData({ format: "f32-planar", sampleRate: RATE, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round((i / RATE) * 1e6), data: part as Float32Array<ArrayBuffer> });
+    encoder.encode(data);
+    data.close();
+  }
+  await encoder.flush();
+  encoder.close();
+  if (failure) throw failure;
+  return writeOggOpus(packets, { head: head ?? opusHead(1, 312, RATE), samples: pcm.length });
+}
+
+let playback: { context: AudioContext; node: AudioBufferSourceNode } | null = null;
+
+/** Stops whatever [playSound] is playing. */
+export function stopSound() {
+  try {
+    playback?.node.stop();
+  } catch {
+    /* already stopped */
+  }
+  playback = null;
+}
+
+/** Plays sound through the speakers. Returns when it ends or is stopped. */
+export function playSound(pcm: Float32Array, onEnded?: () => void) {
+  stopSound();
+  if (pcm.length === 0) return;
+  const context = sharedContext();
+  void context.resume();
+  const buffer = context.createBuffer(1, pcm.length, RATE);
+  buffer.copyToChannel(pcm as Float32Array<ArrayBuffer>, 0);
+  const node = context.createBufferSource();
+  node.buffer = buffer;
+  node.connect(context.destination);
+  const mine = { context, node };
+  node.onended = () => {
+    if (playback === mine) playback = null;
+    onEnded?.();
+  };
+  playback = mine;
+  node.start();
+}
+
+let context: AudioContext | null = null;
+function sharedContext(): AudioContext {
+  context ??= new (window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+  return context;
+}
