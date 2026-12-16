@@ -65,16 +65,13 @@ export function newId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${random[0]!.toString(36)}${random[1]!.toString(36)}`;
 }
 
-export const DEFAULT_PACK_NAME = "My Sound Stickers";
-export const DEFAULT_PUBLISHER = "Me";
-
 export async function listPacks(): Promise<PackRecord[]> {
   const packs = await run<PackRecord[]>([PACKS], "readonly", (tx) => tx.objectStore(PACKS).getAll());
   return packs.sort((a, b) => a.createdAt - b.createdAt);
 }
 
 export async function createPack(name: string): Promise<PackRecord> {
-  const pack: PackRecord = { id: newId("pack"), name, publisher: DEFAULT_PUBLISHER, version: 1, createdAt: Date.now() };
+  const pack: PackRecord = { id: newId("pack"), name, publisher: t.stickers.defaultPublisher, version: 1, createdAt: Date.now() };
   await run([PACKS], "readwrite", (tx) => tx.objectStore(PACKS).put(pack));
   return pack;
 }
@@ -82,7 +79,7 @@ export async function createPack(name: string): Promise<PackRecord> {
 /** The packs, creating the first one when there is none yet. */
 export async function packsWithDefault(): Promise<PackRecord[]> {
   const packs = await listPacks();
-  return packs.length > 0 ? packs : [await createPack(DEFAULT_PACK_NAME)];
+  return packs.length > 0 ? packs : [await createPack(t.stickers.defaultPack)];
 }
 
 export async function updatePack(pack: PackRecord): Promise<PackRecord> {

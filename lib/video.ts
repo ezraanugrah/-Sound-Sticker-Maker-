@@ -36,8 +36,6 @@ function waitFor(target: EventTarget, ok: string, message: string, timeoutMs = 0
   });
 }
 
-const CANNOT_PLAY = t.video.cannotPlay;
-
 /** Opening reads only the start of a file, which takes a moment even for a large recording. */
 const OPEN_TIMEOUT_MS = 30_000;
 
@@ -51,14 +49,14 @@ export async function loadVideo(file: File): Promise<VideoSource> {
   video.muted = true;
   video.preload = "metadata";
   try {
-    const ready = waitFor(video, "loadedmetadata", CANNOT_PLAY, OPEN_TIMEOUT_MS);
+    const ready = waitFor(video, "loadedmetadata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
     video.src = url;
     await ready;
     if (!video.videoWidth || !video.videoHeight) throw new Error(t.video.noPicture);
     let duration = video.duration;
     if (!Number.isFinite(duration)) {
       // Some recordings do not store their length; seeking far ahead makes the browser work it out.
-      const known = waitFor(video, "durationchange", CANNOT_PLAY);
+      const known = waitFor(video, "durationchange", t.video.cannotPlay);
       video.currentTime = 1e7;
       await Promise.race([known, new Promise((r) => setTimeout(r, 3000))]);
       duration = video.duration;
@@ -104,7 +102,7 @@ export async function captureFrames(source: VideoSource, { start, frames, fps, c
   document.body.appendChild(video);
   const out: (ImageBitmap | null)[] = new Array(frames).fill(null);
   try {
-    const ready = waitFor(video, "loadeddata", CANNOT_PLAY, OPEN_TIMEOUT_MS);
+    const ready = waitFor(video, "loadeddata", t.video.cannotPlay, OPEN_TIMEOUT_MS);
     video.src = source.url;
     await ready;
     const canvas = document.createElement("canvas");

@@ -1,19 +1,45 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, Download, FolderOpen, Play, Plus, Save, Square } from "lucide-react";
+import { CircleAlert, CircleCheck, Download, FolderOpen, Play, Plus, Save, Square, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
 import { fileNameOf, isAndroidApp, saveFile } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
-import { createPack, DEFAULT_PACK_NAME, listStickers, newId, saveSticker, type PackRecord } from "@/lib/store";
+import { createPack, listStickers, newId, saveSticker, type PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
-import type { Draft } from "./Editor";
+import type { Draft, DraftPart } from "./Editor";
 import EmojiPicker from "./EmojiPicker";
 import { useObjectUrl } from "./hooks";
 import { Button, Card, Notice } from "./ui";
 
 const NEW_PACK = "__new__";
 const inputClass = "min-h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-[15px] outline-none transition focus:border-brand";
+
+/** One finished sticker, playing as WhatsApp will show it, with a button to hear its sound. */
+function PartView({ part, name, badge, playing, onToggle }: { part: DraftPart; name: string; badge: string | null; playing: boolean; onToggle: () => void }) {
+  const url = useObjectUrl(part.image);
+  return (
+    <div className="min-w-0">
+      <div className="relative aspect-square overflow-hidden rounded-3xl bg-black ring-1 ring-line">
+        {url && <img src={url} alt={name} data-testid="result-image" className="size-full object-cover" />}
+        {badge && <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">{badge}</span>}
+      </div>
+      {part.sound ? (
+        <Button variant="secondary" small className="mt-3 w-full" onClick={onToggle} data-testid="result-play" aria-label={badge ? `${playing ? t.result.stopSound : t.result.playSound} ${badge}` : undefined}>
+          {playing ? <Square size={15} /> : <Play size={15} />}
+          {!badge && (playing ? t.result.stopSound : t.result.playSound)}
+        </Button>
+      ) : (
+        badge && (
+          <p className="mt-3 flex min-h-10 items-center justify-center gap-1.5 text-xs text-muted">
+            <VolumeX size={14} />
+            {t.stickers.silent}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
 
 export default function ResultPanel({
   draft,
@@ -28,7 +54,8 @@ export default function ResultPanel({
   onOpenPack: (packId: string) => void;
   onAnother: () => void;
 }) {
-  const url = useObjectUrl(draft.image);
+  const { parts } = draft;
+  const many = parts.length > 1;
   const [name, setName] = useState(draft.suggestedName);
   const [emojis, setEmojis] = useState<string[]>(["😀"]);
   const [packChoice, setPackChoice] = useState(packs[0]?.id ?? NEW_PACK);
@@ -37,37 +64,47 @@ export default function ResultPanel({
   const [saved, setSaved] = useState<{ packId: string; text: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [soundPlaying, setSoundPlaying] = useState(false);
+  const [playingPart, setPlayingPart] = useState<number | null>(null);
 
   useEffect(() => stopFile, []);
 
-  const ok = draft.problems.length === 0;
+  const problems = parts.flatMap((part, index) => part.problems.map((problem) => (many ? `${t.create.part(index + 1, parts.length)}: ${problem}` : problem)));
+  const ok = problems.length === 0;
   const finalName = name.trim() || t.result.defaultName;
+  const nameOf = (index: number) => (many ? t.result.numbered(finalName, index + 1) : finalName);
 
   const save = async () => {
     setSaving(true);
     setError(null);
     try {
-      const pack = packs.find((p) => p.id === packChoice) ?? (await createPack(newPackName.trim() || DEFAULT_PACK_NAME));
+      const pack = packs.find((p) => p.id === packChoice) ?? (await createPack(newPackName.trim() || t.stickers.defaultPack));
       const existing = await listStickers(pack.id);
-      if (existing.length >= LIMITS.stickersMax) throw new Error(t.result.packFull(pack.name, LIMITS.stickersMax));
-      await saveSticker({
-        id: newId("st"),
-        packId: pack.id,
-        name: finalName,
-        emojis,
-        image: draft.image,
-        sound: draft.sound,
-        durationMs: draft.sticker.durationMs,
-        soundMs: draft.soundFacts?.durationMs ?? null,
-        createdAt: Date.now(),
-      });
+      const free = LIMITS.stickersMax - existing.length;
+      if (free <= 0) throw new Error(t.result.packFull(pack.name, LIMITS.stickersMax));
+      if (free < parts.length) throw new Error(t.result.packNoRoom(pack.name, free, parts.length));
+      const now = Date.now();
+      for (const [index, part] of parts.entries()) {
+        await saveSticker({
+          id: newId("st"),
+          packId: pack.id,
+          name: nameOf(index),
+          emojis,
+          image: part.image,
+          sound: part.sound,
+          durationMs: part.sticker.durationMs,
+          soundMs: part.soundFacts?.durationMs ?? null,
+          // A millisecond apart, so the stickers of one clip keep their order in the pack.
+          createdAt: now + index,
+        });
+      }
       // Ask the browser not to clear the collection when the device runs low on space.
       void navigator.storage?.persist?.().catch(() => false);
-      setSaved({ packId: pack.id, text: t.result.saved(pack.name, existing.length + 1, LIMITS.stickersMin) });
+      setSaved({ packId: pack.id, text: t.result.saved(pack.name, existing.length + parts.length, LIMITS.stickersMin) });
       onSaved();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : String(problem));
+      // A pack may have been created, or some of the stickers saved, before the failure.
+      onSaved();
     } finally {
       setSaving(false);
     }
@@ -76,48 +113,57 @@ export default function ResultPanel({
   const download = async () => {
     setNote(null);
     setError(null);
-    const failure = (await saveFile(draft.image, fileNameOf(finalName, "webp"))) ?? (draft.sound ? await saveFile(draft.sound, fileNameOf(finalName, "opus")) : null);
-    if (failure) setError(failure);
-    else if (isAndroidApp()) setNote(t.result.downloaded);
+    for (const [index, part] of parts.entries()) {
+      const failure = (await saveFile(part.image, fileNameOf(nameOf(index), "webp"))) ?? (part.sound ? await saveFile(part.sound, fileNameOf(nameOf(index), "opus")) : null);
+      if (failure) return setError(failure);
+    }
+    if (isAndroidApp()) setNote(t.result.downloaded);
   };
 
-  const toggleSound = () => {
-    if (!draft.sound) return;
-    if (soundPlaying) {
+  const toggleSound = (index: number) => {
+    const sound = parts[index]!.sound;
+    if (!sound) return;
+    if (playingPart === index) {
       stopFile();
-      setSoundPlaying(false);
+      setPlayingPart(null);
     } else {
-      setSoundPlaying(true);
-      playFile(draft.sound, () => setSoundPlaying(false));
+      setPlayingPart(index);
+      playFile(sound, () => setPlayingPart((current) => (current === index ? null : current)));
     }
   };
 
   return (
     <Card className="animate-pop border-brand/40">
-      <h2 className="mb-4 text-lg font-semibold">{t.result.title}</h2>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]">
-        <div className="mx-auto w-full max-w-[200px]">
-          <div className="aspect-square overflow-hidden rounded-3xl bg-black ring-1 ring-line">
-            {url && <img src={url} alt={finalName} data-testid="result-image" className="size-full object-cover" />}
-          </div>
-          {draft.sound && (
-            <Button variant="secondary" small className="mt-3 w-full" onClick={toggleSound}>
-              {soundPlaying ? <Square size={15} /> : <Play size={15} />}
-              {soundPlaying ? t.result.stopSound : t.result.playSound}
-            </Button>
-          )}
+      <h2 className="mb-4 text-lg font-semibold">{many ? t.result.titleMany(parts.length) : t.result.title}</h2>
+      <div className={`grid grid-cols-1 gap-5 ${many ? "" : "sm:grid-cols-[200px_minmax(0,1fr)]"}`}>
+        <div className={many ? "mx-auto grid w-full max-w-[560px] grid-cols-3 gap-2 sm:gap-3" : "mx-auto w-full max-w-[200px]"}>
+          {parts.map((part, index) => (
+            <PartView
+              key={index}
+              part={part}
+              name={nameOf(index)}
+              badge={many ? `${index + 1}/${parts.length}` : null}
+              playing={playingPart === index}
+              onToggle={() => toggleSound(index)}
+            />
+          ))}
         </div>
 
         <div className="grid grid-cols-1 content-start gap-4">
           <dl className="grid grid-cols-1 gap-2 text-sm" data-testid="result-facts">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">{t.result.sticker}</dt>
-              <dd className="text-right tabular-nums">{t.result.stickerFacts(draft.sticker)}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">{t.result.sound}</dt>
-              <dd className="text-right tabular-nums">{draft.soundFacts ? t.result.soundFacts(draft.soundFacts) : t.result.noSound}</dd>
-            </div>
+            {parts.map((part, index) => (
+              <div key={index} className={many ? "grid grid-cols-1 gap-1 border-b border-line pb-2 last:border-b-0 last:pb-0" : "grid grid-cols-1 gap-2"} data-testid="result-part">
+                {many && <p className="font-semibold">{t.create.part(index + 1, parts.length)}</p>}
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">{t.result.sticker}</dt>
+                  <dd className="text-right tabular-nums">{t.result.stickerFacts(part.sticker)}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-muted">{t.result.sound}</dt>
+                  <dd className="text-right tabular-nums">{part.soundFacts ? t.result.soundFacts(part.soundFacts) : t.result.noSound}</dd>
+                </div>
+              </div>
+            ))}
           </dl>
 
           {ok ? (
@@ -132,19 +178,19 @@ export default function ResultPanel({
                 {t.result.refused}
               </p>
               <ul className="list-disc pl-5">
-                {draft.problems.map((problem) => (
+                {problems.map((problem) => (
                   <li key={problem}>{problem}</li>
                 ))}
               </ul>
             </Notice>
           )}
-          {draft.lowQuality && <Notice tone="warn">{t.result.lowQuality}</Notice>}
+          {parts.some((part) => part.lowQuality) && <Notice tone="warn" testId="result-low-quality">{t.result.lowQuality}</Notice>}
 
           {saved ? (
             <div className="grid grid-cols-1 gap-3">
-              <Notice tone="success">{saved.text}</Notice>
+              <Notice tone="success" testId="result-saved">{saved.text}</Notice>
               <div className="flex flex-wrap gap-2">
-                <Button className="flex-1" onClick={() => onOpenPack(saved.packId)}>
+                <Button className="flex-1" onClick={() => onOpenPack(saved.packId)} data-testid="open-pack">
                   <FolderOpen size={18} />
                   {t.result.openPack}
                 </Button>
@@ -157,11 +203,14 @@ export default function ResultPanel({
           ) : (
             <div className="grid grid-cols-1 gap-4">
               <label className="grid grid-cols-1 gap-1.5 text-sm">
-                <span className="text-muted">{t.result.name}</span>
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-muted">{t.result.name}</span>
+                  {many && <span className="text-xs text-muted">{t.result.nameMany}</span>}
+                </span>
                 <input className={inputClass} value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
               </label>
               <div className="grid grid-cols-1 gap-1.5 text-sm">
-                <span className="flex items-baseline justify-between gap-3">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="text-muted">{t.result.emoji}</span>
                   <span className="text-xs text-muted">{t.result.emojiHint}</span>
                 </span>
@@ -184,9 +233,9 @@ export default function ResultPanel({
               <div className="flex flex-wrap gap-2">
                 <Button className="flex-1" disabled={!ok || saving} onClick={save} data-testid="save">
                   <Save size={18} />
-                  {saving ? t.result.saving : t.result.save}
+                  {saving ? t.result.saving : many ? t.result.saveMany(parts.length) : t.result.save}
                 </Button>
-                <Button variant="secondary" onClick={download}>
+                <Button variant="secondary" onClick={download} data-testid="download">
                   <Download size={18} />
                   {t.result.download}
                 </Button>
@@ -194,7 +243,7 @@ export default function ResultPanel({
             </div>
           )}
           {note && <Notice tone="success">{note}</Notice>}
-          {error && <Notice tone="error">{error}</Notice>}
+          {error && <Notice tone="error" testId="result-error">{error}</Notice>}
         </div>
       </div>
     </Card>

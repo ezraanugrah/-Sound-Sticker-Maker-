@@ -2,6 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
+import { t } from "@/lib/strings";
 import { formatTime, SliderRow } from "./ui";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -20,6 +21,7 @@ export default function ClipPicker({
   maxLength,
   onChange,
   background,
+  testId,
 }: {
   name: string;
   duration: number;
@@ -29,6 +31,8 @@ export default function ClipPicker({
   maxLength: number;
   onChange: (start: number, length: number) => void;
   background?: ReactNode;
+  /** Lets automated tests find the controls whatever language is shown. */
+  testId?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const grab = useRef<number | null>(null);
@@ -69,12 +73,13 @@ export default function ClipPicker({
         {background}
         <div
           role="slider"
+          data-testid={testId ? `${testId}-start` : undefined}
           tabIndex={0}
-          aria-label={`${name} start`}
+          aria-label={t.clip.start(name)}
           aria-valuemin={0}
           aria-valuemax={Math.max(0, round(duration - length))}
           aria-valuenow={start}
-          aria-valuetext={`${formatTime(start)} to ${formatTime(start + length)}`}
+          aria-valuetext={t.clip.range(formatTime(start), formatTime(start + length))}
           className="absolute inset-y-0 cursor-grab rounded-xl border-2 border-brand bg-brand/25 active:cursor-grabbing"
           style={{ left: `${(start / duration) * 100}%`, width: `max(14px, ${(length / duration) * 100}%)` }}
           onKeyDown={(event) => {
@@ -93,13 +98,13 @@ export default function ClipPicker({
       </div>
 
       <div className="mt-2 flex items-center justify-between gap-3">
-        <span className="text-sm text-muted">Starts at</span>
+        <span className="text-sm text-muted">{t.clip.startsAt}</span>
         <div className="flex items-center gap-1">
-          <button type="button" aria-label={`${name}: start 0.1 second earlier`} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start - 0.1)}>
+          <button type="button" aria-label={t.clip.earlier(name)} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start - 0.1)}>
             <Minus size={16} />
           </button>
           <span className="w-16 text-center text-sm font-semibold tabular-nums">{formatTime(start)}</span>
-          <button type="button" aria-label={`${name}: start 0.1 second later`} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start + 0.1)}>
+          <button type="button" aria-label={t.clip.later(name)} className="grid size-10 place-items-center rounded-xl bg-surface-2 hover:bg-line" onClick={() => move(start + 0.1)}>
             <Plus size={16} />
           </button>
         </div>
@@ -107,9 +112,10 @@ export default function ClipPicker({
 
       <div className="mt-1">
         <SliderRow
-          label="Length"
+          testId={testId ? `${testId}-length` : undefined}
+          label={t.clip.length}
           value={length}
-          display={`${length.toFixed(1)} s`}
+          display={t.common.seconds(length)}
           min={shortest}
           max={longest}
           step={0.1}

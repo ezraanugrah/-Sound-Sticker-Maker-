@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ShieldCheck } from "lucide-react";
+import { Languages, ShieldCheck } from "lucide-react";
 import { canEncodeOpus } from "@/lib/audio";
 import { isAndroidApp } from "@/lib/bridge";
 import { canEncodeWebp } from "@/lib/sticker";
 import { countStickers, packsWithDefault, type PackRecord } from "@/lib/store";
-import { t } from "@/lib/strings";
+import { LANGUAGES, preferredLanguage, rememberLanguage, setLanguage, t, type Language } from "@/lib/strings";
 import Collection from "./Collection";
 import Editor from "./Editor";
 import { Notice } from "./ui";
@@ -29,6 +29,8 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab]);
+  // Unknown until the page runs on the device: the saved choice and the device's language are only readable there.
+  const [language, setShownLanguage] = useState<Language | null>(null);
   const [platform, setPlatform] = useState<"web" | "android" | null>(null);
   const [support, setSupport] = useState({ webp: true, opus: true });
   const [packs, setPacks] = useState<PackRecord[]>([]);
@@ -47,13 +49,22 @@ export default function App() {
     }
   }, []);
 
+  const showLanguage = useCallback((next: Language) => {
+    setLanguage(next);
+    document.documentElement.lang = next;
+    // Every part of the screen is drawn again from here down, so all of it changes language at once.
+    setShownLanguage(next);
+  }, []);
+
   useEffect(() => {
+    // Before anything is created, so the first pack gets its name in the right language.
+    showLanguage(preferredLanguage());
     setPlatform(isAndroidApp() ? "android" : "web");
     const webp = canEncodeWebp();
     setSupport({ webp, opus: true });
     void canEncodeOpus().then((opus) => setSupport({ webp, opus }));
     void refresh();
-  }, [refresh]);
+  }, [refresh, showLanguage]);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "create", label: t.tabs.create },
@@ -67,7 +78,7 @@ export default function App() {
           <Logo />
           <h1 className="whitespace-nowrap text-[17px] font-bold tracking-tight">{t.appName}</h1>
         </div>
-        <nav className="flex rounded-2xl bg-surface p-1" aria-label={t.appName}>
+        <nav className={`flex rounded-2xl bg-surface p-1 ${language ? "" : "invisible"}`} aria-label={t.appName}>
           {tabs.map((item) => (
             <button
               key={item.id}
@@ -83,7 +94,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="flex-1 pt-2">
+      <main className={`flex-1 pt-2 ${language ? "" : "invisible"}`}>
         {storageBroken && <Notice tone="warn" className="mb-4">{t.unsupported.storage}</Notice>}
         <div className={tab === "create" ? "" : "hidden"}>
           <Editor
@@ -104,9 +115,30 @@ export default function App() {
         )}
       </main>
 
-      <footer className="mt-8 flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-muted">
-        <ShieldCheck size={14} className="mt-0.5 flex-none text-success" />
-        <p>{t.footer}</p>
+      <footer className={`mt-8 grid grid-cols-1 justify-items-center gap-2 text-xs text-muted ${language ? "" : "invisible"}`}>
+        <div className="flex items-start justify-center gap-2 text-center leading-relaxed">
+          <ShieldCheck size={14} className="mt-0.5 flex-none text-success" />
+          <p>{t.footer}</p>
+        </div>
+        <div className="flex items-center gap-1" role="group" aria-label={t.language}>
+          <Languages size={14} className="mr-1 flex-none" aria-hidden />
+          {(Object.keys(LANGUAGES) as Language[]).map((code) => (
+            <button
+              key={code}
+              type="button"
+              lang={code}
+              aria-pressed={language === code}
+              data-testid={`language-${code}`}
+              onClick={() => {
+                rememberLanguage(code);
+                showLanguage(code);
+              }}
+              className={`min-h-10 rounded-xl px-3 text-sm font-semibold transition ${language === code ? "bg-surface text-fg" : "hover:text-fg"}`}
+            >
+              {LANGUAGES[code].name}
+            </button>
+          ))}
+        </div>
       </footer>
     </div>
   );
