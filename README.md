@@ -6,13 +6,13 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | Website 1.1.2 (16 Desember 2026). APK terakhir yang diterbitkan: 1.0.1 |
+| Versi | Website 1.1.2 (16 Desember 2026). Aplikasi Android 1.1.2 (17 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
 > - Membuat stiker dan suaranya **sudah teruji**: file hasil diperiksa dengan alat terpisah dan lolos semua aturan WhatsApp.
-> - Aplikasi Android **sudah dijalankan di emulator Android 14**: memilih video dan suara, membuat stiker, menyimpan, dan mengunduh semuanya berfungsi.
-> - **Versi 1.1.0 sampai 1.1.2 hanya diuji di browser komputer** (Chromium). Alur 30 detik menjadi 3 stiker belum dijalankan di aplikasi Android, dan APK-nya tidak diterbitkan: aplikasi Android yang bisa diunduh masih 1.0.1, berbahasa Inggris, dan belum punya fitur itu.
+> - **Untuk memasukkan stiker ke WhatsApp, pakai aplikasi Android.** Stiker yang dibuat di website hanya tersimpan di browser itu. WhatsApp hanya menerima paket stiker bersuara dari aplikasi yang terpasang di ponsel; membagikan file stikernya lewat menu Bagikan tidak menghasilkan stiker bersuara.
+> - Aplikasi Android 1.1.2 **sudah dijalankan di emulator Android 14**: memilih video dan suara, klip 30 detik menjadi 3 stiker bersuara, menyimpan ke paket, dan panel ekspor ke WhatsApp tampil. Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek.
 > - **Mengekspor ke WhatsApp belum terbukti di ponsel nyata.** Jalurnya dibangun persis mengikuti mekanisme resmi WhatsApp dan lolos uji otomatis, tetapi belum ada yang mencobanya di ponsel dengan WhatsApp asli. Cara mengujinya ada di [docs/TESTING.md](docs/TESTING.md), bagian 4.5.
 > - WhatsApp masih mengaktifkan fitur suara stiker secara bertahap. Di sebagian ponsel, stiker bisa masuk tanpa suaranya walaupun aplikasinya benar.
 
@@ -122,7 +122,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama; APK-nya tidak diterbitkan |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026 |
 
 ## Prinsip proyek
 

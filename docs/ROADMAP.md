@@ -23,7 +23,7 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | 2 | UI/UX | sedang | Selesai 16 Des 2026 (langsung sebagai aplikasi jadi, bukan halaman contoh) |
 | 3 | Development | besar | Selesai 16 Des 2026: M1 sampai M9 |
 | 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai; **enam bukti WhatsApp di ponsel nyata belum** |
-| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama. Website 1.1.0 (klip 30 detik menjadi 3 stiker, Bahasa Indonesia, layar lebih sederhana) juga di hari yang sama; APK 1.1.0 tidak diterbitkan |
+| 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama. Website 1.1.0 (klip 30 detik menjadi 3 stiker, Bahasa Indonesia, layar lebih sederhana) juga di hari yang sama, disusul website 1.1.1 dan 1.1.2; APK-nya tidak diterbitkan. APK 1.1.2 diterbitkan 17 Des 2026 supaya stiker bisa diekspor ke WhatsApp |
 
 ## Phase 1 — Research & Planning
 

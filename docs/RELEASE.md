@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website: 1.1.2, 16 Desember 2026. APK: 1.0.1, 16 Desember 2026 |
+| Versi terakhir | Website: 1.1.2, 16 Desember 2026. APK: 1.1.2, 17 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,23 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### APK 1.1.2 — 17 Desember 2026
+
+Pemilik proyek mencoba website 1.1.2 di ponselnya: stiker bersuara berhasil dibuat, tetapi "hanya tersimpan di Sound Sticker Maker", tidak bisa dibagikan ke WhatsApp, dan bila dibagikan "malahan kosong yang terkirim". Itu batas website, bukan kesalahan stikernya: WhatsApp hanya menerima paket stiker bersuara dari aplikasi yang terpasang di ponsel ([TECHNICAL_FEASIBILITY.md](TECHNICAL_FEASIBILITY.md), bagian 4). Atas permintaan pemilik proyek ("coba update, jika sudah jangan lupa di push ya"), APK 1.1.2 diterbitkan supaya stiker bisa diekspor ke WhatsApp dari aplikasinya.
+
+| | |
+|---|---|
+| File | `sound-sticker-maker-1.1.2.apk` (3,9 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `e1f4c14a05faa0c25d2ca8d7a5148f7641001de7c5e288b16b1f4c1be8334166` |
+| Isi | Sama persis dengan website 1.1.2 (nama file bagian situs di dalam APK sama dengan `out/`). Tidak ada perubahan kode |
+| Izin yang diminta | Tidak ada. Aplikasi tidak bisa memakai internet |
+
+Dibanding APK 1.0.1, aplikasi kini membawa semua perubahan website 1.1.0 sampai 1.1.2: bahasa Indonesia saja, layar sederhana, klip sampai 30 detik menjadi 3 stiker, video dibaca dari isinya, dan gambar diambil dari pratinjau. Stiker yang dibuat di website tidak ikut pindah ke aplikasi.
+
+Diuji di emulator Android 14 sebelum diterbitkan: dipasang di atas 1.0.1; satu stiker bersuara dari video 8 detik, lalu klip 30 detik yang menjadi 3 stiker bersuara, semuanya "Lolos aturan WhatsApp" (439 sampai 449 KB); keempatnya tersimpan di satu paket dan panel **Ekspor ke WhatsApp** tampil ([TESTING.md](TESTING.md), bagian 6.9).
+
+**Belum terbukti:** WhatsApp di ponsel nyata menerima paket dan memutar suaranya ([TESTING.md](TESTING.md), bagian 4.5 dan 7).
 
 ### 1.1.2 — 16 Desember 2026 (website saja)
 
