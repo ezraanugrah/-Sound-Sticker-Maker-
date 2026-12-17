@@ -22,7 +22,7 @@ Roadmap ini mengikuti rekomendasi di [ARCHITECTURE.md](ARCHITECTURE.md): editor 
 | 1b | Bukti jalur ekspor di ponsel nyata | kecil | Aplikasi uji siap dan berjalan di emulator Android 14; **hasil uji di ponsel pemilik proyek belum ada** |
 | 2 | UI/UX | sedang | Selesai 16 Des 2026 (langsung sebagai aplikasi jadi, bukan halaman contoh) |
 | 3 | Development | besar | Selesai 16 Des 2026: M1 sampai M9 |
-| 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai; **enam bukti WhatsApp di ponsel nyata belum** |
+| 4 | Testing | sedang | Uji otomatis, uji browser, dan uji emulator selesai. Di ponsel pemilik proyek (17 Des 2026, APK 1.1.5): stiker masuk ke WhatsApp dan suaranya berbunyi; **empat bukti lain belum dilaporkan** |
 | 5 | Release | kecil | Versi 1.0.0 dirilis 16 Des 2026: website dan APK. Versi 1.0.1 (batas file video 50 MB) menyusul di hari yang sama. Website 1.1.0 (klip 30 detik menjadi 3 stiker, Bahasa Indonesia, layar lebih sederhana) juga di hari yang sama, disusul website 1.1.1 dan 1.1.2; APK-nya tidak diterbitkan. APK 1.1.2 diterbitkan 17 Des 2026 supaya stiker bisa diekspor ke WhatsApp; 1.1.3 sampai 1.1.5 menyusul di hari yang sama (1.1.5: 1 stiker dipercepat, klip paling panjang 25 detik) |
 
 ## Phase 1 — Research & Planning

@@ -13,7 +13,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 > - Membuat stiker dan suaranya **sudah teruji**: file hasil diperiksa dengan alat terpisah dan lolos semua aturan WhatsApp.
 > - **Untuk memasukkan stiker ke WhatsApp, pakai aplikasi Android.** Stiker yang dibuat di website hanya tersimpan di browser itu. WhatsApp hanya menerima paket stiker bersuara dari aplikasi yang terpasang di ponsel; membagikan file stikernya lewat menu Bagikan tidak menghasilkan stiker bersuara.
 > - Aplikasi Android 1.1.2 **sudah dijalankan di emulator Android 14**: memilih video dan suara, klip 30 detik menjadi 3 stiker bersuara, menyimpan ke paket, dan panel ekspor ke WhatsApp tampil. Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek.
-> - **Mengekspor ke WhatsApp belum terbukti di ponsel nyata.** Jalurnya dibangun persis mengikuti mekanisme resmi WhatsApp dan lolos uji otomatis, tetapi belum ada yang mencobanya di ponsel dengan WhatsApp asli. Cara mengujinya ada di [docs/TESTING.md](docs/TESTING.md), bagian 4.5.
+> - **Mengekspor ke WhatsApp sudah berhasil di ponsel nyata.** Pada 17 Desember 2026, dengan aplikasi Android 1.1.5 di ponsel pemilik proyek, stiker masuk ke WhatsApp dan suaranya berbunyi ([docs/TESTING.md](docs/TESTING.md), bagian 4.3). Belum dilaporkan: mengirim stikernya ke orang lain, dan apakah penerima mendengar suaranya.
 > - WhatsApp masih mengaktifkan fitur suara stiker secara bertahap. Di sebagian ponsel, stiker bisa masuk tanpa suaranya walaupun aplikasinya benar.
 
 ## Cara pakai
@@ -121,10 +121,10 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | Phase | Isi | Status |
 |---|---|---|
 | 1 | Riset dan perencanaan | Selesai |
-| 1b | Bukti jalur ekspor di ponsel nyata | Aplikasi uji siap; **hasil uji ponsel belum ada** |
+| 1b | Bukti jalur ekspor di ponsel nyata | Terbukti dengan aplikasi yang dirilis: 17 Desember 2026, APK 1.1.5 di ponsel pemilik proyek, stiker masuk ke WhatsApp dan suaranya berbunyi |
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
-| 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
+| 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai. Di ponsel nyata: ekspor ke WhatsApp berhasil dan suara berbunyi; **mengirim ke orang lain belum dilaporkan** |
 | 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3, lalu versi 1.1.4 dan 1.1.5 (website dan APK) di hari yang sama |
 
 ## Prinsip proyek
