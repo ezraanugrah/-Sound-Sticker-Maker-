@@ -561,7 +561,7 @@ Aturan WhatsApp dibaca ulang dari kode resminya (`StickerPackValidator.java` di 
 | Tanda tangan dan izin APK | Sertifikat SHA-256 `6c9658…9d2e`, sama; tanpa izin |
 | Emulator Android 14: APK 1.1.4 dipasang di atas 1.1.2, ditambah paket kosong buatan sendiri bernama `com.whatsapp` (versi 2.26.48.78, tanpa kode) hanya supaya tombol ekspor tampil. **Ini bukan WhatsApp** | Paket "Stiker Suaraku" dikurangi menjadi 1 stiker. Panel ekspor menampilkan kalimat tentang salinan dan tombol **Ekspor ke WhatsApp** aktif |
 | Ketuk Ekspor ke WhatsApp | Pemeriksaan sisi Android lolos (tidak ada "Paket tidak dikirim"). Lalu "WhatsApp tidak bisa dibuka.", seperti seharusnya untuk paket tiruan tanpa layar |
-| Isi penyedia data, dibaca dengan `adb root` dan `content query`, seperti yang akan dibaca WhatsApp | 3 baris: `st_…​.webp`, `st_…-2.webp`, `st_…-3.webp`, masing-masing dengan suaranya sendiri (`.opus`, `-2.opus`, `-3.opus`). Berkas salinan terbaca lewat penyedia: gambar 471.754 byte (sama dengan aslinya), suara 30.998 byte |
+| Isi penyedia data, dibaca dengan `adb root` dan `content query`, seperti yang akan dibaca WhatsApp | 3 baris: `st_….webp`, `st_…-2.webp`, `st_…-3.webp`, masing-masing dengan suaranya sendiri (`.opus`, `-2.opus`, `-3.opus`). Berkas salinan terbaca lewat penyedia: gambar 471.754 byte (sama dengan aslinya), suara 30.998 byte |
 
 Belum diuji: apakah WhatsApp sungguhan menerima paket dengan salinan dan bagaimana ia menampilkannya (bisa jadi tiga stiker yang sama terlihat di panel stikernya).
 
