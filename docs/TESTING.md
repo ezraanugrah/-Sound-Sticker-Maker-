@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 |
+| Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.4) |
 | Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 juga di emulator Android (6.9). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
@@ -549,6 +549,21 @@ Diuji di Chromium di komputer dengan hasil build, layar 375 × 812:
 | Lebar halaman | Tidak melebihi 375 px |
 
 Petunjuk ini sengaja tidak tampil di aplikasi Android, yang punya tombol Ekspor ke WhatsApp. Belum diuji: menu tekan-lama di Chrome ponsel sungguhan.
+
+### 6.11 Versi 1.1.4: paket berisi 1 atau 2 stiker (17 Des 2026)
+
+Aturan WhatsApp dibaca ulang dari kode resminya (`StickerPackValidator.java` di github.com/WhatsApp/stickers, 17 Des 2026): `STICKER_SIZE_MIN = 3`, `STICKER_SIZE_MAX = 30`, dan tidak ada pemeriksaan stiker kembar. Pemeriksaan aplikasi sendiri di sisi Android (`PackChecks.kt`, 3 sampai 30) sengaja tidak diubah: ia memastikan paket yang sudah digenapkan memang berisi 3.
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 42 uji lolos (5 uji baru untuk `lib/packfill.ts`: 1 → A A A, 2 → A B A, 3 dan 30 tanpa salinan, paket kosong, nama file lolos aturan nama sisi Android) |
+| Uji unit Android | 43 uji lolos |
+| Tanda tangan dan izin APK | Sertifikat SHA-256 `6c9658…9d2e`, sama; tanpa izin |
+| Emulator Android 14: APK 1.1.4 dipasang di atas 1.1.2, ditambah paket kosong buatan sendiri bernama `com.whatsapp` (versi 2.26.48.78, tanpa kode) hanya supaya tombol ekspor tampil. **Ini bukan WhatsApp** | Paket "Stiker Suaraku" dikurangi menjadi 1 stiker. Panel ekspor menampilkan kalimat tentang salinan dan tombol **Ekspor ke WhatsApp** aktif |
+| Ketuk Ekspor ke WhatsApp | Pemeriksaan sisi Android lolos (tidak ada "Paket tidak dikirim"). Lalu "WhatsApp tidak bisa dibuka.", seperti seharusnya untuk paket tiruan tanpa layar |
+| Isi penyedia data, dibaca dengan `adb root` dan `content query`, seperti yang akan dibaca WhatsApp | 3 baris: `st_….webp`, `st_…-2.webp`, `st_…-3.webp`, masing-masing dengan suaranya sendiri (`.opus`, `-2.opus`, `-3.opus`). Berkas salinan terbaca lewat penyedia: gambar 471.754 byte (sama dengan aslinya), suara 30.998 byte |
+
+Belum diuji: apakah WhatsApp sungguhan menerima paket dengan salinan dan bagaimana ia menampilkannya (bisa jadi tiga stiker yang sama terlihat di panel stikernya).
 
 ## 7. Yang belum diuji
 

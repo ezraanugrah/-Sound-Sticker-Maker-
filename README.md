@@ -6,7 +6,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | Website 1.1.3 (17 Desember 2026). Aplikasi Android 1.1.2 (17 Desember 2026) |
+| Versi | Website dan aplikasi Android 1.1.4 (17 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
@@ -23,7 +23,7 @@ Aplikasinya berbahasa Indonesia.
 1. **Buat**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
 2. Pilih suara: file audio, atau file video yang suaranya ingin dipakai. Suara asli video stikernya tidak pernah dipakai.
 3. Tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
-4. **Simpan Stiker** menyimpannya ke sebuah paket. WhatsApp meminta paling sedikit 3 stiker per paket.
+4. **Simpan Stiker** menyimpannya ke sebuah paket. Berapa pun jumlahnya (1 sampai 30) bisa dikirim: WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi paket berisi 1 atau 2 stiker dikirim bersama salinannya sampai genap 3.
 5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**.
 
 **Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 30 detik tidak mungkin dibuat. Klip sampai 30 detik dibagi otomatis menjadi 2 atau 3 stiker berurutan (masing-masing paling lama 10 detik) yang membawa potongan suaranya sendiri, untuk dikirim satu per satu.
@@ -49,7 +49,7 @@ Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; 
 |---|---|
 | Stiker | Animated WebP 512 × 512, paling besar 500 KB, paling lama 10 detik |
 | Suara | Ogg Opus (`.opus`), paling besar 256 KB, paling lama 10 detik |
-| Pack | 3 sampai 30 stiker |
+| Pack | 3 sampai 30 stiker (paket 1 atau 2 stiker digenapkan dengan salinannya) |
 | WhatsApp | Versi 2.26.48.10 atau lebih baru untuk suara |
 
 Suara adalah file terpisah yang ditautkan ke stikernya di dalam pack. File Animated WebP sendiri tidak berisi audio.
@@ -122,7 +122,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3 di hari yang sama |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3 dan versi 1.1.4 (website dan APK) di hari yang sama |
 
 ## Prinsip proyek
 

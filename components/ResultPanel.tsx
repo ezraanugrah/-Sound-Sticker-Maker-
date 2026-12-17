@@ -99,7 +99,7 @@ export default function ResultPanel({
       }
       // Ask the browser not to clear the collection when the device runs low on space.
       void navigator.storage?.persist?.().catch(() => false);
-      setSaved({ packId: pack.id, text: t.result.saved(pack.name, existing.length + parts.length, LIMITS.stickersMin) });
+      setSaved({ packId: pack.id, text: t.result.saved(pack.name, existing.length + parts.length) });
       onSaved();
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : String(problem));

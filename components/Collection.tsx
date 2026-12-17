@@ -151,6 +151,7 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
         {apps === null && <p className="text-sm text-muted">{t.export.checking}</p>}
         {apps !== null && installed.length === 0 && <Notice tone="warn">{t.export.notInstalled}</Notice>}
         {blocker && installed.length > 0 && <Notice>{blocker}</Notice>}
+        {!blocker && installed.length > 0 && stickers.length < LIMITS.stickersMin && <Notice testId="export-padded">{t.export.padded}</Notice>}
         {installed.map((app) => {
           const state = added[app.package];
           const changed = state === true && pack.sentVersion !== pack.version;
@@ -297,7 +298,6 @@ export default function Collection({
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-muted" data-testid="pack-count">
                 {t.stickers.count(stickers.length)}
-                {stickers.length < LIMITS.stickersMin ? ` · ${t.export.need(LIMITS.stickersMin - stickers.length, LIMITS.stickersMin)}` : ""}
               </p>
               <ConfirmButton
                 icon={false}
