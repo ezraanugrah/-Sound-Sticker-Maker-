@@ -66,7 +66,7 @@ Permintaan pemilik proyek: "tolong juga untuk durasi stikernya tambahkan menjadi
 | File | `sound-sticker-maker-1.1.5.apk` (3,9 MB), ditandatangani dengan kunci yang sama |
 | SHA-256 file | `9bf78cce45670d3d7be3cea49d6c26b2cb92d87138b410cc46a67d124c1b0a76` |
 
-Hasil uji: [TESTING.md](TESTING.md), bagian 6.12. **Belum terbukti:** stiker dipercepat dan klip 25 detik di ponsel nyata dan di WhatsApp sungguhan.
+Hasil uji: [TESTING.md](TESTING.md), bagian 6.12. **Di ponsel pemilik proyek (17 Des 2026):** stiker dari aplikasi 1.1.5 masuk ke WhatsApp dan suaranya berbunyi ([TESTING.md](TESTING.md), bagian 4.3). Belum dilaporkan: jenis stiker yang dicoba (berurutan atau dipercepat), mengirimnya ke orang lain, dan apakah penerima mendengar suaranya.
 
 ### 1.1.4 — 17 Desember 2026 (website dan APK)
 

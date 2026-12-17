@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.5) |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
 
 ## 1. Prinsip
 
@@ -152,7 +152,7 @@ Bukti berupa rekaman layar atau tangkapan layar dari ponsel, disimpan bersama ca
 
 | Tanggal | Ponsel | Android | WhatsApp | Uji | Hasil | Bukti | Catatan |
 |---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| 17 Des 2026 | Ponsel Android pemilik proyek (merek dan model tidak dilaporkan) | Tidak dilaporkan | Tidak dicek ulang; pada 16 Des 2026 pemilik proyek memakai 2.26.48.78 | APK 1.1.5 dari halaman Releases, dipasang di ponselnya; stiker dibuat di aplikasi lalu **Ekspor ke WhatsApp** | **Berhasil.** Atas pertanyaan "apakah stikernya masuk ke WhatsApp dan suaranya berbunyi?", jawabannya: "Sudah, berhasil". Jadi bukti 1 (masuk ke WhatsApp) dan bukti 4 (suara pilihan berbunyi) | Laporan di chat, tanpa tangkapan layar atau rekaman | Tidak dilaporkan: jenis stiker yang dicoba (satu, berurutan, atau dipercepat), jumlah stiker di paket, bukti 2, 3, 5, dan 6 |
 
 ### 4.4 Uji Phase 1b: aplikasi uji ekspor
 
@@ -203,7 +203,7 @@ Bila bisa, rekam layar saat langkah 6 dan 7.
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
-Belum ada hasil. Uji ini menunggu ponsel pemilik proyek.
+Aplikasi uji ini tidak dijalankan di ponsel. Jalur yang sama kemudian terbukti dengan aplikasi yang dirilis: hasilnya di 4.3.
 
 **Yang sudah diperiksa di Mac sebelum APK diserahkan (16 Des 2026)**
 
@@ -233,7 +233,7 @@ Inilah uji yang menentukan. Butuh ponsel Android 8 atau lebih baru dengan WhatsA
 4. Jalankan enam bukti di 4.1 dan catat di formulir 4.3.
 5. Bila WhatsApp menolak, aplikasi menampilkan alasan dari WhatsApp apa adanya. Salin teks itu ke catatan, bersama isi **Yang sudah dibaca WhatsApp** di bawah tombol ekspor.
 
-Sampai langkah ini dijalankan, belum ada satu pun bukti bahwa WhatsApp menerima pack buatan aplikasi ini.
+Hasil pertama ada di 4.3: pada 17 Des 2026, dengan APK 1.1.5 di ponsel pemilik proyek, stiker masuk ke WhatsApp dan suaranya berbunyi.
 
 ## 5. Yang belum diuji pada Phase 1
 
@@ -592,8 +592,8 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 
 | No | Yang belum diuji | Mengapa belum |
 |---|---|---|
-| 1 | **Enam bukti WhatsApp di ponsel nyata** (4.1): pack masuk, stiker bergerak, suara asli tidak terdengar, suara pilihan berbunyi, stiker terkirim, penerima bisa memutar suara | Butuh ponsel dan akun WhatsApp sungguhan. Langkahnya ada di 4.5 |
-| 2 | Tombol **Ekspor ke WhatsApp** dari ketukan sampai jawaban WhatsApp | Tombol hanya muncul bila WhatsApp terpasang. Yang sudah diuji: panggilan di baliknya (6.4 b) dan logikanya dengan jawaban karangan (6.3) |
+| 1 | **Empat dari enam bukti WhatsApp di ponsel nyata** (4.1): stiker bergerak, suara asli tidak terdengar, stiker terkirim, penerima bisa memutar suara | Pemilik proyek melaporkan bukti 1 (masuk ke WhatsApp) dan 4 (suara berbunyi) berhasil (4.3). Yang lain belum dilaporkan |
+| 2 | **Ekspor ke WhatsApp** yang ditolak atau dibatalkan di ponsel nyata | Ekspor yang berhasil sudah terjadi di ponsel pemilik proyek (4.3). Jalur gagal hanya diuji dengan jawaban karangan (6.3) |
 | 3 | WhatsApp Business, dan WhatsApp versi di bawah 2.26.48.10 | Sama dengan nomor 1. Laporan pengguna lain menyebut WhatsApp Business masih menolak pack bersuara |
 | 4 | Kecepatan dan pemakaian memori di ponsel nyata, terutama ponsel dengan memori kecil | Tidak ada ponsel yang tersambung. Di browser komputer, video 4K 5 detik selesai dalam 9 detik |
 | 5 | Apakah suara benar-benar terdengar di aplikasi Android | Emulator berjalan tanpa keluaran suara. File suaranya sudah diperiksa di luar emulator |
@@ -604,6 +604,6 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
 | 11 | Lamanya dan pemakaian memori saat membuat 3 stiker dari klip 30 detik di ponsel, dan versi 1.1.2 di aplikasi Android di ponsel | Di website 1.1.2, ponsel pemilik proyek sudah berhasil membuat stiker bersuara (laporannya di 6.9); angka waktu dan memori tidak dilaporkan. Aplikasi Android 1.1.2 baru dijalankan di emulator |
 | 12 | Pesan Indonesia dari sisi Android saat ekspor (jawaban WhatsApp: ditambahkan, dibatalkan, ditolak) | Butuh WhatsApp. Layar sederhana dan pembuatan stiker di aplikasi 1.1.2 sudah diuji di emulator (6.9) |
-| 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
-| 14 | Stiker dipercepat (1.1.5) dari video ponsel sungguhan: geraknya, dan apakah WhatsApp memutarnya dengan lancar | Diuji di browser dan emulator dengan video buatan ffmpeg (6.12) |
+| 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Ekspor berhasil di ponsel (4.3), tetapi tidak dilaporkan jenis stiker mana yang dicoba |
+| 14 | Stiker dipercepat (1.1.5) dari video ponsel sungguhan: geraknya, dan apakah WhatsApp memutarnya dengan lancar | Diuji di browser dan emulator dengan video buatan ffmpeg (6.12). Ekspor berhasil di ponsel (4.3), tetapi tidak dilaporkan jenis stiker mana yang dicoba |
 
