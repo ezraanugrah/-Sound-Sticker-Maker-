@@ -1,11 +1,14 @@
 import { TARGETS } from "./limits";
 import { opusHead, writeOggOpus } from "./ogg";
 import { t } from "./strings";
+import { soundFileProblem } from "./validate";
 
 const RATE = TARGETS.sampleRate;
-/** Decoding keeps the whole file in memory, so very long recordings are refused instead of crashing the tab. */
+/**
+ * Decoding keeps the whole file in memory, so very long recordings are refused instead of crashing the tab. This is
+ * not a rule chosen for the user: 20 minutes already take several hundred megabytes once decoded.
+ */
 const MAX_AUDIO_MINUTES = 20;
-const MAX_AUDIO_MB = 200;
 
 export type AudioSource = { name: string; duration: number; samples: Float32Array };
 
@@ -27,7 +30,8 @@ function audioLength(file: File): Promise<number | null> {
 
 /** Opens an audio file as one channel at 48 kHz. The file is only read on this device. */
 export async function loadAudio(file: File): Promise<AudioSource> {
-  if (file.size > MAX_AUDIO_MB * 1024 * 1024) throw new Error(t.sound.tooBig(MAX_AUDIO_MB));
+  const sizeProblem = soundFileProblem(file.size);
+  if (sizeProblem) throw new Error(sizeProblem);
   const length = await audioLength(file);
   if (length !== null && length > MAX_AUDIO_MINUTES * 60) {
     throw new Error(t.sound.tooLong(MAX_AUDIO_MINUTES));

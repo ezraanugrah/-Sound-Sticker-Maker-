@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Film, Music, Play, RotateCcw, Sparkles, Square, X } from "lucide-react";
 import { encodeOpus, fitSound, loadAudio, playSound, renderSound, SOUND_MIN_SECONDS, stopFile, stopSound, type AudioSource, type SoundSettings } from "@/lib/audio";
 import { blobOf } from "@/lib/bridge";
-import { CLIP_MAX_SECONDS, FRAME_RATES, framePlan, seriesPlan, TARGETS } from "@/lib/limits";
+import { CLIP_MAX_SECONDS, FRAME_RATES, framePlan, seriesPlan, speedPlan, TARGETS } from "@/lib/limits";
 import { encodeSticker, LOW_QUALITY } from "@/lib/sticker";
 import type { PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
@@ -60,6 +60,8 @@ export default function Editor({
   const [crop, setCrop] = useState<Crop>(DEFAULT_CROP);
   const [clip, setClip] = useState({ start: 0, length: 1 });
   const [frameRate, setFrameRate] = useState<FrameRate>("auto");
+  // What a clip longer than one sticker becomes: several stickers in a row, or one sticker that plays it faster.
+  const [longMode, setLongMode] = useState<"series" | "speed">("series");
   const [sound, setSound] = useState<SoundSettings>({ start: 0, length: 1, delay: 0, volume: 1 });
   // True until the user sets the sound's length themself: until then the sound is as long as the video clip.
   const [follow, setFollow] = useState(true);
@@ -76,8 +78,10 @@ export default function Editor({
 
   // A clip longer than one sticker may last becomes several stickers in a row.
   const series = seriesPlan(clip.length);
-  const many = series.parts > 1;
-  const plan = framePlan(series.partSeconds, frameRate);
+  const long = series.parts > 1;
+  const sped = long && longMode === "speed";
+  const many = long && !sped;
+  const plan = sped ? speedPlan(clip.length, frameRate) : { ...framePlan(series.partSeconds, frameRate), sampleFps: null, speed: 1 };
   // One sticker holds up to 10 s of sound whatever the clip's length; a row of stickers holds as much as the clip lasts.
   const soundRoom = many ? clip.length : TARGETS.clipSeconds;
   const snd = audio ? fitSound(sound, audio.duration, soundRoom, follow ? (video ? clip.length : 5) : null) : sound;
@@ -177,7 +181,7 @@ export default function Editor({
     const controller = new AbortController();
     abort.current = controller;
     const { signal } = controller;
-    const total = series.parts;
+    const total = many ? series.parts : 1;
     const parts: DraftPart[] = [];
     try {
       for (let index = 0; index < total; index++) {
@@ -188,7 +192,8 @@ export default function Editor({
         const frames = await captureFrames(screen, video, {
           start: clip.start + offset,
           frames: plan.frames,
-          fps: plan.fps,
+          // A sped-up sticker takes its pictures across the whole clip, further apart than they are shown.
+          fps: plan.sampleFps ?? plan.fps,
           crop,
           signal,
           onProgress: (done, all) => progress(t.create.frames, (done / all) * 0.4),
@@ -234,7 +239,7 @@ export default function Editor({
     }
   };
 
-  const summary = many ? t.create.summaryMany(series.parts, series.partSeconds) : t.create.summary(clip.length);
+  const summary = many ? t.create.summaryMany(series.parts, series.partSeconds) : sped ? t.create.summarySpeed(clip.length, plan.speed) : t.create.summary(clip.length);
   const changeSoundClip = (start: number, length: number) => {
     // Moving the window keeps the sound following the clip; choosing a length ends that.
     if (Math.abs(length - snd.length) > 0.005) setFollow(false);
@@ -265,6 +270,7 @@ export default function Editor({
                 restartKey={`${restart}|${settled}`}
                 player={player}
                 busy={work !== null}
+                rate={plan.speed}
                 onProblem={(detail) => setVideoError(detail === null ? null : whyNot(video.kind, detail))}
               />
               <ClipPicker
@@ -277,8 +283,30 @@ export default function Editor({
                 maxLength={CLIP_MAX_SECONDS}
                 onChange={(start, length) => setClip({ start, length })}
               />
-              {many ? (
-                <Notice testId="series-note">{t.video.series(series.parts, series.partSeconds)}</Notice>
+              {long ? (
+                <div className="grid grid-cols-1 gap-2">
+                  <p className="text-sm text-muted">{t.video.longMode}</p>
+                  <div className="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label={t.video.longMode} data-testid="long-mode">
+                    {(["series", "speed"] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        type="button"
+                        role="radio"
+                        aria-checked={longMode === mode}
+                        onClick={() => setLongMode(mode)}
+                        data-testid={`long-mode-${mode}`}
+                        className={`min-h-11 rounded-xl px-2 text-sm font-semibold transition ${longMode === mode ? "bg-brand text-white" : "bg-surface-2 text-muted hover:text-fg"}`}
+                      >
+                        {mode === "series" ? t.video.modeSeries(series.parts) : t.video.modeSpeed}
+                      </button>
+                    ))}
+                  </div>
+                  {sped ? (
+                    <Notice testId="speed-note">{t.video.speed(clip.length, plan.speed)}</Notice>
+                  ) : (
+                    <Notice testId="series-note">{t.video.series(series.parts, series.partSeconds)}</Notice>
+                  )}
+                </div>
               ) : (
                 video.duration > TARGETS.clipSeconds && <p className="-mt-2 text-xs leading-relaxed text-muted">{t.video.lengthHint(Math.min(CLIP_MAX_SECONDS, tenthDown(video.duration)), TARGETS.clipSeconds)}</p>
               )}

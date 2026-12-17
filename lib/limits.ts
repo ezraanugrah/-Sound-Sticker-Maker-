@@ -42,20 +42,25 @@ export const TARGETS = {
  */
 export const INPUT = {
   videoMaxBytes: 50 * 1024 * 1024,
+  /** Set by the project owner on 17 Dec 2026 ("audio juga bebas saja tapi di bawah 50mb saja"); it was 200 MB. */
+  soundMaxBytes: 50 * 1024 * 1024,
 } as const;
 
 /**
+ * The longest part of a video, and of a sound, that goes into stickers. Set by the project owner on 17 Dec 2026:
+ * "terserah yang penting tidak lebih dari 50mb dan batas 25 detik saja" (it was 30 seconds). Anything shorter is
+ * fine; a longer file can still be chosen, and up to 25 seconds of it picked.
+ */
+export const CLIP_MAX_SECONDS = 25;
+
+/**
  * WhatsApp refuses a sticker or a sticker sound longer than 10 seconds, so a longer clip cannot be one sticker. The
- * app cuts it into stickers that follow each other, each with its own part of the sound. Three parts cover the
- * 30 seconds the project owner asked for on 16 Dec 2026 ("maksimal video 30 detik dan juga audionya juga 30 detik");
- * three is also the smallest pack WhatsApp accepts, so one long clip fills a pack.
+ * app cuts it into stickers that follow each other, each with its own part of the sound, or makes one sped-up sticker
+ * (speedPlan). Three parts cover the 25 seconds; three is also the smallest pack WhatsApp accepts.
  */
 export const SERIES = {
-  maxParts: 3,
+  maxParts: Math.ceil(CLIP_MAX_SECONDS / TARGETS.clipSeconds),
 } as const;
-
-/** The longest clip the editor offers: every part at the longest length one sticker may have. */
-export const CLIP_MAX_SECONDS = Math.round(TARGETS.clipSeconds * SERIES.maxParts * 10) / 10;
 
 /**
  * How a clip of [seconds] becomes stickers: one when it fits, otherwise the fewest equal parts that each fit.
@@ -65,6 +70,17 @@ export function seriesPlan(seconds: number) {
   const parts = Math.min(SERIES.maxParts, Math.max(1, Math.ceil(seconds / TARGETS.clipSeconds - 1e-6)));
   const partSeconds = Math.min(TARGETS.clipSeconds, Math.floor((seconds / parts) * 1000 + 1e-6) / 1000);
   return { parts, partSeconds };
+}
+
+/**
+ * A clip longer than one sticker may last can instead become ONE sticker that plays the whole clip faster, asked by
+ * the project owner on 17 Dec 2026 ("pilihan 1 stiker dengan video yang dipercepat"). The pictures of a full
+ * 10-second sticker are spread over the whole clip, so it plays [speed] times faster. The sound is not sped up: it
+ * stays at most 10 seconds, WhatsApp's limit for a sticker sound.
+ */
+export function speedPlan(seconds: number, frameRate: number | "auto") {
+  const plan = framePlan(TARGETS.clipSeconds, frameRate);
+  return { ...plan, sampleFps: plan.frames / seconds, speed: (seconds * 1000) / (plan.frames * plan.frameMs) };
 }
 
 export const FRAME_RATES = [15, 12, 10, 8] as const;

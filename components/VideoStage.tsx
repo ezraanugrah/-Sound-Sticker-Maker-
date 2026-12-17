@@ -20,6 +20,7 @@ export default function VideoStage({
   restartKey,
   player,
   busy = false,
+  rate = 1,
   onProblem,
 }: {
   video: VideoSource;
@@ -35,6 +36,8 @@ export default function VideoStage({
   player: RefObject<HTMLVideoElement | null>;
   /** True while stickers are being made: the pictures are being taken from the player, and the preview leaves it alone. */
   busy?: boolean;
+  /** How fast the clip plays: faster than 1 when a long clip becomes one sped-up sticker, so the preview shows it so. */
+  rate?: number;
   /** Told what the device said when it could not play the video, and null once the video plays after all. */
   onProblem: (detail: string | null) => void;
 }) {
@@ -68,15 +71,19 @@ export default function VideoStage({
       return () => node.removeEventListener("loadedmetadata", show);
     }
     node.currentTime = start;
+    node.playbackRate = rate;
     void node.play().catch(() => onPlaying(false));
     const watch = () => {
       if (node.currentTime < start - 0.05 || node.currentTime >= Math.min(start + length, video.duration - 0.02)) node.currentTime = start;
       frame = requestAnimationFrame(watch);
     };
     frame = requestAnimationFrame(watch);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      node.playbackRate = 1;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, start, length, restartKey, video.url, busy]);
+  }, [playing, start, length, restartKey, video.url, busy, rate]);
 
   const rect = cropRect(video.width, video.height, crop);
   const scale = size / rect.side;
