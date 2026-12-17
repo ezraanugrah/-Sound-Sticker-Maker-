@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Tanggal | 16 Desember 2026 |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser saja (6.6 sampai 6.8). **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 juga di emulator Android (6.9). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -227,11 +227,11 @@ Ini semua pemeriksaan di sisi kita. **Tidak satu pun membuktikan WhatsApp meneri
 
 Inilah uji yang menentukan. Butuh ponsel Android 8 atau lebih baru dengan WhatsApp 2.26.48.10 atau lebih baru.
 
-1. Unduh APK terbaru (`sound-sticker-maker-1.0.1.apk`) dari halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) dan pasang. Android akan meminta izin memasang dari sumber ini.
-2. Buka **Sound Sticker Maker**. Buat tiga stiker: pilih video, pilih suara, ketuk **Create sticker**, lalu **Save Sticker**. Pakai video yang suara aslinya mudah dikenali, dan suara pilihan yang jelas berbeda.
-3. Buka **My Stickers**, ketuk **Export to WhatsApp**, lalu setujui di layar WhatsApp.
+1. Unduh APK terbaru (`sound-sticker-maker-1.1.2.apk`) dari halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) dan pasang. Android akan meminta izin memasang dari sumber ini. Stiker yang dibuat di website tidak ikut pindah ke aplikasi: buat di aplikasinya.
+2. Buka **Sound Sticker Maker**. Buat tiga stiker: pilih video, pilih suara, ketuk **Buat stiker**, lalu **Simpan Stiker**. Klip 30 detik langsung menjadi tiga stiker. Pakai video yang suara aslinya mudah dikenali, dan suara pilihan yang jelas berbeda.
+3. Buka **Stikerku**, ketuk **Ekspor ke WhatsApp**, lalu setujui di layar WhatsApp.
 4. Jalankan enam bukti di 4.1 dan catat di formulir 4.3.
-5. Bila WhatsApp menolak, aplikasi menampilkan alasan dari WhatsApp apa adanya. Salin teks itu ke catatan, bersama isi **What WhatsApp has read** di bawah tombol ekspor.
+5. Bila WhatsApp menolak, aplikasi menampilkan alasan dari WhatsApp apa adanya. Salin teks itu ke catatan, bersama isi **Yang sudah dibaca WhatsApp** di bawah tombol ekspor.
 
 Sampai langkah ini dijalankan, belum ada satu pun bukti bahwa WhatsApp menerima pack buatan aplikasi ini.
 
@@ -512,6 +512,28 @@ Semua uji di bawah ini di Chromium 156 di komputer dengan hasil build, layar 375
 
 Yang tidak diuji: suara hasil (kodenya tidak berubah sejak 6.7), aplikasi Android, Firefox, Safari.
 
+### 6.9 APK 1.1.2 (17 Des 2026)
+
+**Laporan pemilik proyek dari ponselnya** (website 1.1.2, dipasang dari Vercel sebagai aplikasi web): stiker berhasil dibuat dan ada suaranya, tetapi "hanya tersimpan di Sound Sticker Maker", tidak bisa dibagikan ke WhatsApp, dan bila dibagikan "malahan kosong yang terkirim". Jadi perbaikan 1.1.2 berhasil di ponsel itu untuk **membuat** stiker. Yang gagal adalah memasukkannya ke WhatsApp, dan itu memang tidak bisa dari website (TECHNICAL_FEASIBILITY.md bagian 4: file `.webp` yang dibagikan lewat menu Bagikan tiba sebagai gambar biasa dan tanpa suara). Bagaimana persisnya file itu dibagikan tidak diketahui.
+
+Karena itu APK 1.1.2 dibuat dari kode yang sama dan diuji di emulator Android 14 (API 34, `google_apis`, WebView bawaan image itu). Emulator memakai grafis dan pengode perangkat lunak, jadi waktunya tidak mewakili ponsel.
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 37 uji lolos, tanpa galat |
+| Uji unit Android | 43 uji lolos |
+| Tanda tangan APK | Sertifikat SHA-256 `6c9658…9d2e`, sama dengan 1.0.0 dan 1.0.1 |
+| Izin | Tidak ada izin (hanya izin internal buatan AndroidX); tanpa internet |
+| Isi APK | Nama file bagian situs di `assets/public/index.html` sama dengan `out/index.html` |
+| Dipasang di atas 1.0.1 | Berhasil, `versionName 1.1.2`, `versionCode 5` |
+| Layar pertama | Berbahasa Indonesia, layar sederhana |
+| Video 8 dtk (1080 × 1920 H.264, diputar 90°) lewat pemilih file, suara dari file video yang sama | Stiker 5 dtk bersuara 5 dtk jadi dalam 100 detik, "Lolos aturan WhatsApp" |
+| Simpan Stiker, lalu buka Stikerku | Tersimpan di paket "Stiker Suaraku"; paket menulis "WhatsApp butuh paling sedikit 3 stiker dalam satu paket. Tambah 2 lagi." Panel **Ekspor ke WhatsApp** tampil dan menulis "WhatsApp tidak terpasang di ponsel ini." (emulator tidak punya WhatsApp) |
+| Video 34 dtk (720 × 1280 H.264 dengan suara, buatan ffmpeg) lewat pemilih file, suara dari file yang sama, panjang 30 dtk | Layar menulis "Jadi 3 stiker berurutan, masing-masing 10,0 dtk". **3 stiker jadi** dalam sekitar 7,5 menit (emulator), semuanya "Lolos aturan WhatsApp": 512 × 512, 80 gambar, 9,9 dtk, 439, 445, dan 449 KB; suara masing-masing 10,0 dtk, 61 KB. Gambar diambil dari pratinjau walaupun pratinjau tergulir keluar layar |
+| Simpan 3 stiker, lalu buka Stikerku | Paket "Stiker Suaraku" berisi 4 stiker; peringatan "butuh paling sedikit 3 stiker" hilang. Panel **Ekspor ke WhatsApp** tampil |
+
+Yang tidak bisa diuji di sini: apa pun yang melibatkan WhatsApp (tidak ada di emulator), suara yang terdengar (emulator tanpa keluaran suara), dan ponsel sungguhan.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -519,7 +541,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | No | Yang belum diuji | Mengapa belum |
 |---|---|---|
 | 1 | **Enam bukti WhatsApp di ponsel nyata** (4.1): pack masuk, stiker bergerak, suara asli tidak terdengar, suara pilihan berbunyi, stiker terkirim, penerima bisa memutar suara | Butuh ponsel dan akun WhatsApp sungguhan. Langkahnya ada di 4.5 |
-| 2 | Tombol **Export to WhatsApp** dari ketukan sampai jawaban WhatsApp | Tombol hanya muncul bila WhatsApp terpasang. Yang sudah diuji: panggilan di baliknya (6.4 b) dan logikanya dengan jawaban karangan (6.3) |
+| 2 | Tombol **Ekspor ke WhatsApp** dari ketukan sampai jawaban WhatsApp | Tombol hanya muncul bila WhatsApp terpasang. Yang sudah diuji: panggilan di baliknya (6.4 b) dan logikanya dengan jawaban karangan (6.3) |
 | 3 | WhatsApp Business, dan WhatsApp versi di bawah 2.26.48.10 | Sama dengan nomor 1. Laporan pengguna lain menyebut WhatsApp Business masih menolak pack bersuara |
 | 4 | Kecepatan dan pemakaian memori di ponsel nyata, terutama ponsel dengan memori kecil | Tidak ada ponsel yang tersambung. Di browser komputer, video 4K 5 detik selesai dalam 9 detik |
 | 5 | Apakah suara benar-benar terdengar di aplikasi Android | Emulator berjalan tanpa keluaran suara. File suaranya sudah diperiksa di luar emulator |
@@ -528,7 +550,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 8 | Video yang **benar-benar diunduh dari TikTok**, dan video rekaman ponsel nyata | Bentuknya sudah diuji di browser dengan file buatan ffmpeg (6.6 a): HEVC, HDR, potret, `.mov`, 6 menit, gerak cepat. File aslinya belum |
 | 9 | Memasang pembaruan di atas versi 1.0.0 **di ponsel nyata** | Di emulator sudah diuji dengan 1.0.1 (6.5); di ponsel belum |
 | 10 | Video tepat di sekitar batas 50 MB dari kamera ponsel nyata | File uji dibuat dengan ffmpeg, bukan direkam ponsel |
-| 11 | **Versi 1.1.0 sampai 1.1.2 di ponsel**, termasuk apakah pembuatan stiker yang gagal di ponsel pemilik proyek kini berhasil: membuat 3 stiker dari klip 30 detik di browser ponsel, lamanya, dan pemakaian memorinya | Hanya diuji di Chromium komputer. Pemilik proyek menguji sendiri di ponselnya |
-| 12 | Versi 1.1.0 di aplikasi Android: alur 30 detik, layar sederhana, dan pesan Indonesia dari sisi Android saat ekspor | Uji emulator dihentikan atas permintaan pemilik proyek; APK 1.1.0 tidak diterbitkan |
+| 11 | Lamanya dan pemakaian memori saat membuat 3 stiker dari klip 30 detik di ponsel, dan versi 1.1.2 di aplikasi Android di ponsel | Di website 1.1.2, ponsel pemilik proyek sudah berhasil membuat stiker bersuara (laporannya di 6.9); angka waktu dan memori tidak dilaporkan. Aplikasi Android 1.1.2 baru dijalankan di emulator |
+| 12 | Pesan Indonesia dari sisi Android saat ekspor (jawaban WhatsApp: ditambahkan, dibatalkan, ditolak) | Butuh WhatsApp. Layar sederhana dan pembuatan stiker di aplikasi 1.1.2 sudah diuji di emulator (6.9) |
 | 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
 
