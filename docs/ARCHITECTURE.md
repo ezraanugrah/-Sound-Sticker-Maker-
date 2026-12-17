@@ -137,7 +137,7 @@ type Pack = {
   name: string
   publisher: string
   trayIcon: Blob         // PNG 96 x 96, paling besar 50 KB
-  stickerIds: string[]   // 3 sampai 30 untuk bisa diekspor
+  stickerIds: string[]   // 1 sampai 30 untuk bisa diekspor; 1 atau 2 dikirim bersama salinannya sampai 3 (lib/packfill.ts)
   dataVersion: number    // dinaikkan setiap isi pack berubah
 }
 ```

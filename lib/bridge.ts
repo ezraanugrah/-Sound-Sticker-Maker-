@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { LIMITS } from "./limits";
+import { entryFileNames, fillPack } from "./packfill";
 import { trayIcon } from "./sticker";
 import { t } from "./strings";
 import type { PackRecord, StickerRecord } from "./store";
@@ -63,12 +64,12 @@ export function toBase64(blob: Blob): Promise<string> {
   });
 }
 
-export const imageFileName = (sticker: StickerRecord) => `${sticker.id}.webp`;
-export const soundFileName = (sticker: StickerRecord) => `${sticker.id}.opus`;
-
-/** Why a pack cannot be sent to WhatsApp yet, or null when it can. */
+/**
+ * Why a pack cannot be sent to WhatsApp yet, or null when it can. Any number from 1 to 30 can be sent: a pack of 1 or
+ * 2 goes with copies of its own stickers, because WhatsApp itself refuses fewer than 3 (see fillPack).
+ */
 export function packBlocker(count: number): string | null {
-  if (count < LIMITS.stickersMin) return t.export.need(LIMITS.stickersMin - count, LIMITS.stickersMin);
+  if (count === 0) return t.export.empty;
   if (count > LIMITS.stickersMax) return t.export.tooMany(count - LIMITS.stickersMax, LIMITS.stickersMax);
   return null;
 }
@@ -90,10 +91,11 @@ export async function exportPack(
   const blocker = packBlocker(stickers.length);
   if (blocker) return { problems: [blocker], result: null };
 
+  const entries = fillPack(stickers).map(({ sticker, copy }) => ({ sticker, files: entryFileNames(sticker.id, copy) }));
   const files: { name: string; blob: Blob }[] = [{ name: "tray.png", blob: await trayIcon(stickers[0]!.image) }];
-  for (const sticker of stickers) {
-    files.push({ name: imageFileName(sticker), blob: sticker.image });
-    if (sticker.sound) files.push({ name: soundFileName(sticker), blob: sticker.sound });
+  for (const { sticker, files: names } of entries) {
+    files.push({ name: names.image, blob: sticker.image });
+    if (sticker.sound) files.push({ name: names.sound, blob: sticker.sound });
   }
   let done = 0;
   for (const file of files) {
@@ -106,9 +108,9 @@ export async function exportPack(
     publisher: pack.publisher.trim() || t.appName,
     version: String(pack.version),
     trayFile: "tray.png",
-    stickers: stickers.map((sticker) => ({
-      imageFile: imageFileName(sticker),
-      soundFile: sticker.sound ? soundFileName(sticker) : null,
+    stickers: entries.map(({ sticker, files: names }) => ({
+      imageFile: names.image,
+      soundFile: sticker.sound ? names.sound : null,
       emojis: sticker.emojis.slice(0, LIMITS.emojiMax),
       accessibilityText: sticker.name.slice(0, 120),
     })),

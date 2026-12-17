@@ -75,7 +75,7 @@ Masalah yang diakui resmi (*known issues*):
 
 | Hal | Aturan |
 |---|---|
-| Jumlah stiker per pack | 3 sampai 30 |
+| Jumlah stiker per pack | 3 sampai 30. Sejak 1.1.4, paket berisi 1 atau 2 stiker dikirim bersama salinan stikernya sampai genap 3 (`lib/packfill.ts`); salinan hanya berbeda nama file |
 | Campuran | Semua stiker dalam satu pack harus bergerak, atau semuanya diam. Stiker bersuara dan tanpa suara boleh dicampur |
 | Jumlah pack per aplikasi (Android) | 1 sampai 10 dalam contoh resmi, tiap pack ditambahkan satu per satu oleh pengguna |
 | Ikon pack | Gambar diam 96 × 96 piksel, paling besar 50 KB |

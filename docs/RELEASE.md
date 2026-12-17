@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website: 1.1.3, 17 Desember 2026. APK: 1.1.2, 17 Desember 2026 |
+| Versi terakhir | Website dan APK: 1.1.4, 17 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,21 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.4 — 17 Desember 2026 (website dan APK)
+
+Permintaan pemilik proyek setelah memakai aplikasi Android di ponselnya: "bisa tapi jangan paling setikit 3 stiker baru bisa ke kirim ke wa, harusnya 1 atau 2 saja bisa", lalu "artinya bebas mau kirim berapa stikernya ke wa".
+
+- **Paket berisi 1 atau 2 stiker kini bisa diekspor.** Batas paling sedikit 3 stiker adalah aturan WhatsApp sendiri (`STICKER_SIZE_MIN = 3` di kode resmi WhatsApp), jadi aplikasi mengirim paket itu bersama salinan stikernya sampai genap 3: satu stiker menjadi A A A, dua stiker menjadi A B A. Salinan hanya berbeda nama file dan membawa suaranya masing-masing. Koleksi di aplikasi tidak bertambah.
+- Panel ekspor menjelaskannya dalam satu kalimat bila paket berisi 1 atau 2 stiker. Pesan "Tambah 2 lagi" dihapus.
+- Paket kosong tetap tidak bisa diekspor; paling banyak tetap 30 stiker per paket (aturan WhatsApp).
+
+| | |
+|---|---|
+| File | `sound-sticker-maker-1.1.4.apk` (3,9 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `51a8afb46f83e21309856e97ec75354147df0554efabf5a13c320962ed10301e` |
+
+Hasil uji: [TESTING.md](TESTING.md), bagian 6.11. **Belum terbukti:** apakah WhatsApp di ponsel nyata menerima salinan di dalam satu paket.
 
 ### 1.1.3 — 17 Desember 2026 (website saja)
 

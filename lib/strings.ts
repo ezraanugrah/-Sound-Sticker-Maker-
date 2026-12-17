@@ -151,8 +151,7 @@ export const t = {
     save: "Simpan Stiker",
     saveMany: (n: number) => `Simpan ${n} stiker`,
     saving: "Menyimpan…",
-    saved: (pack: string, count: number, min: number) =>
-      count < min ? `Tersimpan di "${pack}". ${count} dari ${min} stiker yang dibutuhkan WhatsApp.` : `Tersimpan di "${pack}" (${count} stiker).`,
+    saved: (pack: string, count: number) => `Tersimpan di "${pack}" (${count} stiker).`,
     download: "Unduh file",
     downloaded: "Tersimpan di folder Download / Sound Sticker Maker.",
     openPack: "Buka paket",
@@ -184,7 +183,8 @@ export const t = {
     button: (app: string) => `Ekspor ke ${app}`,
     update: (app: string) => `Perbarui paket di ${app}`,
     preparing: "Menyiapkan paket",
-    need: (missing: number, min: number) => `WhatsApp butuh paling sedikit ${min} stiker dalam satu paket. Tambah ${missing} lagi.`,
+    empty: "Paket ini masih kosong. Simpan stiker ke paket ini dulu.",
+    padded: "WhatsApp hanya mau menerima paket berisi paling sedikit 3 stiker, jadi stikermu dikirim bersama salinannya sampai genap 3. Di WhatsApp, cukup kirim salah satunya.",
     tooMany: (extra: number, max: number) => `WhatsApp membolehkan paling banyak ${max} stiker dalam satu paket. Hapus ${extra}.`,
     webOnly:
       "Website tidak diizinkan menyerahkan stiker ke WhatsApp, jadi langkah ini hanya ada di aplikasi Android. Stiker yang dibuat di website ini tetap berada di browser ini; untuk memasukkan stiker ke WhatsApp, buatlah di aplikasinya.",
