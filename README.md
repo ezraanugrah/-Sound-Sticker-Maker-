@@ -6,7 +6,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | Website 1.1.2 (16 Desember 2026). Aplikasi Android 1.1.2 (17 Desember 2026) |
+| Versi | Website 1.1.3 (17 Desember 2026). Aplikasi Android 1.1.2 (17 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
@@ -39,7 +39,7 @@ Layar utama hanya memuat yang diperlukan. Zoom, awal klip per sepersepuluh detik
 | Membuat stiker dan suara | Ya | Ya |
 | Menyimpan koleksi di perangkat | Ya | Ya |
 | Mengunduh file `.webp` dan `.opus` | Ya | Ya (ke folder Download) |
-| Ekspor ke WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp | Ya |
+| Ekspor ke WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp. Di bawah stiker yang sudah jadi ada petunjuk dan tombol ke aplikasi Android | Ya |
 
 Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; bila browser tidak bisa membuat stiker atau suara, aplikasi mengatakannya dengan jelas. Aplikasi Android butuh Android 8 atau lebih baru (Android 10 untuk tombol unduh), dan tidak meminta izin apa pun.
 
@@ -122,7 +122,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026 |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3 di hari yang sama |
 
 ## Prinsip proyek
 

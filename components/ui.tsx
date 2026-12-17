@@ -28,6 +28,13 @@ export function Button({
   );
 }
 
+/**
+ * For the box around a sticker picture. A long press on a picture opens the browser's own menu, whose "Share image"
+ * sends WhatsApp a still picture (on the owner's phone: the page link with a black picture), never a sticker with
+ * motion and sound. The picture inside takes no touches (`pointer-events-none`), and the box hides the menu.
+ */
+export const NO_IMAGE_MENU = "select-none [-webkit-touch-callout:none]";
+
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <section className={`min-w-0 rounded-3xl border border-line bg-surface p-4 sm:p-5 ${className}`}>{children}</section>;
 }

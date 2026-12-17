@@ -8,7 +8,7 @@ import { LIMITS } from "@/lib/limits";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { useObjectUrl } from "./hooks";
-import { Button, Card, More, Notice, ProgressBar } from "./ui";
+import { Button, Card, More, NO_IMAGE_MENU, Notice, ProgressBar } from "./ui";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 const inputClass = "min-h-11 w-full rounded-xl border border-line bg-surface-2 px-3 text-[15px] outline-none transition focus:border-brand";
@@ -56,9 +56,10 @@ function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; o
         aria-label={t.stickers.play(sticker.name)}
         disabled={!sticker.sound}
         onClick={() => sticker.sound && playFile(sticker.sound)}
-        className="relative block aspect-square w-full overflow-hidden rounded-xl bg-black"
+        onContextMenu={(event) => event.preventDefault()}
+        className={`relative block aspect-square w-full overflow-hidden rounded-xl bg-black ${NO_IMAGE_MENU}`}
       >
-        {url && <img src={url} alt="" className="size-full object-cover" />}
+        {url && <img src={url} alt="" draggable={false} className="pointer-events-none size-full object-cover" />}
         <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2 py-0.5 text-xs text-white backdrop-blur">
           {sticker.sound ? <Volume2 size={12} /> : <VolumeX size={12} />}
           {sticker.soundMs !== null ? t.common.seconds(sticker.soundMs / 1000) : t.stickers.silent}

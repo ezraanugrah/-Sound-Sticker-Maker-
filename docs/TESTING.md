@@ -534,6 +534,22 @@ Karena itu APK 1.1.2 dibuat dari kode yang sama dan diuji di emulator Android 14
 
 Yang tidak bisa diuji di sini: apa pun yang melibatkan WhatsApp (tidak ada di emulator), suara yang terdengar (emulator tanpa keluaran suara), dan ponsel sungguhan.
 
+### 6.10 Versi 1.1.3: petunjuk ke aplikasi, menu tekan-lama dimatikan (17 Des 2026)
+
+Tangkapan layar dari ponsel pemilik proyek (pukul 11.26 sampai 11.28, website): stiker ditekan lama, "Bagikan gambar" dari menu browser dipilih, lalu WhatsApp. WhatsApp menerima link situs dengan gambar hitam, tanpa gerak dan tanpa suara.
+
+Diuji di Chromium di komputer dengan hasil build, layar 375 × 812:
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 37 uji lolos, tanpa galat |
+| Stiker dibuat dari video 8 dtk | "Lolos aturan WhatsApp"; di bawah tombol Simpan dan Unduh tampil petunjuk "Untuk kirim ke WhatsApp, pakai aplikasi Android. …" dan tombol **Ambil aplikasi Android** ke `…/releases/latest` |
+| Setelah Simpan Stiker | Petunjuk tetap tampil |
+| Titik tengah gambar stiker, di hasil dan di Stikerku | Yang tersentuh adalah kotak di sekeliling gambar, bukan gambarnya (`pointer-events: none`), jadi browser tidak punya gambar untuk menu "Bagikan gambar". Peristiwa `contextmenu` pada kotak itu dibatalkan |
+| Lebar halaman | Tidak melebihi 375 px |
+
+Petunjuk ini sengaja tidak tampil di aplikasi Android, yang punya tombol Ekspor ke WhatsApp. Belum diuji: menu tekan-lama di Chrome ponsel sungguhan.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
