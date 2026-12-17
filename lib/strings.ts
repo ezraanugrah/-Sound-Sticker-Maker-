@@ -159,6 +159,8 @@ export const t = {
     another: "Buat lagi",
     playSound: "Putar suara",
     stopSound: "Berhenti",
+    /** Shown on the website only, under a finished sticker. */
+    webToWhatsApp: "Untuk kirim ke WhatsApp, pakai aplikasi Android. Stiker bergerak dan bersuara hanya bisa masuk WhatsApp lewat aplikasi itu; dari website, yang terkirim cuma gambar diam.",
   },
 
   stickers: {

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website: 1.1.2, 16 Desember 2026. APK: 1.1.2, 17 Desember 2026 |
+| Versi terakhir | Website: 1.1.3, 17 Desember 2026. APK: 1.1.2, 17 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,15 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.3 — 17 Desember 2026 (website saja)
+
+Pemilik proyek masih memakai website setelah APK 1.1.2 terbit. Di ponselnya ia menekan lama stiker yang sudah jadi, memilih "Bagikan gambar" dari menu browser, lalu WhatsApp. Yang sampai di WhatsApp hanya link situs dengan gambar hitam: tanpa gerak dan tanpa suara. Atas persetujuan pemilik proyek ("Ya, tambahkan"):
+
+- **Petunjuk di bawah stiker yang sudah jadi** (website saja, tidak di aplikasi Android): "Untuk kirim ke WhatsApp, pakai aplikasi Android. …", dengan tombol **Ambil aplikasi Android** ke halaman Releases.
+- **Menu tekan-lama pada gambar stiker dimatikan**, di hasil dan di Stikerku, supaya menu browser "Bagikan gambar" tidak lagi mengirim gambar diam atau hitam. Tombol **Unduh file** tetap ada untuk menyimpan file-nya.
+
+APK tidak diterbitkan untuk versi ini (perubahannya untuk website); `versionCode 6` dan `versionName 1.1.3` sudah ada di kode. Hasil uji: [TESTING.md](TESTING.md), bagian 6.10.
 
 ### APK 1.1.2 — 17 Desember 2026
 

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleAlert, CircleCheck, Download, FolderOpen, Play, Plus, Save, Square, VolumeX } from "lucide-react";
+import { CircleAlert, CircleCheck, Download, FolderOpen, Play, Plus, Save, Smartphone, Square, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
-import { fileNameOf, isAndroidApp, saveFile } from "@/lib/bridge";
+import { ANDROID_APP_URL, fileNameOf, isAndroidApp, saveFile } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
 import { createPack, listStickers, newId, saveSticker, type PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import type { Draft, DraftPart } from "./Editor";
 import EmojiPicker from "./EmojiPicker";
 import { useObjectUrl } from "./hooks";
-import { Button, Card, More, Notice } from "./ui";
+import { Button, Card, More, NO_IMAGE_MENU, Notice } from "./ui";
 
 const NEW_PACK = "__new__";
 const inputClass = "min-h-12 w-full rounded-2xl border border-line bg-surface-2 px-4 text-[15px] outline-none transition focus:border-brand";
@@ -20,8 +20,8 @@ function PartView({ part, name, badge, playing, onToggle }: { part: DraftPart; n
   const url = useObjectUrl(part.image);
   return (
     <div className="min-w-0">
-      <div className="relative aspect-square overflow-hidden rounded-3xl bg-black ring-1 ring-line">
-        {url && <img src={url} alt={name} data-testid="result-image" className="size-full object-cover" />}
+      <div className={`relative aspect-square overflow-hidden rounded-3xl bg-black ring-1 ring-line ${NO_IMAGE_MENU}`} onContextMenu={(event) => event.preventDefault()}>
+        {url && <img src={url} alt={name} draggable={false} data-testid="result-image" className="pointer-events-none size-full object-cover" />}
         {badge && <span className="absolute left-2 top-2 rounded-full bg-black/65 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur">{badge}</span>}
       </div>
       {part.sound ? (
@@ -230,6 +230,18 @@ export default function ResultPanel({
           )}
           {note && <Notice tone="success">{note}</Notice>}
           {error && <Notice tone="error" testId="result-error">{error}</Notice>}
+          {!isAndroidApp() && (
+            <Notice testId="result-web-whatsapp">
+              <p className="flex gap-2">
+                <Smartphone size={18} className="mt-0.5 flex-none" />
+                {t.result.webToWhatsApp}
+              </p>
+              <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer" data-testid="result-get-app" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-surface-2 px-4 font-semibold text-fg hover:bg-line">
+                <Download size={16} />
+                {t.export.getApp}
+              </a>
+            </Notice>
+          )}
           <More label={t.result.details} testId="result-details">
             <dl className="grid grid-cols-1 gap-2 text-sm" data-testid="result-facts">
               {parts.map((part, index) => (
