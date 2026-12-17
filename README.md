@@ -6,7 +6,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | Website dan aplikasi Android 1.1.4 (17 Desember 2026) |
+| Versi | Website dan aplikasi Android 1.1.5 (17 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
@@ -20,13 +20,16 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 
 Aplikasinya berbahasa Indonesia.
 
-1. **Buat**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip.
-2. Pilih suara: file audio, atau file video yang suaranya ingin dipakai. Suara asli video stikernya tidak pernah dipakai.
+1. **Buat**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip. Klip boleh sependek apa pun dan paling panjang 25 detik; dari video yang lebih panjang, pilih bagian 25 detiknya.
+2. Pilih suara (paling besar 50 MB): file audio, atau file video yang suaranya ingin dipakai. Suara asli video stikernya tidak pernah dipakai.
 3. Tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
 4. **Simpan Stiker** menyimpannya ke sebuah paket. Berapa pun jumlahnya (1 sampai 30) bisa dikirim: WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi paket berisi 1 atau 2 stiker dikirim bersama salinannya sampai genap 3.
 5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**.
 
-**Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 30 detik tidak mungkin dibuat. Klip sampai 30 detik dibagi otomatis menjadi 2 atau 3 stiker berurutan (masing-masing paling lama 10 detik) yang membawa potongan suaranya sendiri, untuk dikirim satu per satu.
+**Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 25 detik dengan kecepatan biasa tidak mungkin dibuat. Untuk klip sampai 25 detik ada dua pilihan:
+
+- **Stiker berurutan** (pilihan awal): klip dibagi menjadi 2 atau 3 stiker (masing-masing paling lama 10 detik) yang membawa potongan suaranya sendiri, untuk dikirim satu per satu. Suara bisa sepanjang klipnya, sampai 25 detik.
+- **1 stiker dipercepat** (sejak 1.1.5): seluruh klip diputar lebih cepat supaya muat dalam satu stiker, misalnya 25 detik menjadi sekitar 2,5 kali lebih cepat. Suaranya tidak ikut dipercepat dan tetap paling lama 10 detik.
 
 **Video yang tidak terbuka.** Aplikasi membaca jenis file dari isinya, bukan dari namanya, lalu menyebut sebabnya: jenis gambar yang tidak bisa diputar perangkat itu (misalnya HEVC di ponsel tertentu), format yang tidak dibuka browser (AVI, MKV), file yang terpotong, atau perangkat yang gagal memutarnya.
 
@@ -122,7 +125,7 @@ File APK tidak pernah disimpan di repository. APK rilis diunggah ke halaman [Rel
 | 2 | UI/UX | Selesai |
 | 3 | Development | Selesai |
 | 4 | Testing | Uji otomatis, uji browser, dan uji emulator Android selesai; **uji WhatsApp di ponsel nyata belum** |
-| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3 dan versi 1.1.4 (website dan APK) di hari yang sama |
+| 5 | Release | Versi 1.0.0 dan 1.0.1 dirilis 16 Desember 2026. Website 1.1.0, 1.1.1, dan 1.1.2 menyusul di hari yang sama. APK 1.1.2 diterbitkan 17 Desember 2026, disusul website 1.1.3, lalu versi 1.1.4 dan 1.1.5 (website dan APK) di hari yang sama |
 
 ## Prinsip proyek
 

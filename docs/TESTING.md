@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.4) |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 juga di emulator Android (6.9). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
+| Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.5) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Uji WhatsApp di ponsel nyata belum ada hasilnya** (bagian 4 dan 7) |
 
 ## 1. Prinsip
 
@@ -565,6 +565,27 @@ Aturan WhatsApp dibaca ulang dari kode resminya (`StickerPackValidator.java` di 
 
 Belum diuji: apakah WhatsApp sungguhan menerima paket dengan salinan dan bagaimana ia menampilkannya (bisa jadi tiga stiker yang sama terlihat di panel stikernya).
 
+### 6.12 Versi 1.1.5: 1 stiker dipercepat, batas 25 detik, suara 50 MB (17 Des 2026)
+
+Video uji: 26 detik buatan ffmpeg (720 × 1280, 9 detik merah, 8 detik hijau, 9 detik biru, suara 440 Hz), dan 6 detik (`testsrc2` dengan suara).
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 45 uji lolos. Baru: `tests/speed.test.ts` (25 dtk menjadi 80 gambar × 124 ms, pemutaran 2,52×; untuk setiap panjang 10,1 sampai 25 dtk dan setiap kehalusan, total di bawah 9.960 ms, tiap gambar ≥ 8 ms, gambar terakhir diambil di dalam klip), batas 25 dtk di `tests/series.test.ts`, batas file suara 50 MB di `tests/formats.test.ts` |
+| Uji unit Android | 43 uji lolos |
+| Tanda tangan dan izin APK | Sertifikat SHA-256 `6c9658…9d2e`, sama; tanpa izin internet; versionCode 8, versionName 1.1.5 |
+| Browser 375 × 812: video 26 dtk, geser panjang ke 26 | Penggeser berhenti di 25,0 dtk. Muncul pilihan **3 stiker berurutan** (terpilih) dan **1 stiker dipercepat**. Lebar halaman tetap 375 |
+| Pilih **1 stiker dipercepat**, panjang 25 dtk | Kalimat "25,0 dtk video diputar 2,5× lebih cepat …". Ringkasan "1 stiker · 25,0 dtk dipercepat 2,5× · suara 10,0 dtk". Pratinjau berputar dengan `playbackRate` 2,52; kembali ke 1 saat memilih stiker berurutan |
+| Buat stiker dipercepat | 1 stiker, "Lolos aturan WhatsApp": 512 × 512, 80 gambar × 124 ms (9,9 dtk), 45 KB; suara 10,0 dtk 61 KB. Warna gambar ke-0, 16, 27 merah; 32, 40, 52 hijau; 56, 79 biru: seluruh 25 detik masuk ke satu stiker, sesuai urutan |
+| Suara 26 dtk | Stiker berurutan: potongan suara paling panjang 25 dtk ("3 stiker × 8,3 dtk · suara 25,0 dtk"). Stiker dipercepat: paling panjang 10 dtk |
+| Buat 3 stiker dari klip 25 dtk dengan suara 25 dtk | 3 stiker, semuanya "Lolos aturan WhatsApp" |
+| Video 6 dtk | Panjang paling banyak 6 dtk, pilihan dipercepat tidak muncul. 1 stiker 5,0 dtk, 60 gambar, 417 KB, suara 5,0 dtk 31 KB, lolos |
+| File suara 50,2 MB | Ditolak: "File suara itu 50,2 MB. Batasnya 50 MB: pilih file yang lebih kecil, atau potong dulu." |
+| Emulator Android 14, APK 1.1.5 di atas 1.1.4: video 26 dtk, panjang 25,9 dtk (bangunan pertama, sebelum batas 25), **1 stiker dipercepat**, suara dari file yang sama | Selesai dalam 159 detik: "Lolos aturan WhatsApp", 512 × 512, 80 gambar, 9,9 dtk, 45 KB; suara 10,0 dtk, 61 KB |
+| Emulator, APK 1.1.5 akhir: video 26 dtk, geser panjang sampai ujung | Berhenti di 25,0 dtk, "Jadi 3 stiker berurutan, masing-masing 8,3 dtk". Tulisan di langkah Suara: "Paling besar 50 MB" |
+
+Belum diuji: stiker dipercepat dari video ponsel sungguhan, dan di WhatsApp sungguhan.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -584,4 +605,5 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 11 | Lamanya dan pemakaian memori saat membuat 3 stiker dari klip 30 detik di ponsel, dan versi 1.1.2 di aplikasi Android di ponsel | Di website 1.1.2, ponsel pemilik proyek sudah berhasil membuat stiker bersuara (laporannya di 6.9); angka waktu dan memori tidak dilaporkan. Aplikasi Android 1.1.2 baru dijalankan di emulator |
 | 12 | Pesan Indonesia dari sisi Android saat ekspor (jawaban WhatsApp: ditambahkan, dibatalkan, ditolak) | Butuh WhatsApp. Layar sederhana dan pembuatan stiker di aplikasi 1.1.2 sudah diuji di emulator (6.9) |
 | 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Sama dengan nomor 1, dan butuh aplikasi Android: website tidak bisa menyerahkan stiker ke WhatsApp |
+| 14 | Stiker dipercepat (1.1.5) dari video ponsel sungguhan: geraknya, dan apakah WhatsApp memutarnya dengan lancar | Diuji di browser dan emulator dengan video buatan ffmpeg (6.12) |
 

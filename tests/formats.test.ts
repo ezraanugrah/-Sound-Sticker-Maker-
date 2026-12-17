@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { framePayload, muxAnimatedWebp, readAnimatedWebp, readChunks, animationOverhead } from "@/lib/webp";
 import { oggCrc, opusHead, opusPacketSamples, readOggOpus, writeOggOpus } from "@/lib/ogg";
-import { checkSound, checkSticker, isWhatsAppNewEnough, videoFileProblem } from "@/lib/validate";
+import { checkSound, checkSticker, isWhatsAppNewEnough, soundFileProblem, videoFileProblem } from "@/lib/validate";
 import { autoFrameRate, INPUT, LIMITS } from "@/lib/limits";
 
 // Real files made with ffmpeg for the Phase 1b test app, already checked with webpinfo, webpmux and an Ogg page checker.
@@ -121,6 +121,16 @@ describe("frame plan", () => {
     }
     expect(framePlan(3, "auto")).toEqual({ fps: 15, frameMs: 67, frames: 45 });
     expect(framePlan(9.9, "auto")).toEqual({ fps: 8, frameMs: 125, frames: 79 });
+  });
+});
+
+describe("Sound file limit", () => {
+  const MB = 1024 * 1024;
+
+  it("is 50 MB, as the project owner asked", () => {
+    expect(INPUT.soundMaxBytes).toBe(50 * MB);
+    expect(soundFileProblem(50 * MB)).toBeNull();
+    expect(soundFileProblem(50 * MB + 1)).toBe("File suara itu 50,1 MB. Batasnya 50 MB: pilih file yang lebih kecil, atau potong dulu.");
   });
 });
 

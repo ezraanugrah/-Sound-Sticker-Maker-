@@ -12,6 +12,11 @@ export function videoFileProblem(bytes: number): string | null {
   return bytes > INPUT.videoMaxBytes ? t.video.tooBig(bytes, INPUT.videoMaxBytes) : null;
 }
 
+/** Why a sound file of [bytes] is not opened, in words for the user; null when it is small enough. */
+export function soundFileProblem(bytes: number): string | null {
+  return bytes > INPUT.soundMaxBytes ? t.sound.tooBig(bytes, INPUT.soundMaxBytes) : null;
+}
+
 /** Checks a sticker file against WhatsApp's rules. An empty problem list means it is allowed in a pack. */
 export function checkSticker(bytes: Uint8Array): Check<StickerFacts> {
   const info = readAnimatedWebp(bytes);

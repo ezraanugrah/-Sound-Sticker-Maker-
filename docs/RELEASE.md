@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website dan APK: 1.1.4, 17 Desember 2026 |
+| Versi terakhir | Website dan APK: 1.1.5, 17 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,22 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.1.5 — 17 Desember 2026 (website dan APK)
+
+Permintaan pemilik proyek: "tolong juga untuk durasi stikernya tambahkan menjadi 25 detikan saja dong jangan hanya 10 doang". Satu stiker 25 detik dengan kecepatan biasa tidak mungkin, karena WhatsApp menolak stiker dan suara di atas 10 detik (`ANIMATED_STICKER_TOTAL_DURATION_MAX` dan `SOUND_DURATION_MAX_MS`, 10.000 ms). Pemilik proyek memilih "pilihan 1 stiker dengan video yang dipercepat", lalu menetapkan batasnya: "terserah yang penting tidak lebih dari 50mb dan batas 25 detik saja".
+
+- **Pilihan baru: 1 stiker dipercepat.** Untuk klip lebih dari 10 detik, langkah Video kini menawarkan **3 stiker berurutan** (seperti sebelumnya, tetap pilihan awal) atau **1 stiker dipercepat**. Yang kedua mengambil 80 gambar dari seluruh klip dan menampilkannya dalam 9,9 detik, jadi 25 detik video diputar sekitar 2,5 kali lebih cepat. Pratinjaunya ikut diputar secepat itu.
+- **Suara stiker dipercepat tidak ikut dipercepat** dan tetap paling lama 10 detik (batas WhatsApp); bagiannya dipilih di langkah Suara. Pada stiker berurutan, suara tetap bisa sepanjang klip.
+- **Paling panjang 25 detik** untuk klip video dan suara (sebelumnya 30). Sependek apa pun boleh. Dari file yang lebih panjang, bagian 25 detiknya dipilih seperti biasa.
+- **File suara paling besar 50 MB** (sebelumnya 200 MB), sama dengan video. Pesannya menyebut ukuran file dan batasnya.
+
+| | |
+|---|---|
+| File | `sound-sticker-maker-1.1.5.apk` (3,9 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `9bf78cce45670d3d7be3cea49d6c26b2cb92d87138b410cc46a67d124c1b0a76` |
+
+Hasil uji: [TESTING.md](TESTING.md), bagian 6.12. **Belum terbukti:** stiker dipercepat dan klip 25 detik di ponsel nyata dan di WhatsApp sungguhan.
 
 ### 1.1.4 — 17 Desember 2026 (website dan APK)
 

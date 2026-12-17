@@ -19,10 +19,10 @@ const loudest = (pcm: Float32Array, from = 0, to = pcm.length) => {
 };
 
 describe("a long clip cut into stickers", () => {
-  it("offers 30 seconds, as the project owner asked", () => {
+  it("offers up to 25 seconds, as the project owner asked", () => {
+    expect(CLIP_MAX_SECONDS).toBe(25);
     expect(SERIES.maxParts).toBe(3);
-    expect(CLIP_MAX_SECONDS).toBe(30);
-    expect(seriesPlan(30)).toEqual({ parts: 3, partSeconds: 10 });
+    expect(seriesPlan(25)).toEqual({ parts: 3, partSeconds: 8.333 });
   });
 
   it("keeps a clip that fits in one sticker as one sticker", () => {
