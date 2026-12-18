@@ -137,7 +137,7 @@ type Pack = {
   name: string
   publisher: string
   trayIcon: Blob         // PNG 96 x 96, paling besar 50 KB
-  stickerIds: string[]   // 1 sampai 30 untuk bisa diekspor; 1 atau 2 dikirim bersama salinannya sampai 3 (lib/packfill.ts)
+  stickerIds: string[]   // 1 sampai 30 untuk bisa diekspor; 1 atau 2 dikirim bersama stiker kosong tembus pandang sampai 3 (lib/packfill.ts, lib/webp.ts blankSticker)
   dataVersion: number    // dinaikkan setiap isi pack berubah
 }
 ```
@@ -214,13 +214,17 @@ Bagian 5 ditulis sebelum ada kode. Inilah yang benar-benar dibangun. Bila bagian
 ```
 /
 ├─ app/                    halaman (Next.js, ekspor statis ke out/)
+├─ public/worklets/        perekam suara yang berjalan di jalur audio (dipakai videosound.ts)
 ├─ components/             App, Editor, ClipPicker, VideoStage, Waveform, ResultPanel, Collection, ui
 ├─ lib/
 │  ├─ limits.ts            semua batas WhatsApp dan rencana frame
 │  ├─ strings.ts           semua kalimat di layar, siap diterjemahkan
 │  ├─ video.ts             buka video, ambil gambar pada rentang yang dipilih
+│  ├─ videofile.ts         baca jenis file video dan jalur suaranya dari isinya
+│  ├─ videosound.ts        ambil suara asli video: urai sekaligus, per jalur suara, atau rekam saat diputar
 │  ├─ sticker.ts           pas-kan ke 500 KB, ikon pack
-│  ├─ webp.ts              perangkai dan pembaca Animated WebP
+│  ├─ webp.ts              perangkai dan pembaca Animated WebP, stiker kosong tembus pandang
+│  ├─ packfill.ts          isi paket untuk WhatsApp (minimal 3) dan pengenal paket
 │  ├─ audio.ts             buka audio, olah suara, kode Opus, putar
 │  ├─ ogg.ts               penulis dan pembaca Ogg Opus
 │  ├─ validate.ts          pemeriksa aturan WhatsApp

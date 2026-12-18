@@ -148,3 +148,44 @@ export function readAnimatedWebp(b: Uint8Array): AnimationInfo | null {
     payloads,
   };
 }
+
+/**
+ * A fully see-through square: a lossless (VP8L) picture of [side] × [side] in which every pixel is transparent. The
+ * picture is written by hand, so it needs no encoder: all five of its codes hold a single symbol (0), which takes no
+ * bits at all, so the pixels themselves take no room. 8 bytes for any size.
+ */
+export function blankLossless(side: number): Uint8Array {
+  const bits: number[] = [];
+  const put = (value: number, count: number) => {
+    for (let i = 0; i < count; i++) bits.push((value >> i) & 1);
+  };
+  put(0x2f, 8); // VP8L signature
+  put(side - 1, 14);
+  put(side - 1, 14);
+  put(1, 1); // has alpha
+  put(0, 3); // version 0
+  put(0, 1); // no transforms
+  put(0, 1); // no colour cache
+  put(0, 1); // one set of codes for the whole picture
+  // Green, red, blue, alpha and distance: each a "simple" code with one symbol, 0, given in one bit.
+  for (let code = 0; code < 5; code++) {
+    put(1, 1);
+    put(0, 1);
+    put(0, 1);
+    put(0, 1);
+  }
+  const data = new Uint8Array(Math.ceil(bits.length / 8));
+  bits.forEach((bit, i) => (data[i >> 3]! |= bit << (i & 7)));
+  // As a chunk: "VP8L", its size, the data and a padding byte when the size is odd.
+  const chunk = new Uint8Array(8 + data.length + (data.length & 1));
+  chunk.set([0x56, 0x50, 0x38, 0x4c], 0);
+  new DataView(chunk.buffer).setUint32(4, data.length, true);
+  chunk.set(data, 8);
+  return chunk;
+}
+
+/** A blank sticker: an animation of two fully see-through frames, so it is allowed in an animated pack. */
+export function blankSticker(side: number, frameMs = 500): Uint8Array {
+  const frame = blankLossless(side);
+  return muxAnimatedWebp([frame, frame], { width: side, height: side, frameMs, hasAlpha: true });
+}

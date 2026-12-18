@@ -5,8 +5,9 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 | | |
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
-| Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) |
-| Versi | Website dan aplikasi Android 1.2.0 (18 Desember 2026) |
+| Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) (`.apk`, Android Package) |
+| Aplikasi iPhone | Belum tersedia (`.ipa`). iPhone hanya memasang aplikasi dari App Store, yang butuh akun pengembang Apple dan Xcode |
+| Versi | Website dan aplikasi Android 1.2.1 (18 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
 >
@@ -23,10 +24,10 @@ Aplikasinya berbahasa Indonesia.
 Di ponsel, langkah 1 **Video**, 2 **Suara**, dan 3 **Buat** berjejer ke samping dan tampil satu per satu: ketuk nama langkahnya, tekan **Lanjut**, atau geser layar ke samping. Pratinjau video selalu tampil di atasnya. Di layar lebar (laptop), ketiga langkah tampil berdampingan (sejak 1.2.0).
 
 1. **Video**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip. Klip boleh sependek apa pun dan paling panjang 25 detik; dari video yang lebih panjang, pilih bagian 25 detiknya.
-2. **Suara**: suara asli video ikut otomatis, persis sesuai potongan video (sejak 1.2.0). **Ganti suara** hanya untuk mengganti suara aslinya dengan file audio atau suara dari video lain (paling besar 50 MB). **Tanpa suara** membuat stiker senyap.
+2. **Suara**: suara asli video ikut otomatis, persis sesuai potongan video (sejak 1.2.0). **Ganti suara** hanya untuk mengganti suara aslinya dengan file audio atau suara dari video lain (paling besar 50 MB). **Tanpa suara** membuat stiker senyap. Stiker tidak pernah dibuat senyap tanpa dipilih: kalau suara asli belum terambil, tombol **Buat stiker** menunggu, dan video yang memang tidak bersuara disebut terus terang (sejak 1.2.1).
 3. **Buat**: tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
 4. Pilih **kategori** tepat di atas tombol **Simpan Stiker**, atau buat kategori baru. Di **Stikerku**, kategori berjejer ke samping.
-5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**. Tombolnya selalu bisa ditekan selama kategori berisi stiker, berapa pun isinya (1 sampai 30). WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi kategori berisi 1 atau 2 stiker dikirim bersama salinannya. Kategori yang sudah ada di WhatsApp dikirim lagi sebagai paket baru, jadi isi terbarunya langsung masuk tanpa menunggu WhatsApp memperbarui sendiri; paket lamanya tidak lagi disediakan aplikasi.
+5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**. Tombolnya selalu bisa ditekan selama kategori berisi stiker, berapa pun isinya (1 sampai 30). WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi kategori berisi 1 atau 2 stiker dikirim bersama stiker kosong yang tidak terlihat untuk mengisi tempat yang tersisa; stikermu sendiri tidak digandakan (sejak 1.2.1). Kategori yang sudah ada di WhatsApp dikirim lagi sebagai paket baru, jadi isi terbarunya langsung masuk tanpa menunggu WhatsApp memperbarui sendiri; paket lamanya tidak lagi disediakan aplikasi.
 
 **Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 25 detik dengan kecepatan biasa tidak mungkin dibuat. Untuk klip sampai 25 detik ada dua pilihan:
 
@@ -34,6 +35,8 @@ Di ponsel, langkah 1 **Video**, 2 **Suara**, dan 3 **Buat** berjejer ke samping 
 - **1 stiker dipercepat** (sejak 1.1.5): seluruh klip diputar lebih cepat supaya muat dalam satu stiker, misalnya 25 detik menjadi sekitar 2,5 kali lebih cepat. Suaranya tidak ikut dipercepat dan tetap paling lama 10 detik.
 
 **Video yang tidak terbuka.** Aplikasi membaca jenis file dari isinya, bukan dari namanya, lalu menyebut sebabnya: jenis gambar yang tidak bisa diputar perangkat itu (misalnya HEVC di ponsel tertentu), format yang tidak dibuka browser (AVI, MKV), file yang terpotong, atau perangkat yang gagal memutarnya.
+
+**Suara asli selalu diambil** (sejak 1.2.1). Suara video dibaca dari salinan file yang sudah dibuka, bukan dari file di galeri lagi. Bila cara cepat gagal (misalnya suara AMR, AC-3, E-AC-3, atau video dengan dua jalur suara), tiap jalur suara dicoba sendiri-sendiri, lalu video diputar tanpa terdengar dengan kecepatan dua kali dan suaranya direkam. Apa pun suara yang bisa diputar ponsel, bisa diambil.
 
 **Video hanya diputar sekali.** Gambar stiker diambil dari video pratinjau yang sudah tampil di layar, bukan dari pemutar kedua di balik layar, dan aplikasi bekerja dari salinan file yang dipegangnya sendiri. Ponsel yang menolak memutar video yang sama dua kali sekaligus, atau yang tidak mengizinkan file dibaca ulang, tidak lagi menggagalkan pembuatan stiker.
 
@@ -44,7 +47,7 @@ Layar utama hanya memuat yang diperlukan. Zoom, awal klip per sepersepuluh detik
 | Membuat stiker dan suara | Ya | Ya |
 | Menyimpan koleksi di perangkat | Ya | Ya |
 | Mengunduh file `.webp` dan `.opus` | Ya | Ya (ke folder Download) |
-| Ekspor ke WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp. Di bawah stiker yang sudah jadi ada petunjuk dan tombol ke aplikasi Android | Ya |
+| Ekspor ke WhatsApp | Tidak bisa; website tidak diizinkan menyerahkan stiker ke WhatsApp. Di bawah stiker yang sudah jadi ada petunjuk dan tombol **Unduh Aplikasi**: `.apk` (Android Package) dan `.ipa` (iOS App Store Package, ditandai belum tersedia) | Ya |
 
 Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; bila browser tidak bisa membuat stiker atau suara, aplikasi mengatakannya dengan jelas. Aplikasi Android butuh Android 8 atau lebih baru (Android 10 untuk tombol unduh), dan tidak meminta izin apa pun.
 
@@ -54,7 +57,7 @@ Website sudah diuji di Chromium (Chrome, Edge). Firefox dan Safari belum diuji; 
 |---|---|
 | Stiker | Animated WebP 512 × 512, paling besar 500 KB, paling lama 10 detik |
 | Suara | Ogg Opus (`.opus`), paling besar 256 KB, paling lama 10 detik |
-| Pack | 3 sampai 30 stiker (paket 1 atau 2 stiker digenapkan dengan salinannya) |
+| Pack | 3 sampai 30 stiker (paket 1 atau 2 stiker digenapkan dengan stiker kosong yang tidak terlihat) |
 | WhatsApp | Versi 2.26.48.10 atau lebih baru untuk suara |
 
 Suara adalah file terpisah yang ditautkan ke stikernya di dalam pack. File Animated WebP sendiri tidak berisi audio.

@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck, Download, FolderOpen, Play, Plus, Save, Smartphone, Square, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
-import { ANDROID_APP_URL, fileNameOf, isAndroidApp, saveFile } from "@/lib/bridge";
+import { fileNameOf, isAndroidApp, saveFile } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
 import { createPack, listStickers, newId, saveSticker, type PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import type { Draft, DraftPart } from "./Editor";
 import EmojiPicker from "./EmojiPicker";
+import GetApp from "./GetApp";
 import { useObjectUrl } from "./hooks";
 import { Button, Card, More, NO_IMAGE_MENU, Notice } from "./ui";
 
@@ -239,10 +240,7 @@ export default function ResultPanel({
                 <Smartphone size={18} className="mt-0.5 flex-none" />
                 {t.result.webToWhatsApp}
               </p>
-              <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer" data-testid="result-get-app" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-surface-2 px-4 font-semibold text-fg hover:bg-line">
-                <Download size={16} />
-                {t.export.getApp}
-              </a>
+              <GetApp testId="result-get-app" />
             </Notice>
           )}
           <More label={t.result.details} testId="result-details">

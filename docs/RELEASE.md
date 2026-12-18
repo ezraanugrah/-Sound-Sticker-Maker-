@@ -2,10 +2,11 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website dan APK: 1.2.0, 18 Desember 2026 |
+| Versi terakhir | Website dan APK: 1.2.1, 18 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
-| Rilis lama | Atas permintaan pemilik proyek ("hapus versi lama update versi terbaru saja", lalu "Ya, hapus semua"), rilis 1.0.0, 1.0.1, 1.1.2, 1.1.4, dan 1.1.5 dihapus dari halaman Releases pada 18 Desember 2026. Hanya rilis terbaru yang ditampilkan. Tag versinya (`v1.0.0` dan seterusnya) tetap ada, dan salinan APK lamanya ada di folder `apk/` di komputer pemilik proyek (tidak masuk repository) |
+| Aplikasi iPhone | Belum ada. iPhone hanya memasang aplikasi dari App Store (atau TestFlight), dan itu butuh akun Apple Developer serta Xcode; komputer ini hanya punya Command Line Tools. Di website, pilihan `.ipa` ditandai "belum tersedia" |
+| Rilis lama | Atas permintaan pemilik proyek ("hapus versi lama update versi terbaru saja", lalu "Ya, hapus semua"), rilis 1.0.0, 1.0.1, 1.1.2, 1.1.4, dan 1.1.5 dihapus dari halaman Releases pada 18 Desember 2026, lalu 1.2.0 saat 1.2.1 terbit ("apk apk yang sebelumnya udah ada itu hapus saja jadi cukup versi terbaru", "yang bagian assets"). Hanya rilis terbaru yang ditampilkan. Tag versinya (`v1.0.0` dan seterusnya) tetap ada, dan salinan APK lamanya ada di folder `apk/` di komputer pemilik proyek (tidak masuk repository) |
 
 ## 1. Kunci tanda tangan aplikasi Android
 
@@ -52,6 +53,24 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.2.1 — 18 Desember 2026 (website dan APK)
+
+Permintaan pemilik proyek setelah memakai 1.2.0: muncul "Suara video ini tidak terbaca, jadi stikernya senyap", padahal "suara aslinya harus tetap ada"; di WhatsApp, kategori berisi 1 stiker tampil sebagai 3 stiker ("jangan langsung menjadi 3 stiker cukup 1"); APK-nya "update versi baru saja" dan yang lama dihapus; tombol "Ambil aplikasi Android" menjadi "Unduh Aplikasi" dengan `.apk` dan `.ipa`; dan ekspor harus bisa ke semua jenis WhatsApp.
+
+- **Suara asli video selalu diambil.** Dulu suaranya dibaca dengan membuka file video sekali lagi; di ponsel, file dari galeri kadang hanya bisa dibaca sekali, dan bacaan kedua itulah yang gagal. Sekarang suaranya dibaca dari salinan yang sudah dibuka. Bila cara cepat tetap gagal, ada dua cara cadangan: tiap jalur suara dicoba sendiri-sendiri (video dengan dua jalur suara yang jalur pertamanya AC-3 atau E-AC-3), lalu video diputar tanpa terdengar dengan kecepatan dua kali dan suaranya direkam, sehingga apa pun yang bisa diputar ponsel bisa diambil suaranya (`lib/videosound.ts`, `public/worklets/keep-sound.js`).
+- **Tidak ada lagi stiker senyap diam-diam.** Selama suara asli belum terambil, tombol Buat stiker menunggu dan ada tombol **Coba lagi**. Video yang memang tidak punya suara, atau yang suaranya hening dari awal sampai akhir, disebut terus terang; stiker tanpa suara hanya dibuat kalau **Tanpa suara** dipilih.
+- **Kategori berisi 1 atau 2 stiker tidak digandakan lagi.** WhatsApp tetap mewajibkan paling sedikit 3 stiker per paket, jadi tempat yang tersisa diisi stiker kosong yang tembus pandang (124 byte, tanpa suara, emoji ⬜, teks "Kosong"), bukan salinan stikermu.
+- **Unduh Aplikasi**: di website, tombol "Ambil aplikasi Android" diganti dengan dua pilihan, `.apk` (Android Package) dan `.ipa` (iOS App Store Package, ditandai belum tersedia).
+- **Semua WhatsApp resmi**: ekspor sudah bisa ke WhatsApp dan WhatsApp Business, masing-masing dengan tombolnya sendiri, dan tidak diblokir untuk versi lama. WhatsApp di bawah 2.26.48.10 menerima paketnya tanpa suara (menurut dokumentasi resmi WhatsApp), dan aplikasi memberi tahu hal itu.
+
+| | |
+|---|---|
+| Versi | `versionCode 10`, `versionName "1.2.1"` |
+| File | `sound-sticker-maker-1.2.1.apk` (4,1 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `78871d560efbc85cecef652d2542e6861da69062f8b0105f6a8a039fc371be34` |
+
+Hasil uji: [TESTING.md](TESTING.md), bagian 6.15.
 
 ### 1.2.0 — 18 Desember 2026 (website, lalu APK)
 

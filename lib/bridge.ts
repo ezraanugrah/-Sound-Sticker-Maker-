@@ -1,8 +1,9 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { LIMITS } from "./limits";
-import { entryFileNames, fillPack } from "./packfill";
+import { BLANK_EMOJI, blankFileName, entryFileNames, fillPack } from "./packfill";
 import { trayIcon } from "./sticker";
 import { t } from "./strings";
+import { blankSticker } from "./webp";
 import type { PackRecord, StickerRecord } from "./store";
 
 /**
@@ -66,7 +67,7 @@ export function toBase64(blob: Blob): Promise<string> {
 
 /**
  * Why a pack cannot be sent to WhatsApp yet, or null when it can. Any number from 1 to 30 can be sent: a pack of 1 or
- * 2 goes with copies of its own stickers, because WhatsApp itself refuses fewer than 3 (see fillPack).
+ * 2 goes with blank, see-through stickers in the places left, because WhatsApp itself refuses fewer than 3 (see fillPack).
  */
 export function packBlocker(count: number): string | null {
   if (count === 0) return t.export.empty;
@@ -91,11 +92,25 @@ export async function exportPack(
   const blocker = packBlocker(stickers.length);
   if (blocker) return { problems: [blocker], result: null };
 
-  const entries = fillPack(stickers).map(({ sticker, copy }) => ({ sticker, files: entryFileNames(sticker.id, copy) }));
+  const entries = fillPack(stickers).map((entry) => {
+    if ("blank" in entry) {
+      return { imageFile: blankFileName(entry.blank), image: blobOf(blankSticker(LIMITS.stickerSide), "image/webp"), sound: null, soundFile: null, emojis: [BLANK_EMOJI], accessibilityText: t.export.blank };
+    }
+    const { sticker } = entry;
+    const names = entryFileNames(sticker.id);
+    return {
+      imageFile: names.image,
+      image: sticker.image,
+      sound: sticker.sound,
+      soundFile: sticker.sound ? names.sound : null,
+      emojis: sticker.emojis.slice(0, LIMITS.emojiMax),
+      accessibilityText: sticker.name.slice(0, 120),
+    };
+  });
   const files: { name: string; blob: Blob }[] = [{ name: "tray.png", blob: await trayIcon(stickers[0]!.image) }];
-  for (const { sticker, files: names } of entries) {
-    files.push({ name: names.image, blob: sticker.image });
-    if (sticker.sound) files.push({ name: names.sound, blob: sticker.sound });
+  for (const entry of entries) {
+    files.push({ name: entry.imageFile, blob: entry.image });
+    if (entry.sound && entry.soundFile) files.push({ name: entry.soundFile, blob: entry.sound });
   }
   let done = 0;
   for (const file of files) {
@@ -108,12 +123,7 @@ export async function exportPack(
     publisher: pack.publisher.trim() || t.appName,
     version: String(pack.version),
     trayFile: "tray.png",
-    stickers: entries.map(({ sticker, files: names }) => ({
-      imageFile: names.image,
-      soundFile: sticker.sound ? names.sound : null,
-      emojis: sticker.emojis.slice(0, LIMITS.emojiMax),
-      accessibilityText: sticker.name.slice(0, 120),
-    })),
+    stickers: entries.map(({ imageFile, soundFile, emojis, accessibilityText }) => ({ imageFile, soundFile, emojis, accessibilityText })),
   });
   if (problems.length > 0) return { problems, result: null };
   return { problems: [], result: await native.addToWhatsApp({ identifier, package: target }) };

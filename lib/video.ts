@@ -18,6 +18,11 @@ export function cropRect(width: number, height: number, crop: Crop) {
 
 export type VideoSource = {
   url: string;
+  /**
+   * What [url] was made from: the editor's own copy of the file, or the file itself when no copy could be made. The
+   * video's sound is read from this, never from the chosen file again: a phone may let a file be read only once.
+   */
+  data: Blob;
   name: string;
   duration: number;
   width: number;
@@ -117,7 +122,7 @@ async function open(data: Blob, name: string, kind: VideoKind | null): Promise<V
       duration = video.duration;
     }
     if (!Number.isFinite(duration) || duration <= 0) throw new Error(t.video.noLength);
-    return { url, name, duration, width: video.videoWidth, height: video.videoHeight, kind };
+    return { url, data, name, duration, width: video.videoWidth, height: video.videoHeight, kind };
   } catch (error) {
     URL.revokeObjectURL(url);
     throw error;
