@@ -7,7 +7,8 @@ import { cropRect, reasonOf, type Crop, type VideoSource } from "@/lib/video";
 
 /**
  * The square the sticker is cut from, shown live: drag to move the picture inside it. The video here is always
- * muted, because a sticker never uses the video's own sound.
+ * muted: what is heard is the sticker's own sound (the video's sound as decoded for the sticker, or another one),
+ * played alongside.
  */
 export default function VideoStage({
   video,

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.5) |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8), versi 1.2.0 di browser (6.13); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
 
 ## 1. Prinsip
 
@@ -130,7 +130,7 @@ Hanya pemilik proyek yang bisa menjalankan bagian ini, karena butuh ponsel dan a
 |---|---|---|
 | 1 | Stiker berhasil masuk ke WhatsApp | Pack tampil di laci stiker WhatsApp setelah dikonfirmasi |
 | 2 | Stiker bergerak | Terlihat bergerak di laci stiker dan di percakapan |
-| 3 | Audio asli video tidak terdengar | Mengetuk stiker hanya memutar audio pilihan. Video uji sengaja memakai suara asli yang mudah dikenali |
+| 3 | Audio asli video tidak terdengar **saat diganti** | Sejak 1.2.0 suara asli video ikut secara bawaan (permintaan pemilik proyek, 18 Des 2026). Bukti ini berlaku kalau **Ganti suara** dipilih: mengetuk stiker hanya memutar audio pengganti. Video uji sengaja memakai suara asli yang mudah dikenali |
 | 4 | Audio pilihan diputar sesuai mekanisme WhatsApp | Suara berbunyi saat stiker diketuk |
 | 5 | Stiker bisa dikirim | Terkirim di percakapan nyata |
 | 6 | Penerima bisa memutar suaranya | Ponsel kedua dengan WhatsApp versi yang mendukung memutar suara yang sama |
@@ -586,6 +586,29 @@ Video uji: 26 detik buatan ffmpeg (720 × 1280, 9 detik merah, 8 detik hijau, 9 
 
 Belum diuji: stiker dipercepat dari video ponsel sungguhan, dan di WhatsApp sungguhan.
 
+### 6.13 Versi 1.2.0: langkah ke samping, suara asli video, kategori, ekspor selalu bisa (18 Des 2026)
+
+Permintaan pemilik proyek pada 18 Des 2026, dengan kata-katanya: tata letak "jangan ke bawah gitu ke samping gitu bagus"; Stikerku "bisa buat perkategori", "jangan berpatok 3 stiker tapi bebas"; "setiap kali ada stiker di stikerku langsung bisa ekspor ke whatsApp terus jadi jangan nunggu di perbaharui", "selalu bisa ekspor ke whatsApp"; dan "tidak apa apa jika bagian video ada suaranya, dan juga bagian suara itu hanya opsi kalau video yang kita upload mau ganti suara aslinya". Pertanyaan pilihan yang saya ajukan dilewati, jadi saya memakai pilihan yang saya sarankan: di ponsel langkah ditampilkan satu per satu dan berpindah ke samping, di laptop berdampingan; tombol ekspor selalu aktif dan kategori yang sudah ada di WhatsApp dikirim sebagai paket baru; pesan "paling sedikit 3" diganti kalimat tanpa angka; batas 30 per kategori tetap.
+
+Diuji di website hasil build produksi (`out/`) di browser bawaan aplikasi Claude, 375 × 812 (ponsel) dan 1280 × 800 (laptop). Video uji `tiktok_style_34s_kecil.mp4` (720 × 1280, 34 dtk, ada suara AAC), salinan 6 detiknya tanpa jalur suara, dan `sound_40s.mp3`. File hasil diserahkan ke `tools/preview_server.py` lalu diperiksa dengan ffmpeg.
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 48 uji lolos. Baru di `tests/packfill.test.ts`: kategori yang belum ada di WhatsApp memakai pengenalnya sendiri; yang sudah ada dikirim dengan pengenal berikutnya (`pack_x` → `pack_x.2` → `pack_x.3`); 50 kali berturut-turut semua pengenal tetap sah untuk WhatsApp dan sisi Android |
+| Ponsel 375 × 812, tanpa video | Satu baris kepala (logo dan tab), kotak Video, lalu tombol langkah **1 Video · 2 Suara · 3 Buat** berjejer |
+| Pilih video bersuara | Pratinjau di atas, pengaturan klip di langkah 1. Langkah 2 langsung **Suara asli**: "Suara asli video ikut otomatis, persis sesuai potongan video." Ringkasan langkah 3: "1 stiker 5,0 dtk · suara 5,0 dtk" |
+| Geser ke samping (sentuhan buatan) | Dari langkah 2 geser ke kiri: langkah 3; ke kanan: kembali ke 2, lalu 1. Menyeret jendela klip **tidak** berpindah langkah |
+| Buat dan simpan 1 stiker dengan suara asli | Lolos aturan WhatsApp. Suara 5,0 dtk, Ogg Opus 48 kHz, 31 KB. Kecocokan naik-turun kerasnya dengan suara video detik 0 sampai 5: 0,983; dengan lagu lain: 0,031 |
+| Klip 25 dtk, suara asli, 3 stiker berurutan | 3 stiker × 8,3 dtk, suara masing-masing 8,33 dtk. Kecocokan stiker 1, 2, 3 dengan potongan video ke-1, ke-2, ke-3: 0,992, 0,876, 0,771; dengan potongan lain paling tinggi 0,163. Jadi tiap stiker membawa potongan suaranya sendiri |
+| Video tanpa jalur suara | "Suara video ini tidak terbaca, jadi stikernya senyap. Pilih Ganti suara kalau mau memberi suara." Ringkasan: tanpa suara |
+| **Ganti suara** → `sound_40s.mp3` | Nama file tampil, ringkasan "suara 5,0 dtk". **Kembali ke suara asli** memilih Suara asli lagi |
+| **Tanpa suara**, buat stiker | Rincian file: "Suara: Tidak ada (stiker senyap)" |
+| Hasil stiker | Pilihan **Simpan ke kategori** tampil di atas tombol Simpan (dulu tersembunyi di Pengaturan lain). "Tersimpan di kategori "Stiker Suaraku" (4 stiker)." |
+| Stikerku, ponsel | Baris "Kategori · Stiker Suaraku · + Kategori baru" berjejer dan bisa digeser ke samping, tanpa garis gulir |
+| Laptop 1280 × 800 | Video, Suara, Buat berdampingan dalam tiga kolom; tombol langkah tidak tampil |
+
+Tidak diuji: aplikasi Android 1.2.0 (belum dibuat APK-nya), tombol ekspor yang selalu aktif dan pengiriman sebagai paket baru di WhatsApp sungguhan, geser ke samping dengan jari di ponsel sungguhan, membaca suara asli dari video ponsel sungguhan dan video panjang di ponsel bermemori kecil.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -606,4 +629,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 12 | Pesan Indonesia dari sisi Android saat ekspor (jawaban WhatsApp: ditambahkan, dibatalkan, ditolak) | Butuh WhatsApp. Layar sederhana dan pembuatan stiker di aplikasi 1.1.2 sudah diuji di emulator (6.9) |
 | 13 | Tiga stiker berurutan masuk ke WhatsApp dan dikirim satu per satu | Ekspor berhasil di ponsel (4.3), tetapi tidak dilaporkan jenis stiker mana yang dicoba |
 | 14 | Stiker dipercepat (1.1.5) dari video ponsel sungguhan: geraknya, dan apakah WhatsApp memutarnya dengan lancar | Diuji di browser dan emulator dengan video buatan ffmpeg (6.12). Ekspor berhasil di ponsel (4.3), tetapi tidak dilaporkan jenis stiker mana yang dicoba |
+| 15 | Ekspor ulang kategori yang sudah ada di WhatsApp (1.2.0): apakah WhatsApp langsung menampilkan jendela tambah dengan isi terbaru, dan apa yang terjadi pada paket lamanya setelah aplikasi berhenti menyediakannya | Butuh WhatsApp sungguhan. Aturan pengenalnya diuji unit (6.13); paket pengganti kosong di emulator tidak bisa menjawab "ditambahkan" |
+| 16 | Suara asli video (1.2.0) di ponsel: video TikTok dan rekaman kamera sungguhan, dan video panjang di ponsel bermemori kecil (seluruh suaranya dibaca ke memori) | Diuji di browser komputer dengan video buatan ffmpeg (6.13) |
+| 17 | Geser ke samping antar-langkah dengan jari di ponsel sungguhan | Diuji dengan sentuhan buatan di browser (6.13) |
 

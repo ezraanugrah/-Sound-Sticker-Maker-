@@ -22,3 +22,24 @@ export function entryFileNames(id: string, copy: number): { image: string; sound
   const base = copy === 1 ? id : `${id}-${copy}`;
   return { image: `${base}.webp`, sound: `${base}.opus` };
 }
+
+/** The identifier WhatsApp knows a category by now. */
+export const currentIdentifier = (pack: { id: string; waId?: string }) => pack.waId ?? pack.id;
+
+/**
+ * Which identifier an export hands WhatsApp, and which one it takes the place of.
+ *
+ * WhatsApp re-reads a pack it already has only when it decides to, so new stickers could take a long time to show up
+ * there. The project owner asked on 18 Dec 2026 that a category can always be exported and arrives at once ("selalu
+ * bisa ekspor ke whatsApp", "jangan nunggu di perbaharui"). So a category WhatsApp already has goes in as a fresh
+ * pack under the next identifier: WhatsApp shows its add screen right away, with the newest stickers. Once WhatsApp
+ * has added it, the old identifier is no longer served. A category WhatsApp does not have (or may not have) keeps its
+ * identifier.
+ */
+export function exportIdentifier(pack: { id: string; waId?: string }, inWhatsApp: boolean | null): { identifier: string; replaces: string | null } {
+  const current = currentIdentifier(pack);
+  if (inWhatsApp !== true) return { identifier: current, replaces: null };
+  const counted = current.startsWith(`${pack.id}.`) ? Number(current.slice(pack.id.length + 1)) : NaN;
+  const next = Number.isInteger(counted) && counted >= 2 ? counted + 1 : 2;
+  return { identifier: `${pack.id}.${next}`, replaces: current };
+}

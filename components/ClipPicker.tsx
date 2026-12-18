@@ -54,7 +54,8 @@ export default function ClipPicker({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-2">
+    // Dragging here moves the clip, so it must not also count as a sideways swipe between the editor's steps.
+    <div className="grid grid-cols-1 gap-2" data-noswipe>
       {show.track && (
         <div>
           <div

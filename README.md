@@ -20,11 +20,13 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 
 Aplikasinya berbahasa Indonesia.
 
-1. **Buat**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip. Klip boleh sependek apa pun dan paling panjang 25 detik; dari video yang lebih panjang, pilih bagian 25 detiknya.
-2. Pilih suara (paling besar 50 MB): file audio, atau file video yang suaranya ingin dipakai. Suara asli video stikernya tidak pernah dipakai.
-3. Tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
-4. **Simpan Stiker** menyimpannya ke sebuah paket. Berapa pun jumlahnya (1 sampai 30) bisa dikirim: WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi paket berisi 1 atau 2 stiker dikirim bersama salinannya sampai genap 3.
-5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**.
+Di ponsel, langkah 1 **Video**, 2 **Suara**, dan 3 **Buat** berjejer ke samping dan tampil satu per satu: ketuk nama langkahnya, tekan **Lanjut**, atau geser layar ke samping. Pratinjau video selalu tampil di atasnya. Di layar lebar (laptop), ketiga langkah tampil berdampingan (sejak 1.2.0).
+
+1. **Video**: pilih video (paling besar 50 MB), geser gambar untuk mengatur posisi, pilih bagian dan panjang klip. Klip boleh sependek apa pun dan paling panjang 25 detik; dari video yang lebih panjang, pilih bagian 25 detiknya.
+2. **Suara**: suara asli video ikut otomatis, persis sesuai potongan video (sejak 1.2.0). **Ganti suara** hanya untuk mengganti suara aslinya dengan file audio atau suara dari video lain (paling besar 50 MB). **Tanpa suara** membuat stiker senyap.
+3. **Buat**: tekan **Buat stiker**. Aplikasi mengecilkan hasilnya sampai muat di batas WhatsApp (512 × 512, 500 KB) dan memeriksanya.
+4. Pilih **kategori** tepat di atas tombol **Simpan Stiker**, atau buat kategori baru. Di **Stikerku**, kategori berjejer ke samping.
+5. Di aplikasi Android, buka **Stikerku** lalu tekan **Ekspor ke WhatsApp**. Tombolnya selalu bisa ditekan selama kategori berisi stiker, berapa pun isinya (1 sampai 30). WhatsApp sendiri hanya menerima paket berisi paling sedikit 3 stiker, jadi kategori berisi 1 atau 2 stiker dikirim bersama salinannya. Kategori yang sudah ada di WhatsApp dikirim lagi sebagai paket baru, jadi isi terbarunya langsung masuk tanpa menunggu WhatsApp memperbarui sendiri; paket lamanya tidak lagi disediakan aplikasi.
 
 **Klip lebih dari 10 detik.** WhatsApp menolak stiker dan suara yang lebih lama dari 10 detik, jadi satu stiker 25 detik dengan kecepatan biasa tidak mungkin dibuat. Untuk klip sampai 25 detik ada dua pilihan:
 

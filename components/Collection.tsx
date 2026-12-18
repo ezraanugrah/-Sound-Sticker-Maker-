@@ -5,6 +5,7 @@ import { Check, Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, Vol
 import { playFile, stopFile } from "@/lib/audio";
 import { ANDROID_APP_URL, exportPack, fileNameOf, isAndroidApp, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
+import { currentIdentifier, exportIdentifier } from "@/lib/packfill";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { useObjectUrl } from "./hooks";
@@ -86,7 +87,11 @@ function StickerCard({ sticker, onDelete, onError }: { sticker: StickerRecord; o
 
 type Answer = { tone: "success" | "warn" | "error" | "info"; text: string; details?: string[] };
 
-/** Sends a pack to WhatsApp. Only rendered inside the Android app; every message shown comes from a real answer. */
+/**
+ * Sends a category to WhatsApp. Only rendered inside the Android app; every message shown comes from a real answer.
+ * The button works whenever the category holds a sticker: a category WhatsApp already has goes in again as a fresh
+ * pack, so the newest stickers arrive at once (see exportIdentifier).
+ */
 function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: StickerRecord[]; onSent: (pack: PackRecord) => void }) {
   const [apps, setApps] = useState<WhatsAppApp[] | null>(null);
   const [added, setAdded] = useState<Record<string, boolean | null>>({});
@@ -97,13 +102,14 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
   const refresh = useCallback(async () => {
     try {
       setApps((await native.getWhatsAppInfo()).apps);
-      const { statuses } = await native.getPackStatus({ identifier: pack.id });
+      const { statuses } = await native.getPackStatus({ identifier: currentIdentifier(pack) });
       setAdded(Object.fromEntries(statuses.map((status) => [status.package, status.added])));
     } catch (problem) {
       setApps([]);
       setAnswer({ tone: "error", text: t.export.failed, details: [messageOf(problem)] });
     }
-  }, [pack.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pack.id, pack.waId]);
 
   useEffect(() => {
     setAnswer(null);
@@ -118,24 +124,27 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
   const installed = (apps ?? []).filter((app) => app.installed);
 
   const send = async (app: WhatsAppApp) => {
-    const update = added[app.package] === true;
+    const { identifier, replaces } = exportIdentifier(pack, added[app.package] ?? null);
     setAnswer(null);
     setProgress(0);
+    let addedNow = false;
     try {
-      const { problems, result } = await exportPack(pack, stickers, app.package, !update, (done, total) => setProgress(done / total));
-      if (problems.length > 0) setAnswer({ tone: "error", text: t.export.blocked, details: problems });
-      else if (!result) {
-        setAnswer({ tone: "success", text: t.export.updated });
-        onSent(await markPackSent(pack));
-      } else if (result.status === "added") {
-        setAnswer({ tone: "success", text: t.export.added(app.label) });
-        onSent(await markPackSent(pack));
+      const { problems, result } = await exportPack(pack, stickers, identifier, app.package, (done, total) => setProgress(done / total));
+      if (problems.length > 0 || !result) setAnswer({ tone: "error", text: t.export.blocked, details: problems });
+      else if (result.status === "added") {
+        addedNow = true;
+        // WhatsApp now has the newest stickers under the new identifier; the old one is no longer served.
+        if (replaces) await native.removePack({ identifier: replaces }).catch(() => undefined);
+        setAnswer({ tone: "success", text: replaces ? t.export.replaced(app.label) : t.export.added(app.label) });
+        onSent(await markPackSent(pack, identifier));
       } else if (result.status === "rejected") setAnswer({ tone: "error", text: t.export.rejected(app.label), details: [result.error ?? ""] });
       else if (result.status === "cancelled") setAnswer({ tone: "warn", text: t.export.cancelled(app.label) });
       else setAnswer({ tone: "error", text: t.export.unavailable(app.label), details: result.error ? [result.error] : undefined });
     } catch (problem) {
       setAnswer({ tone: "error", text: t.export.failed, details: [messageOf(problem)] });
     } finally {
+      // A fresh pack WhatsApp did not take is not kept: the one WhatsApp already has stays as it was.
+      if (replaces && !addedNow) await native.removePack({ identifier }).catch(() => undefined);
       setProgress(null);
       void refresh();
     }
@@ -151,17 +160,14 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
         {apps === null && <p className="text-sm text-muted">{t.export.checking}</p>}
         {apps !== null && installed.length === 0 && <Notice tone="warn">{t.export.notInstalled}</Notice>}
         {blocker && installed.length > 0 && <Notice>{blocker}</Notice>}
-        {!blocker && installed.length > 0 && stickers.length < LIMITS.stickersMin && <Notice testId="export-padded">{t.export.padded}</Notice>}
         {installed.map((app) => {
           const state = added[app.package];
-          const changed = state === true && pack.sentVersion !== pack.version;
           return (
             <div key={app.package} className="grid grid-cols-1 gap-2">
               {!app.newEnough && <Notice tone="warn">{t.export.tooOld(app.label, app.version, LIMITS.whatsappMinVersion)}</Notice>}
-              {changed && !blocker && <Notice>{t.export.changed}</Notice>}
-              <Button disabled={blocker !== null || progress !== null || (state === true && !changed)} onClick={() => send(app)} data-testid={`export-${app.package}`}>
+              <Button disabled={blocker !== null || progress !== null} onClick={() => send(app)} data-testid={`export-${app.package}`}>
                 <Send size={18} />
-                {state === true ? t.export.update(app.label) : t.export.button(app.label)}
+                {t.export.button(app.label)}
               </Button>
               <p className="text-xs text-muted">
                 {state === true ? t.export.inWhatsApp(app.label) : state === false ? t.export.notYet(app.label) : t.export.unknown(app.label)}
@@ -171,6 +177,11 @@ function ExportPanel({ pack, stickers, onSent }: { pack: PackRecord; stickers: S
           );
         })}
         {progress !== null && <ProgressBar value={progress} label={t.export.preparing} />}
+        {!blocker && installed.length > 0 && stickers.length < LIMITS.stickersMin && (
+          <p className="text-xs leading-relaxed text-muted" data-testid="export-padded">
+            {t.export.padded}
+          </p>
+        )}
         {answer && (
           <Notice tone={answer.tone}>
             <p data-testid="export-answer">{answer.text}</p>
@@ -268,7 +279,8 @@ export default function Collection({
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={t.stickers.categories} data-testid="categories">
+        <span className="flex-none text-sm font-semibold text-muted">{t.stickers.categories}</span>
         {packs.map((p) => (
           <button
             key={p.id}
@@ -293,8 +305,10 @@ export default function Collection({
       {error && <Notice tone="error">{error}</Notice>}
 
       {pack && (
-        <>
-          <Card>
+        // Side by side on a wide screen: the stickers, and next to them the way to WhatsApp. On a phone the way to
+        // WhatsApp comes first, so a category can be sent the moment it holds a sticker.
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <Card className="lg:col-start-1 lg:row-start-1">
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm text-muted" data-testid="pack-count">
                 {t.stickers.count(stickers.length)}
@@ -306,7 +320,7 @@ export default function Collection({
                   guard(async () => {
                     await deletePack(pack.id);
                     // WhatsApp must stop being offered a pack that no longer exists.
-                    if (platform === "android") await native.removePack({ identifier: pack.id });
+                    if (platform === "android") await native.removePack({ identifier: currentIdentifier(pack) });
                   })
                 }
               />
@@ -321,7 +335,7 @@ export default function Collection({
                 </Button>
               </div>
             ) : (
-              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
                 {stickers.map((sticker) => (
                   <StickerCard key={sticker.id} sticker={sticker} onError={setError} onDelete={() => guard(() => deleteSticker(sticker))} />
                 ))}
@@ -343,9 +357,13 @@ export default function Collection({
             </div>
           </Card>
 
-          {platform === "android" && <ExportPanel pack={pack} stickers={stickers} onSent={onChanged} />}
+          {platform === "android" && (
+            <div className="row-start-1 lg:col-start-2">
+              <ExportPanel pack={pack} stickers={stickers} onSent={onChanged} />
+            </div>
+          )}
           {platform === "web" && (
-            <Card>
+            <Card className="lg:col-start-2 lg:row-start-1">
               <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
                 <Smartphone size={18} className="text-brand-soft" />
                 {t.export.title}
@@ -357,7 +375,7 @@ export default function Collection({
               </a>
             </Card>
           )}
-        </>
+        </div>
       )}
     </div>
   );

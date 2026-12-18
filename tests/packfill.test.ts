@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entryFileNames, fillPack } from "@/lib/packfill";
+import { entryFileNames, fillPack, currentIdentifier, exportIdentifier } from "@/lib/packfill";
 import { LIMITS } from "@/lib/limits";
 
 const names = (entries: { sticker: string; copy: number }[]) => entries.map((entry) => `${entry.sticker}${entry.copy}`);
@@ -37,5 +37,32 @@ describe("a pack of any size can go to WhatsApp", () => {
       expect(file.image).toMatch(safe);
       expect(file.sound).toMatch(safe);
     }
+  });
+});
+
+describe("exportIdentifier: a category can always be exported and arrives at once", () => {
+  const pack = { id: "pack_abc" };
+
+  it("keeps the identifier of a category WhatsApp does not have", () => {
+    expect(exportIdentifier(pack, false)).toEqual({ identifier: "pack_abc", replaces: null });
+    expect(exportIdentifier(pack, null)).toEqual({ identifier: "pack_abc", replaces: null });
+    expect(exportIdentifier({ ...pack, waId: "pack_abc.4" }, false)).toEqual({ identifier: "pack_abc.4", replaces: null });
+  });
+
+  it("sends a category WhatsApp already has as a fresh pack under the next identifier", () => {
+    expect(exportIdentifier(pack, true)).toEqual({ identifier: "pack_abc.2", replaces: "pack_abc" });
+    expect(exportIdentifier({ ...pack, waId: "pack_abc.2" }, true)).toEqual({ identifier: "pack_abc.3", replaces: "pack_abc.2" });
+    expect(exportIdentifier({ ...pack, waId: "pack_abc.9" }, true)).toEqual({ identifier: "pack_abc.10", replaces: "pack_abc.9" });
+  });
+
+  it("only makes identifiers WhatsApp and the Android side accept", () => {
+    let current: { id: string; waId?: string } = { id: "pack_mj3k2x1a9b8c7d6e5f" };
+    for (let i = 0; i < 50; i++) {
+      const { identifier } = exportIdentifier(current, true);
+      expect(identifier).toMatch(/^[A-Za-z0-9_.-]{1,128}$/);
+      expect(identifier).not.toContain("..");
+      current = { ...current, waId: identifier };
+    }
+    expect(currentIdentifier(current)).toBe("pack_mj3k2x1a9b8c7d6e5f.51");
   });
 });

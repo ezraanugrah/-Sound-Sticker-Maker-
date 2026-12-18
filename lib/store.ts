@@ -23,6 +23,11 @@ export type PackRecord = {
   version: number;
   /** The version WhatsApp was last given, if the pack has been sent. */
   sentVersion?: number;
+  /**
+   * The identifier WhatsApp knows the category by now, when it is not [id]: a category WhatsApp already had is sent
+   * again as a fresh pack under a new identifier (see exportIdentifier).
+   */
+  waId?: string;
   createdAt: number;
 };
 
@@ -88,9 +93,9 @@ export async function updatePack(pack: PackRecord): Promise<PackRecord> {
   return next;
 }
 
-/** Notes that WhatsApp now has this version of the pack. Does not count as a change. */
-export async function markPackSent(pack: PackRecord): Promise<PackRecord> {
-  const next = { ...pack, sentVersion: pack.version };
+/** Notes that WhatsApp now has this version of the pack, under [identifier]. Does not count as a change. */
+export async function markPackSent(pack: PackRecord, identifier: string): Promise<PackRecord> {
+  const next = { ...pack, sentVersion: pack.version, waId: identifier };
   await run([PACKS], "readwrite", (tx) => tx.objectStore(PACKS).put(next));
   return next;
 }
