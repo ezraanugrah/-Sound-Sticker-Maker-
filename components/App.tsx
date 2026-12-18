@@ -62,10 +62,11 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]">
-      <header className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-canvas px-4 py-3">
-        <div className="flex items-center gap-2.5">
+      {/* One row on every screen: on a narrow phone the name is only read out, the logo and the tabs stay side by side. */}
+      <header className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-3 bg-canvas px-4 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <Logo />
-          <h1 className="whitespace-nowrap text-[17px] font-bold tracking-tight">{t.appName}</h1>
+          <h1 className="sr-only whitespace-nowrap text-[17px] font-bold tracking-tight min-[480px]:not-sr-only">{t.appName}</h1>
         </div>
         <nav className="flex rounded-2xl bg-surface p-1" aria-label={t.appName}>
           {tabs.map((item) => (
@@ -75,7 +76,7 @@ export default function App() {
               aria-current={tab === item.id ? "page" : undefined}
               data-testid={`tab-${item.id}`}
               onClick={() => setTab(item.id)}
-              className={`min-h-10 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition ${tab === item.id ? "bg-brand text-white" : "text-muted hover:text-fg"}`}
+              className={`min-h-10 whitespace-nowrap rounded-xl px-3.5 text-sm font-semibold transition sm:px-4 ${tab === item.id ? "bg-brand text-white" : "text-muted hover:text-fg"}`}
             >
               {item.label}
             </button>

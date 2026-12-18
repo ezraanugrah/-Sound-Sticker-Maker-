@@ -135,7 +135,7 @@ export default function ResultPanel({
   return (
     <Card className="animate-pop border-brand/40">
       <h2 className="mb-4 text-lg font-semibold">{many ? t.result.titleMany(parts.length) : t.result.title}</h2>
-      <div className={`grid grid-cols-1 gap-5 ${many ? "" : "sm:grid-cols-[200px_minmax(0,1fr)]"}`}>
+      <div className="grid grid-cols-1 gap-5">
         <div className={many ? "mx-auto grid w-full max-w-[560px] grid-cols-3 gap-2 sm:gap-3" : "mx-auto w-full max-w-[200px]"}>
           {parts.map((part, index) => (
             <PartView
@@ -186,6 +186,23 @@ export default function ResultPanel({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-4">
+              {/* Which category the stickers go in is chosen right here, next to the save button. */}
+              <div className="grid grid-cols-1 gap-2" data-testid="result-category">
+                <label className="grid grid-cols-1 gap-1.5 text-sm">
+                  <span className="text-muted">{t.result.pack}</span>
+                  <select className={inputClass} value={packChoice} onChange={(event) => setPackChoice(event.target.value)}>
+                    {packs.map((pack) => (
+                      <option key={pack.id} value={pack.id}>
+                        {pack.name}
+                      </option>
+                    ))}
+                    <option value={NEW_PACK}>{t.result.newPack}</option>
+                  </select>
+                </label>
+                {packChoice === NEW_PACK && (
+                  <input className={inputClass} value={newPackName} maxLength={60} placeholder={t.result.newPackName} aria-label={t.result.newPackName} onChange={(event) => setNewPackName(event.target.value)} />
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Button className="flex-1" disabled={!ok || saving} onClick={save} data-testid="save">
                   <Save size={18} />
@@ -211,20 +228,6 @@ export default function ResultPanel({
                   </span>
                   <EmojiPicker value={emojis} onChange={setEmojis} />
                 </div>
-                <label className="grid grid-cols-1 gap-1.5 text-sm">
-                  <span className="text-muted">{t.result.pack}</span>
-                  <select className={inputClass} value={packChoice} onChange={(event) => setPackChoice(event.target.value)}>
-                    {packs.map((pack) => (
-                      <option key={pack.id} value={pack.id}>
-                        {pack.name}
-                      </option>
-                    ))}
-                    <option value={NEW_PACK}>{t.result.newPack}</option>
-                  </select>
-                </label>
-                {packChoice === NEW_PACK && (
-                  <input className={inputClass} value={newPackName} maxLength={60} placeholder={t.result.newPackName} aria-label={t.result.newPackName} onChange={(event) => setNewPackName(event.target.value)} />
-                )}
               </More>
             </div>
           )}

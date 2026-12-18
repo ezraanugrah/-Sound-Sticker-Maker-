@@ -77,15 +77,15 @@ export function packBlocker(count: number): string | null {
 /**
  * Hands a pack to WhatsApp. Only call inside the Android app.
  *
- * The pack is first written to this app's own storage and checked there against WhatsApp's rules. With [add] the app
- * then asks WhatsApp to add it and returns WhatsApp's answer; without it (the pack is already in WhatsApp) only the
- * stored version is replaced. Every answer comes from WhatsApp or from the native check; nothing is assumed.
+ * The pack is first written to this app's own storage under [identifier] and checked there against WhatsApp's rules.
+ * The app then asks WhatsApp to add it and returns WhatsApp's answer. Every answer comes from WhatsApp or from the
+ * native check; nothing is assumed. Which identifier to use: see exportIdentifier.
  */
 export async function exportPack(
   pack: PackRecord,
   stickers: StickerRecord[],
+  identifier: string,
   target: WhatsAppPackage,
-  add: boolean,
   onProgress: (done: number, total: number) => void,
 ): Promise<{ problems: string[]; result: AddResult | null }> {
   const blocker = packBlocker(stickers.length);
@@ -99,11 +99,11 @@ export async function exportPack(
   }
   let done = 0;
   for (const file of files) {
-    await native.writeFile({ identifier: pack.id, name: file.name, data: await toBase64(file.blob) });
+    await native.writeFile({ identifier, name: file.name, data: await toBase64(file.blob) });
     onProgress(++done, files.length);
   }
   const { problems } = await native.syncPack({
-    identifier: pack.id,
+    identifier,
     name: pack.name.trim() || t.stickers.untitled,
     publisher: pack.publisher.trim() || t.appName,
     version: String(pack.version),
@@ -116,7 +116,7 @@ export async function exportPack(
     })),
   });
   if (problems.length > 0) return { problems, result: null };
-  return { problems: [], result: add ? await native.addToWhatsApp({ identifier: pack.id, package: target }) : null };
+  return { problems: [], result: await native.addToWhatsApp({ identifier, package: target }) };
 }
 
 /** Saves a file for the user: a normal download on the web, the Downloads folder in the Android app. */
