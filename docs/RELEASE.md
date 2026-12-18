@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Versi terakhir | Website dan APK: 1.1.5, 17 Desember 2026 |
+| Versi terakhir | Website dan APK: 1.2.0, 18 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
 
@@ -51,6 +51,24 @@ Tanpa file itu, `assembleRelease` tetap berjalan tetapi menghasilkan APK yang be
 File APK tidak pernah di-commit.
 
 ## 3. Catatan rilis
+
+### 1.2.0 — 18 Desember 2026 (website, lalu APK)
+
+Permintaan pemilik proyek: tata letak "jangan ke bawah gitu ke samping gitu bagus"; "bagian stikerku di kasih bisa buat perkategori", "jangan berpatok 3 stiker tapi bebas"; "setiap kali ada stiker di stikerku langsung bisa ekspor ke whatsApp terus jadi jangan nunggu di perbaharui", "selalu bisa ekspor ke whatsApp"; dan "tidak apa apa jika bagian video ada suaranya, dan juga bagian suara itu hanya opsi kalau video yang kita upload mau ganti suara aslinya". Website tayang lebih dulu ("Situs saja"); APK menyusul atas permintaan "hapus versi lama update versi terbaru saja". Sebelum APK terbit, pemilik proyek mengirim logo baru: "ganti logo apknya gunakan gambar ini".
+
+- **Langkah ke samping.** Di ponsel, langkah 1 Video, 2 Suara, 3 Buat berjejer dan tampil satu per satu: ketuk nama langkah, tekan **Lanjut**, atau geser layar ke samping. Pratinjau video tetap di atas, karena gambar stiker diambil darinya. Di layar lebar ketiganya berdampingan. Kepala halaman satu baris di ponsel.
+- **Suara asli video ikut otomatis**, persis sesuai potongan video; pada stiker berurutan tiap stiker membawa potongan suaranya sendiri. **Ganti suara** untuk mengganti suara asli dengan file lain, **Tanpa suara** untuk stiker senyap.
+- **Kategori.** "Paket" menjadi "Kategori". Di Stikerku kategori berjejer ke samping; di hasil stiker, kategorinya dipilih tepat di atas tombol Simpan.
+- **Ekspor selalu bisa** selama kategori berisi stiker, berapa pun isinya. Kategori yang sudah ada di WhatsApp dikirim lagi sebagai paket baru dengan pengenal berikutnya (`<id>.2`, `<id>.3`, …), jadi WhatsApp langsung menampilkan jendela tambah dengan isi terbaru; setelah WhatsApp menambahkannya, pengenal lama tidak lagi disediakan aplikasi. Pesan "paling sedikit 3 stiker" diganti kalimat tanpa angka. Paling banyak tetap 30 stiker per kategori (aturan WhatsApp).
+- **Logo baru** (`docs/brand/logo.png`): stiker putih bergaris hitam dengan tiga batang suara ungu dan sudut yang terkelupas. Dipakai sebagai ikon aplikasi Android (di atas putih, di dalam lingkaran aman 66 dari 108 dp, jadi tidak terpotong bentuk ikon mana pun; ada juga lapisan satu warna untuk ikon bertema Android 13), di layar pembuka, di pojok kiri atas aplikasi, dan sebagai ikon situs.
+- Selain ikon dan layar pembuka, kode Android tidak berubah; yang berubah bagian situs di dalam APK.
+
+| | |
+|---|---|
+| File | `sound-sticker-maker-1.2.0.apk` (4,1 MB), ditandatangani dengan kunci yang sama |
+| SHA-256 file | `640dc17060099cc0431b693e3a9563cd26fb68b90b0f9cfc53b8becd0c756f79` |
+
+Hasil uji: [TESTING.md](TESTING.md), bagian 6.13 dan 6.14. Belum diuji di WhatsApp sungguhan: ekspor ulang kategori yang sudah ada di WhatsApp, dan apa yang terjadi pada paket lamanya.
 
 ### 1.1.5 — 17 Desember 2026 (website dan APK)
 
