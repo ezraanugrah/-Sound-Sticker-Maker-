@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.5) |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8), versi 1.2.0 di browser (6.13), versi 1.2.1 di browser dan emulator Android (6.15); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8), versi 1.2.0 di browser (6.13), versi 1.2.1 di browser dan emulator Android (6.15); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026), dan APK 1.2.1 memasukkan kategori berisi 2 stiker tanpa salinan (4.3, 18 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
 
 ## 1. Prinsip
 
@@ -153,6 +153,7 @@ Bukti berupa rekaman layar atau tangkapan layar dari ponsel, disimpan bersama ca
 | Tanggal | Ponsel | Android | WhatsApp | Uji | Hasil | Bukti | Catatan |
 |---|---|---|---|---|---|---|---|
 | 17 Des 2026 | Ponsel Android pemilik proyek (merek dan model tidak dilaporkan) | Tidak dilaporkan | Tidak dicek ulang; pada 16 Des 2026 pemilik proyek memakai 2.26.48.78 | APK 1.1.5 dari halaman Releases, dipasang di ponselnya; stiker dibuat di aplikasi lalu **Ekspor ke WhatsApp** | **Berhasil.** Atas pertanyaan "apakah stikernya masuk ke WhatsApp dan suaranya berbunyi?", jawabannya: "Sudah, berhasil". Jadi bukti 1 (masuk ke WhatsApp) dan bukti 4 (suara pilihan berbunyi) | Laporan di chat, tanpa tangkapan layar atau rekaman | Tidak dilaporkan: jenis stiker yang dicoba (satu, berurutan, atau dipercepat), jumlah stiker di paket, bukti 2, 3, 5, dan 6 |
+| 18 Des 2026 | Ponsel Android pemilik proyek (merek dan model tidak dilaporkan) | Tidak dilaporkan | 2.26.49.80 (tampil di aplikasi) | APK 1.2.1 diunduh dari halaman Releases dan dipasang. Video `1000540849.mp4` (15 detik) dibuat jadi 2 stiker berurutan dengan suara asli, disimpan ke kategori baru "Stikerviral", lalu diekspor ke WhatsApp | **Berhasil.** Google Play Protect menyarankan pemindaian; setelah dipindai hasilnya "Aplikasi ini tampak aman", lalu terpasang. Langkah Suara menampilkan "Suara asli video ikut otomatis". Stiker lolos aturan WhatsApp. Jendela tambah WhatsApp hanya menampilkan **2 stiker** pemilik proyek, keduanya dengan tanda suara, dan sesudah ditambahkan, baki stiker WhatsApp juga hanya menampilkan 2 stiker itu. Stiker yang dikirim ke grup tampil bergerak dengan ikon speaker | 20 tangkapan layar yang dikirim pemilik proyek di percakapan, 18 Des 2026 pukul 10.56–11.08 | Stiker kosong pengisi paket (1.2.1) tidak terlihat di WhatsApp sungguhan, sesuai tujuannya. Belum dilaporkan: apakah suaranya terdengar saat stiker diketuk, dan apakah penerima di ponsel lain mendengarnya |
 
 ### 4.4 Uji Phase 1b: aplikasi uji ekspor
 
@@ -673,6 +674,6 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 16 | Suara asli video (1.2.0) di ponsel: video TikTok dan rekaman kamera sungguhan, dan video panjang di ponsel bermemori kecil (seluruh suaranya dibaca ke memori) | Diuji di browser komputer dengan video buatan ffmpeg (6.13) |
 | 17 | Geser ke samping antar-langkah dengan jari di ponsel sungguhan | Diuji dengan sentuhan buatan di browser (6.13) |
 | 18 | Suara asli (1.2.1) dari video ponsel yang dulu memunculkan "Suara video ini tidak terbaca", dan cara rekam dengan suara AC-3, E-AC-3 atau AMR di ponsel yang bisa memutarnya | Videonya tidak ada di sini; emulator tidak punya pengurai AC-3 dan AMR (6.15) |
-| 19 | Bagaimana WhatsApp sungguhan menampilkan stiker kosong pengisi paket (1.2.1) | Butuh WhatsApp; diuji sampai penyedia data (6.15) |
+| 19 | ~~Bagaimana WhatsApp sungguhan menampilkan stiker kosong pengisi paket (1.2.1)~~ | Terjawab 18 Des 2026 (4.3): di WhatsApp 2.26.49.80 jendela tambah dan baki stiker hanya menampilkan stiker pemilik proyek |
 | 20 | Aplikasi iPhone | Belum dibuat: butuh akun Apple Developer dan Xcode |
 
