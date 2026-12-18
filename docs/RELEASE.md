@@ -5,7 +5,7 @@
 | Versi terakhir | Website dan APK: 1.2.1, 18 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
-| Aplikasi iPhone | Belum ada. iPhone hanya memasang aplikasi dari App Store (atau TestFlight), dan itu butuh akun Apple Developer serta Xcode; komputer ini hanya punya Command Line Tools. Di website, pilihan `.ipa` ditandai "belum tersedia" |
+| Aplikasi iPhone | Belum ada. iPhone hanya memasang aplikasi dari App Store (atau TestFlight), dan itu butuh akun Apple Developer serta Xcode; komputer ini hanya punya Command Line Tools. Di website, pilihan `.ipa` ditandai "belum tersedia". Keputusan pemilik proyek, 18 Desember 2026: "Pakai website dulu", jadi pengguna iPhone memakai website dan versi iPhone tidak dikerjakan dulu |
 | Rilis lama | Atas permintaan pemilik proyek ("hapus versi lama update versi terbaru saja", lalu "Ya, hapus semua"), rilis 1.0.0, 1.0.1, 1.1.2, 1.1.4, dan 1.1.5 dihapus dari halaman Releases pada 18 Desember 2026, lalu 1.2.0 saat 1.2.1 terbit ("apk apk yang sebelumnya udah ada itu hapus saja jadi cukup versi terbaru", "yang bagian assets"). Hanya rilis terbaru yang ditampilkan. Tag versinya (`v1.0.0` dan seterusnya) tetap ada, dan salinan APK lamanya ada di folder `apk/` di komputer pemilik proyek (tidak masuk repository) |
 
 ## 1. Kunci tanda tangan aplikasi Android
