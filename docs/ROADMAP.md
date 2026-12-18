@@ -115,7 +115,7 @@ Optimasi akhir, tinjauan keamanan dan privasi, dokumentasi, verifikasi build, la
 | R8 | Suara dan animasi tidak bisa dipastikan sinkron di dalam WhatsApp, karena suara diputar saat diketuk | Sedang | Sedang | Diuji di Phase 1b; pratinjau meniru perilaku WhatsApp; tombol samakan durasi |
 | R9 | Pembagian aplikasi Android: aturan verifikasi pengembang Google berlaku di Indonesia sejak 30 Sep 2026 untuk toko aplikasi, dan direncanakan meluas pada 2027 | Sedang | Sedang | Mulai dengan APK langsung; siapkan akun pengembang gratis (distribusi terbatas) atau Google Play sebelum rilis umum |
 | R10 | Hak cipta: pengguna memakai musik atau video milik orang lain | Sedang | Sedang | Pengingat sebelum ekspor; aplikasi tidak mengunduh, tidak menyimpan, tidak membagikan konten |
-| R11 | iPhone: Mac ini belum punya Xcode, Apple ketat terhadap aplikasi stiker, biaya tahunan | Tinggi bila dikerjakan | Sedang | Ditunda sampai Android terbukti (keputusan K3) |
+| R11 | iPhone: Mac ini belum punya Xcode, Apple ketat terhadap aplikasi stiker, biaya tahunan | Tinggi bila dikerjakan | Sedang | Ditunda sampai Android terbukti (keputusan K3). 18 Des 2026: pemilik proyek memilih "Pakai website dulu" untuk pengguna iPhone |
 | R12 | Di Android, pack kemungkinan hilang dari WhatsApp bila aplikasi dihapus | Sedang | Rendah | Diuji; pengguna diberi tahu |
 | R13 | Editor bawaan WhatsApp makin merata sehingga kebutuhan aplikasi terpisah berkurang | Sedang | Sedang | Unggul di kontrol: potong, crop, posisi suara, volume, koleksi |
 

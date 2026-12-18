@@ -6,7 +6,7 @@ Mengubah video menjadi **stiker WhatsApp bergerak dengan suara pilihan sendiri**
 |---|---|
 | Website | https://sound-sticker-maker.vercel.app |
 | Aplikasi Android | [Unduh APK terbaru](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases/latest) (`.apk`, Android Package) |
-| Aplikasi iPhone | Belum tersedia (`.ipa`). iPhone hanya memasang aplikasi dari App Store, yang butuh akun pengembang Apple dan Xcode |
+| Aplikasi iPhone | Belum tersedia (`.ipa`). iPhone hanya memasang aplikasi dari App Store, yang butuh akun pengembang Apple dan Xcode. Untuk sekarang pengguna iPhone memakai website: stiker bisa dibuat dan diunduh, tetapi tidak langsung masuk ke WhatsApp |
 | Versi | Website dan aplikasi Android 1.2.1 (18 Desember 2026) |
 
 > **Yang perlu diketahui sebelum memakai**
