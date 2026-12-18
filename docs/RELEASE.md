@@ -5,6 +5,7 @@
 | Versi terakhir | Website dan APK: 1.2.0, 18 Desember 2026 |
 | Website | https://sound-sticker-maker.vercel.app (otomatis dari cabang `main`) |
 | Aplikasi Android | File APK di halaman [Releases](https://github.com/ezraanugrah/-Sound-Sticker-Maker-/releases) |
+| Rilis lama | Atas permintaan pemilik proyek ("hapus versi lama update versi terbaru saja", lalu "Ya, hapus semua"), rilis 1.0.0, 1.0.1, 1.1.2, 1.1.4, dan 1.1.5 dihapus dari halaman Releases pada 18 Desember 2026. Hanya rilis terbaru yang ditampilkan. Tag versinya (`v1.0.0` dan seterusnya) tetap ada, dan salinan APK lamanya ada di folder `apk/` di komputer pemilik proyek (tidak masuk repository) |
 
 ## 1. Kunci tanda tangan aplikasi Android
 
