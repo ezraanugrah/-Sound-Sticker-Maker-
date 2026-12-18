@@ -10,12 +10,20 @@ import type { PackRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
 import { checkSound, checkSticker, type SoundFacts, type StickerFacts } from "@/lib/validate";
 import { captureFrames, DEFAULT_CROP, loadVideo, MAX_ZOOM, whyNot, type Crop, type VideoSource } from "@/lib/video";
+import { NoSoundError, readVideoSound } from "@/lib/videosound";
 import ClipPicker from "./ClipPicker";
 import ResultPanel from "./ResultPanel";
 import VideoStage from "./VideoStage";
 import Waveform from "./Waveform";
 import { useDebounced } from "./hooks";
 import { Button, Card, FilePicker, More, Notice, ProgressBar, SliderRow, StepTitle } from "./ui";
+
+/** Where reading the video's own sound stands. [share] is how far it is, when that is known. */
+type OwnSound =
+  | { state: "reading"; share: number | null }
+  | { state: "ready"; sound: AudioSource }
+  | { state: "none"; message: string }
+  | { state: "failed" };
 
 /** One finished sticker: the picture, its sound if it has one, and what the rule check found. */
 export type DraftPart = {
@@ -66,8 +74,8 @@ export default function Editor({
   onOpenPack: (packId: string) => void;
 }) {
   const [video, setVideo] = useState<VideoSource | null>(null);
-  // The video's own sound: read alongside the video, null when it has none that can be read.
-  const [ownSound, setOwnSound] = useState<AudioSource | "reading" | null>(null);
+  // The video's own sound, read alongside the video. Null before a video is chosen.
+  const [ownSound, setOwnSound] = useState<OwnSound | null>(null);
   const [soundChoice, setSoundChoice] = useState<SoundChoice>("own");
   // A sound file chosen to replace the video's own sound.
   const [audio, setAudio] = useState<AudioSource | null>(null);
@@ -95,6 +103,7 @@ export default function Editor({
   const videoUrl = useRef<string | null>(null);
   // Counts the videos chosen, so the sound of a video that was replaced in the meantime is dropped.
   const ownToken = useRef(0);
+  const ownAbort = useRef<AbortController | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   // The preview's own player: the sticker's pictures are taken from it.
   const player = useRef<HTMLVideoElement>(null);
@@ -107,7 +116,7 @@ export default function Editor({
   const plan = sped ? speedPlan(clip.length, frameRate) : { ...framePlan(series.partSeconds, frameRate), sampleFps: null, speed: 1 };
   // One sticker holds up to 10 s of sound whatever the clip's length; a row of stickers holds as much as the clip lasts.
   const soundRoom = many ? clip.length : TARGETS.clipSeconds;
-  const own = ownSound !== null && ownSound !== "reading" ? ownSound : null;
+  const own = ownSound?.state === "ready" ? ownSound.sound : null;
   const source = soundChoice === "file" ? audio : soundChoice === "own" ? own : null;
   // The video's own sound is the sound of the chosen clip, from its first moment, so picture and sound stay together.
   const snd: SoundSettings =
@@ -118,7 +127,9 @@ export default function Editor({
         : sound;
   const audible = source !== null && snd.length >= SOUND_MIN_SECONDS;
   const soundOn = audible && canOpus;
-  const readingOwn = soundChoice === "own" && ownSound === "reading";
+  const readingOwn = soundChoice === "own" && ownSound?.state === "reading";
+  // The video's own sound was chosen but there is none to take: the sticker is not made silent behind the user's back.
+  const ownLacking = soundChoice === "own" && video !== null && (ownSound?.state === "none" || ownSound?.state === "failed");
 
   // While sliders move, the preview restarts only once they settle.
   const settled = useDebounced(`${snd.start}|${snd.length}|${snd.delay}|${snd.volume}|${clip.start}|${clip.length}`, 250);
@@ -179,6 +190,9 @@ export default function Editor({
     setRestart((n) => n + 1);
   };
 
+  // Reading the sound stops when the editor goes away.
+  useEffect(() => () => ownAbort.current?.abort(), []);
+
   const chooseVideo = async (file: File) => {
     setOpening("video");
     setVideoError(null);
@@ -191,17 +205,36 @@ export default function Editor({
       setCrop(DEFAULT_CROP);
       setClip({ start: 0, length: Math.round(Math.min(next.duration, 5, TARGETS.clipSeconds) * 10) / 10 || next.duration });
       // The video's own sound is read alongside, so it can go into the sticker as it is.
-      const token = ++ownToken.current;
-      setOwnSound("reading");
-      loadAudio(file).then(
-        (read) => token === ownToken.current && setOwnSound(read),
-        () => token === ownToken.current && setOwnSound(null),
-      );
+      readOwn(next);
     } catch (problem) {
       setVideoError(messageOf(problem));
     } finally {
       setOpening(null);
     }
+  };
+
+  /** Reads the sound of [source], from the copy the editor opened: a phone may let the chosen file be read only once. */
+  const readOwn = (source: VideoSource) => {
+    ownAbort.current?.abort();
+    const controller = new AbortController();
+    ownAbort.current = controller;
+    const token = ++ownToken.current;
+    const current = () => token === ownToken.current;
+    let percent = -1;
+    setOwnSound({ state: "reading", share: null });
+    readVideoSound(
+      source,
+      (share) => {
+        // The screen is redrawn once per whole percent, not on every report.
+        if (!current() || Math.floor(share * 100) === percent) return;
+        percent = Math.floor(share * 100);
+        setOwnSound({ state: "reading", share });
+      },
+      controller.signal,
+    ).then(
+      (sound) => current() && setOwnSound({ state: "ready", sound }),
+      (problem) => current() && setOwnSound(problem instanceof NoSoundError ? { state: "none", message: problem.message } : { state: "failed" }),
+    );
   };
 
   const chooseAudio = async (file: File) => {
@@ -233,6 +266,7 @@ export default function Editor({
     if (videoUrl.current) URL.revokeObjectURL(videoUrl.current);
     videoUrl.current = null;
     ownToken.current++;
+    ownAbort.current?.abort();
     setVideo(null);
     setOwnSound(null);
     setSoundChoice("own");
@@ -317,7 +351,7 @@ export default function Editor({
   };
 
   const summary = many ? t.create.summaryMany(series.parts, series.partSeconds) : sped ? t.create.summarySpeed(clip.length, plan.speed) : t.create.summary(clip.length);
-  const soundSummary = readingOwn ? t.sound.ownReading : soundOn ? t.create.withSound(snd.delay + snd.length) : t.create.silent;
+  const soundSummary = readingOwn ? t.sound.ownReading : ownLacking ? t.create.noOwnSound : soundOn ? t.create.withSound(snd.delay + snd.length) : t.create.silent;
   const changeSoundClip = (start: number, length: number) => {
     // Moving the window keeps the sound following the clip; choosing a length ends that.
     if (Math.abs(length - snd.length) > 0.005) setFollow(false);
@@ -490,14 +524,31 @@ export default function Editor({
           {soundChoice === "own" &&
             (!video ? (
               <p className="text-sm text-muted">{t.sound.ownNeedVideo}</p>
-            ) : ownSound === "reading" ? (
-              <p className="text-sm text-muted" data-testid="own-reading">
-                {t.sound.ownReading}
-              </p>
-            ) : !own ? (
-              <Notice tone="warn" testId="own-missing">
-                {t.sound.ownMissing}
+            ) : ownSound?.state === "reading" ? (
+              ownSound.share === null ? (
+                <p className="text-sm text-muted" data-testid="own-reading">
+                  {t.sound.ownReading}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-1.5" data-testid="own-reading">
+                  <ProgressBar value={ownSound.share} label={t.sound.ownRecording(Math.round(ownSound.share * 100))} />
+                  <p className="text-xs text-muted">{t.sound.ownRecordingHint}</p>
+                </div>
+              )
+            ) : ownSound?.state === "none" ? (
+              <Notice tone="warn" testId="own-none">
+                {ownSound.message}
               </Notice>
+            ) : !own ? (
+              <div className="grid grid-cols-1 gap-2">
+                <Notice tone="warn" testId="own-missing">
+                  {t.sound.ownUnreadable}
+                </Notice>
+                <Button variant="secondary" small className="justify-self-start" onClick={() => video && readOwn(video)} data-testid="own-retry">
+                  <RotateCcw size={15} />
+                  {t.sound.ownRetry}
+                </Button>
+              </div>
             ) : (
               <>
                 <p className="flex items-start gap-2 text-sm leading-relaxed" data-testid="own-on">
@@ -605,12 +656,20 @@ export default function Editor({
             </div>
           ) : (
             <div className="flex gap-2">
-              <Button className="flex-1" disabled={!video || !canWebp || readingOwn} onClick={create} data-testid="create">
+              <Button className="flex-1" disabled={!video || !canWebp || readingOwn || ownLacking} onClick={create} data-testid="create">
                 <Sparkles size={18} />
                 {many ? t.create.buttonMany(series.parts) : t.create.button}
               </Button>
               <Button variant="secondary" disabled={!video && !audio && !draft} onClick={reset} aria-label={t.create.reset} title={t.create.reset} data-testid="reset">
                 <RotateCcw size={18} />
+              </Button>
+            </div>
+          )}
+          {ownLacking && !work && (
+            <div className="mt-3 grid grid-cols-1 gap-2" data-testid="own-lacking">
+              <Notice tone="warn">{ownSound?.state === "none" ? t.create.ownNone : t.create.ownFailed}</Notice>
+              <Button variant="secondary" small className="justify-self-start lg:hidden" onClick={() => goTo(1)}>
+                {t.create.toSound}
               </Button>
             </div>
           )}

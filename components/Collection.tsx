@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Download, Plus, Send, Smartphone, Sparkles, Trash2, Volume2, VolumeX } from "lucide-react";
 import { playFile, stopFile } from "@/lib/audio";
-import { ANDROID_APP_URL, exportPack, fileNameOf, isAndroidApp, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
+import { exportPack, fileNameOf, isAndroidApp, native, packBlocker, saveFile, type WhatsAppApp } from "@/lib/bridge";
 import { LIMITS } from "@/lib/limits";
 import { currentIdentifier, exportIdentifier } from "@/lib/packfill";
 import { createPack, deletePack, deleteSticker, listStickers, markPackSent, updatePack, type PackRecord, type StickerRecord } from "@/lib/store";
 import { t } from "@/lib/strings";
+import GetApp from "./GetApp";
 import { useObjectUrl } from "./hooks";
 import { Button, Card, More, NO_IMAGE_MENU, Notice, ProgressBar } from "./ui";
 
@@ -369,10 +370,7 @@ export default function Collection({
                 {t.export.title}
               </h3>
               <p className="text-sm leading-relaxed text-muted">{t.export.webOnly}</p>
-              <a href={ANDROID_APP_URL} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl bg-surface-2 px-4 text-sm font-semibold hover:bg-line">
-                <Download size={16} />
-                {t.export.getApp}
-              </a>
+              <GetApp testId="collection-get-app" />
             </Card>
           )}
         </div>

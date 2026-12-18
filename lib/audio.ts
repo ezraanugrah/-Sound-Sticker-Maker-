@@ -36,20 +36,33 @@ export async function loadAudio(file: File): Promise<AudioSource> {
   if (length !== null && length > MAX_AUDIO_MINUTES * 60) {
     throw new Error(t.sound.tooLong(MAX_AUDIO_MINUTES));
   }
-  const Context = window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
-  let buffer: AudioBuffer;
+  let samples: Float32Array;
   try {
-    buffer = await new Context(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
+    samples = await decodeMono(await file.arrayBuffer());
   } catch {
     throw new Error(t.sound.cannotRead);
   }
+  if (samples.length === 0) throw new Error(t.sound.empty);
+  return { name: file.name, duration: samples.length / RATE, samples };
+}
+
+export const offlineContext = (): typeof OfflineAudioContext =>
+  window.OfflineAudioContext ?? (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+
+/** Decodes the sound in [bytes] (a sound file, or a video with sound) as one channel at 48 kHz. */
+export async function decodeMono(bytes: ArrayBuffer): Promise<Float32Array> {
+  const buffer = await new (offlineContext())(1, 1, RATE).decodeAudioData(bytes);
+  return mixDown(buffer);
+}
+
+/** All channels of [buffer] mixed into one. */
+export function mixDown(buffer: AudioBuffer): Float32Array {
   const samples = new Float32Array(buffer.length);
   for (let c = 0; c < buffer.numberOfChannels; c++) {
     const channel = buffer.getChannelData(c);
     for (let i = 0; i < channel.length; i++) samples[i]! += channel[i]! / buffer.numberOfChannels;
   }
-  if (samples.length === 0) throw new Error(t.sound.empty);
-  return { name: file.name, duration: samples.length / RATE, samples };
+  return samples;
 }
 
 /** Loudest value in each of [buckets] slices, for drawing the waveform. */

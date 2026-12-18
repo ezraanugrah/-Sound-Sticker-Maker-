@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Tanggal | 16 Desember 2026, diperbarui 17 Desember 2026 (sampai versi 1.1.5) |
-| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8), versi 1.2.0 di browser (6.13); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
+| Status | Aplikasi versi 1.0.0 dan 1.0.1 sudah diuji secara otomatis, di browser, dan di emulator Android (bagian 6). Versi 1.1.0 sampai 1.1.2 diuji secara otomatis dan di browser (6.6 sampai 6.8), versi 1.2.0 di browser (6.13), versi 1.2.1 di browser dan emulator Android (6.15); APK 1.1.2 sampai 1.1.5 juga di emulator Android (6.9 sampai 6.12). Website 1.1.2 sudah membuat stiker bersuara di ponsel pemilik proyek. **Di ponsel pemilik proyek, APK 1.1.5 berhasil memasukkan stiker ke WhatsApp dan suaranya berbunyi** (4.3, 17 Des 2026); bukti lain dari 4.1 belum dilaporkan (bagian 7) |
 
 ## 1. Prinsip
 
@@ -627,6 +627,28 @@ Tidak diuji di sini: aplikasi Android (lihat 6.14), tombol ekspor yang selalu ak
 
 Tidak diuji: ekspor ke WhatsApp sungguhan dengan 1.2.0, termasuk ekspor ulang sebagai paket baru (bagian 7 nomor 15).
 
+### 6.15 Versi 1.2.1: suara asli selalu diambil, stiker kosong pengisi paket, Unduh Aplikasi (18 Des 2026)
+
+Diuji di website hasil build produksi di browser bawaan aplikasi Claude (Chromium) dan di APK 1.2.1 pada emulator Android 14 (WebView 113). Video uji dibuat dengan ffmpeg dari `tiktok_style_34s_kecil.mp4`, masing-masing 10 detik dengan suara dalam format yang berbeda, ditambah video berisi bunyi bip pada detik 0,5 / 1,3 / 2,0 / 3,7 / 4,1.
+
+| Uji | Hasil |
+|---|---|
+| Uji unit web, pemeriksaan tipe, build | 54 uji lolos (6 uji baru: jalur suara MP4 dibaca dan dipisah tanpa menggeser isi file, file yang tidak bisa ditambah; paket 1 → A + 2 kosong, 2 → A B + 1 kosong, tidak ada stiker yang digandakan; stiker kosong lolos aturan WhatsApp) |
+| Uji unit Android | 43 uji lolos |
+| Browser: cara cepat membaca suara, per format | AAC, Opus, FLAC, MP3, PCM terbaca. AC-3, E-AC-3, AMR-NB, AMR-WB, ALAC tidak (Chromium memang tidak punya pengurainya) |
+| Browser: video dengan jalur E-AC-3 lalu AAC | Dulu gagal; sekarang jalur AAC dicoba sendiri dan terbaca: "Suara asli video ikut otomatis" |
+| Video tanpa jalur suara | "Video ini memang tidak punya suara…", tombol Buat stiker tidak aktif sampai Ganti suara atau Tanpa suara dipilih |
+| AC-3 di browser komputer | Cara cadangan berhenti dalam 3 detik karena browser tidak mengurai suaranya sama sekali; tampil "Suara video ini belum terambil" dan Coba lagi, tombol Buat tidak aktif |
+| Cara rekam dipaksa (penguraian cepat sengaja digagalkan), browser, video AAC 10 dtk | Selesai dalam 6 detik. Suara stiker dibanding stiker dari cara cepat: kemiripan selubung 0,93, keras sama, selisih waktu 0 ms (ketelitian 10 ms) |
+| Cara rekam dipaksa, APK di emulator, video bip 6 dtk | Selesai sekitar 4 detik. Lima bip di suara stiker mulai dan berhenti tepat di 0,5–0,7 / 1,3–1,4 / 2,0–2,5 / 3,7–3,8 / 4,1–4,6 dtk (ketelitian 5 ms); nada 440 Hz pada video lain tetap 440 Hz |
+| APK: AAC, dua jalur suara, tanpa suara, AC-3, AMR | AAC dan dua jalur: suara ikut. Tanpa suara: pesan jujur. AC-3 dan AMR: "belum terambil", karena emulator tidak punya pengurai keduanya (ponsel yang bisa memutarnya akan terekam) |
+| Stiker kosong | 124 byte, Animated WebP 512 × 512, 2 gambar 500 ms. Diurai Chromium dan ffmpeg: semua piksel tembus pandang |
+| Ekspor kategori berisi 1 stiker, dengan paket kosong bernama `com.whatsapp` (2.26.48.78) dan `com.whatsapp.w4b` (2.24.1.5). **Keduanya bukan WhatsApp** | Dua tombol ekspor aktif; untuk Business 2.24.1.5 tampil peringatan bahwa stiker masuk tanpa suara. Penyedia data menyajikan 3 baris: stiker asli dengan suaranya, lalu `blank-1.webp` dan `blank-2.webp` tanpa suara, emoji ⬜, teks "Kosong"; file kosong yang tersaji sama persis dengan yang diuji |
+| Unduh Aplikasi (website, 375 × 812) | Judul "Unduh Aplikasi", `.apk` Android Package (ke halaman rilis terbaru) dan `.ipa` iOS App Store Package · belum tersedia (tidak bisa ditekan) |
+| APK 1.2.1 dipasang di atas 1.2.0 | Berhasil; stiker yang tersimpan tetap ada. Tanda tangan `6c9658…9d2e` sama, tanpa izin baru, bagian situs sama dengan build website |
+
+Tidak diuji: cara rekam di ponsel nyata dengan video yang suaranya AC-3, E-AC-3 atau AMR; stiker kosong di WhatsApp sungguhan; WhatsApp Business sungguhan.
+
 ## 7. Yang belum diuji
 
 Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
@@ -650,4 +672,7 @@ Ditulis apa adanya. Tidak satu pun butir di bawah ini boleh dianggap berhasil.
 | 15 | Ekspor ulang kategori yang sudah ada di WhatsApp (1.2.0): apakah WhatsApp langsung menampilkan jendela tambah dengan isi terbaru, dan apa yang terjadi pada paket lamanya setelah aplikasi berhenti menyediakannya | Butuh WhatsApp sungguhan. Aturan pengenalnya diuji unit (6.13); paket pengganti kosong di emulator tidak bisa menjawab "ditambahkan" |
 | 16 | Suara asli video (1.2.0) di ponsel: video TikTok dan rekaman kamera sungguhan, dan video panjang di ponsel bermemori kecil (seluruh suaranya dibaca ke memori) | Diuji di browser komputer dengan video buatan ffmpeg (6.13) |
 | 17 | Geser ke samping antar-langkah dengan jari di ponsel sungguhan | Diuji dengan sentuhan buatan di browser (6.13) |
+| 18 | Suara asli (1.2.1) dari video ponsel yang dulu memunculkan "Suara video ini tidak terbaca", dan cara rekam dengan suara AC-3, E-AC-3 atau AMR di ponsel yang bisa memutarnya | Videonya tidak ada di sini; emulator tidak punya pengurai AC-3 dan AMR (6.15) |
+| 19 | Bagaimana WhatsApp sungguhan menampilkan stiker kosong pengisi paket (1.2.1) | Butuh WhatsApp; diuji sampai penyedia data (6.15) |
+| 20 | Aplikasi iPhone | Belum dibuat: butuh akun Apple Developer dan Xcode |
 

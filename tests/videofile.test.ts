@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kindLabel, sniffVideo } from "@/lib/videofile";
+import { isolateSoundTrack, kindLabel, sniffVideo, soundTracks } from "@/lib/videofile";
 
 /** One box of an MP4 file: its size, its four-letter name, and what is inside. */
 const box = (type: string, ...inside: (Uint8Array | number[])[]) => {
@@ -92,5 +92,51 @@ describe("what a chosen video file really is", () => {
     expect(await sniffVideo(new Blob(["ini bukan video, hanya tulisan biasa yang cukup panjang"]))).toBeNull();
     expect(await sniffVideo(new Blob([Uint8Array.from([0x89, ...letters("PNG"), 13, 10, 26, 10, ...zeros(40)])]))).toBeNull();
     expect(await sniffVideo(new Blob([]))).toBeNull();
+  });
+});
+
+/** The top-level boxes of [bytes]: their names, and where each one starts. */
+const topBoxes = (bytes: Uint8Array) => {
+  const found: { type: string; at: number; size: number }[] = [];
+  for (let at = 0; at + 8 <= bytes.length; ) {
+    const size = new DataView(bytes.buffer, bytes.byteOffset + at).getUint32(0);
+    found.push({ type: String.fromCharCode(...bytes.subarray(at + 4, at + 8)), at, size });
+    if (size < 8) break;
+    at += size;
+  }
+  return found;
+};
+
+describe("the sound tracks of a video", () => {
+  it("lists them in file order, and none for a video without sound", async () => {
+    const two = join(ftyp(), mdat(), box("moov", box("mvhd", zeros(100)), track("vide", "avc1"), track("soun", "ec-3"), track("soun", "mp4a")));
+    expect(await soundTracks(two)).toEqual(["ec-3", "mp4a"]);
+    expect(await soundTracks(join(ftyp(), box("moov", box("mvhd", zeros(100)), track("vide", "avc1")), mdat()))).toEqual([]);
+    // Files of other kinds do not say.
+    expect(await soundTracks(new Blob([Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3, ...zeros(60)])]))).toBeNull();
+  });
+
+  it("leaves one sound track in a file without moving anything", async () => {
+    const original = join(ftyp(), mdat(3000), box("moov", box("mvhd", zeros(100)), track("vide", "avc1"), track("soun", "ec-3"), track("soun", "mp4a")));
+    const before = new Uint8Array(await original.arrayBuffer());
+    const second = await isolateSoundTrack(original, 1);
+    expect(second).not.toBeNull();
+    const after = new Uint8Array(await second!.arrayBuffer());
+    const boxesAfter = topBoxes(after);
+    expect(boxesAfter.map((b) => b.type)).toEqual(["ftyp", "mdat", "free", "moov"]);
+    // Everything before the new table of contents is where it was, so every position in it still points right.
+    const oldMoov = topBoxes(before).find((b) => b.type === "moov")!;
+    expect(Array.from(after.subarray(0, oldMoov.at + 4))).toEqual(Array.from(before.subarray(0, oldMoov.at + 4)));
+    expect(Array.from(after.subarray(oldMoov.at + 8, oldMoov.at + oldMoov.size))).toEqual(Array.from(before.subarray(oldMoov.at + 8, oldMoov.at + oldMoov.size)));
+    expect(await soundTracks(second!)).toEqual(["mp4a"]);
+    expect(await soundTracks((await isolateSoundTrack(original, 0))!)).toEqual(["ec-3"]);
+    expect(await isolateSoundTrack(original, 2)).toBeNull();
+  });
+
+  it("does not add to a file whose last box runs to its end", async () => {
+    const open = new Uint8Array(await join(ftyp(), box("moov", box("mvhd", zeros(100)), track("soun", "mp4a")), mdat(100)).arrayBuffer());
+    const mdatAt = topBoxes(open).find((b) => b.type === "mdat")!.at;
+    new DataView(open.buffer).setUint32(mdatAt, 0); // size 0: "until the end of the file"
+    expect(await isolateSoundTrack(new Blob([open]), 0)).toBeNull();
   });
 });

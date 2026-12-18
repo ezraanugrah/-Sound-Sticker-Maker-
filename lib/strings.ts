@@ -104,9 +104,14 @@ export const t = {
     off: "Tanpa suara",
     choice: "Suara stiker",
     ownReading: "Membaca suara video…",
+    ownRecording: (percent: number) => `Mengambil suara dari video… ${percent}%`,
+    ownRecordingHint: "Suara video ini dibaca dengan memutarnya tanpa terdengar, dua kali lebih cepat.",
     ownOn: "Suara asli video ikut otomatis, persis sesuai potongan video.",
     ownSpeed: "Video dipercepat, tetapi suaranya tidak: yang ikut adalah 10 detik pertama potongan.",
-    ownMissing: "Suara video ini tidak terbaca, jadi stikernya senyap. Pilih Ganti suara kalau mau memberi suara.",
+    ownNone: "Video ini memang tidak punya suara, jadi tidak ada suara asli yang bisa ikut. Pilih Ganti suara untuk memberi suara, atau Tanpa suara.",
+    ownSilent: "Suara video ini hening dari awal sampai akhir, jadi tidak ada bunyi yang bisa ikut. Pilih Ganti suara untuk memberi suara, atau Tanpa suara.",
+    ownUnreadable: "Suara video ini belum terambil. Ketuk Coba lagi. Stiker tidak akan dibuat tanpa suara kecuali kamu memilih Tanpa suara.",
+    ownRetry: "Coba lagi",
     ownNeedVideo: "Pilih video dulu; suaranya ikut otomatis.",
     offOn: "Stiker dibuat tanpa suara.",
     pick: "Pilih suara pengganti",
@@ -125,6 +130,16 @@ export const t = {
     empty: "File audio itu kosong.",
   },
 
+  /** The buttons that lead to the app, for Android and for iPhone. */
+  getApp: {
+    title: "Unduh Aplikasi",
+    apk: ".apk",
+    apkName: "Android Package",
+    ipa: ".ipa",
+    ipaName: "iOS App Store Package",
+    ipaLater: "belum tersedia",
+  },
+
   create: {
     title: "Buat",
     button: "Buat stiker",
@@ -136,6 +151,10 @@ export const t = {
     summarySpeed: (seconds: number, speed: number) => `1 stiker · ${koma(seconds)} dtk dipercepat ${koma(speed)}×`,
     withSound: (seconds: number) => `suara ${koma(seconds)} dtk`,
     silent: "tanpa suara",
+    noOwnSound: "suara asli belum ada",
+    ownNone: "Video ini tidak punya suara. Di langkah Suara, pilih Ganti suara atau Tanpa suara.",
+    ownFailed: "Suara asli video belum terambil. Di langkah Suara, ketuk Coba lagi, atau pilih Ganti suara atau Tanpa suara.",
+    toSound: "Ke langkah Suara",
     part: (index: number, total: number) => `Stiker ${index} dari ${total}`,
     frames: "Membaca video",
     fit: "Menyesuaikan ke 500 KB",
@@ -209,11 +228,11 @@ export const t = {
     button: (app: string) => `Ekspor ke ${app}`,
     preparing: "Menyiapkan paket",
     empty: "Kategori ini masih kosong. Simpan stiker ke kategori ini dulu.",
-    padded: "Berapa pun isinya, kategori ini bisa diekspor. Kalau isinya 1 atau 2 stiker, WhatsApp menampilkannya beberapa kali.",
+    padded: "Berapa pun isinya, kategori ini bisa diekspor. WhatsApp hanya menerima paket berisi paling sedikit 3 stiker, jadi kalau isinya 1 atau 2, tempat yang tersisa diisi stiker kosong yang tidak terlihat. Stikermu tidak digandakan.",
+    blank: "Kosong",
     tooMany: (extra: number, max: number) => `WhatsApp membolehkan paling banyak ${max} stiker dalam satu kategori. Hapus ${extra}.`,
     webOnly:
       "Website tidak diizinkan menyerahkan stiker ke WhatsApp, jadi langkah ini hanya ada di aplikasi Android. Stiker yang dibuat di website ini tetap berada di browser ini; untuk memasukkan stiker ke WhatsApp, buatlah di aplikasinya.",
-    getApp: "Ambil aplikasi Android",
     checking: "Mencari WhatsApp…",
     notInstalled: "WhatsApp tidak terpasang di ponsel ini.",
     tooOld: (app: string, version: string | null, min: string) =>
