@@ -607,7 +607,25 @@ Diuji di website hasil build produksi (`out/`) di browser bawaan aplikasi Claude
 | Stikerku, ponsel | Baris "Kategori · Stiker Suaraku · + Kategori baru" berjejer dan bisa digeser ke samping, tanpa garis gulir |
 | Laptop 1280 × 800 | Video, Suara, Buat berdampingan dalam tiga kolom; tombol langkah tidak tampil |
 
-Tidak diuji: aplikasi Android 1.2.0 (belum dibuat APK-nya), tombol ekspor yang selalu aktif dan pengiriman sebagai paket baru di WhatsApp sungguhan, geser ke samping dengan jari di ponsel sungguhan, membaca suara asli dari video ponsel sungguhan dan video panjang di ponsel bermemori kecil.
+Tidak diuji di sini: aplikasi Android (lihat 6.14), tombol ekspor yang selalu aktif dan pengiriman sebagai paket baru di WhatsApp sungguhan, geser ke samping dengan jari di ponsel sungguhan, membaca suara asli dari video ponsel sungguhan dan video panjang di ponsel bermemori kecil.
+
+### 6.14 APK 1.2.0 dengan logo baru (18 Des 2026)
+
+| Uji | Hasil |
+|---|---|
+| Uji unit Android | 43 uji lolos |
+| Tanda tangan, izin, versi | Sertifikat SHA-256 `6c9658…9d2e`, sama; tanpa izin internet; versionCode 9, versionName 1.2.0 |
+| Isi APK | Nama file bagian situs di `assets/public/index.html` sama dengan `out/index.html`; `logo.png` ada |
+| Emulator Android 14 (API 34): APK 1.1.5 dipasang dan dibuka, lalu 1.2.0 dipasang di atasnya | Berhasil, versi 1.2.0 |
+| Daftar aplikasi | Ikon baru tampil utuh di dalam lingkaran putih, sama dengan gambar dari pemilik proyek |
+| Layar pembuka | Logo baru di atas lingkaran putih, latar gelap |
+| Layar pertama | Logo baru di pojok kiri atas, tombol langkah **1 Video · 2 Suara · 3 Buat** |
+| Video 34 dtk (720 × 1280 H.264 dengan suara AAC) lewat pemilih foto Android | Terbuka. Langkah 2: "Suara asli video ikut otomatis, persis sesuai potongan video." Langkah 3: "1 stiker 5,0 dtk · suara 5,0 dtk" |
+| Buat stiker | Selesai dalam sekitar 2 menit (emulator lambat), "Lolos aturan WhatsApp" |
+| Simpan Stiker → Lanjut ke ekspor WhatsApp | Kategori "Stiker Suaraku" berisi 1 stiker. Panel **Ekspor ke WhatsApp** tampil di atas daftar stiker; tombolnya **aktif** walaupun isinya 1 stiker, dengan kalimat "Berapa pun isinya, kategori ini bisa diekspor. …" |
+| Ketuk Ekspor ke WhatsApp, dengan paket kosong bernama `com.whatsapp` (versi 2.26.48.78, tanpa kode) yang dipasang hanya supaya tombol tampil. **Ini bukan WhatsApp** | Pemeriksaan sisi Android lolos dan kategori tersimpan di penyedia data (`files/packs/pack_…`). Lalu "WhatsApp tidak bisa dibuka.", seperti seharusnya untuk paket tiruan tanpa layar |
+
+Tidak diuji: ekspor ke WhatsApp sungguhan dengan 1.2.0, termasuk ekspor ulang sebagai paket baru (bagian 7 nomor 15).
 
 ## 7. Yang belum diuji
 

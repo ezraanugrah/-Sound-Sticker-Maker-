@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Sound Sticker Maker",
   description: "Ubah video menjadi stiker WhatsApp bergerak dengan suara pilihanmu sendiri. Gratis, tanpa akun, dan file-mu tidak pernah keluar dari perangkatmu.",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/logo.png", apple: "/logo.png" },
 };
 
 export const viewport: Viewport = {

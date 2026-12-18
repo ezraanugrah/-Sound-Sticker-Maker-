@@ -13,14 +13,10 @@ import { Notice } from "./ui";
 
 type Tab = "create" | "stickers";
 
+/** The logo the project owner chose on 18 Dec 2026 (docs/brand/logo.png), the same as the Android app's icon. */
 function Logo() {
-  return (
-    <svg viewBox="0 0 64 64" className="size-9 flex-none" aria-hidden>
-      <rect width="64" height="64" rx="16" fill="#8B5CF6" />
-      <path d="M17 26h8l11-9v30l-11-9h-8z" fill="#fff" />
-      <path d="M42 24a11 11 0 0 1 0 16" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/logo.png" alt="" width={36} height={36} className="size-9 flex-none" draggable={false} />;
 }
 
 export default function App() {
